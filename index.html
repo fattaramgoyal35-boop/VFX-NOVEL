@@ -17,7 +17,6 @@
       --accent: #4F35C8;
       --accent-dark: #3B25A3;
       --accent-soft: rgba(79, 53, 200, 0.10);
-      --gold: #B0832C;
       --ok: #138A4B;
       --danger: #C0392B;
       --shadow: 0 8px 24px rgba(24, 20, 36, 0.06);
@@ -106,10 +105,7 @@
     .hero h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
     .hero p { margin: 0 0 14px; font-size: 13px; color: rgba(255, 255, 255, 0.82); }
 
-    .search-box {
-      display: flex;
-      gap: 8px;
-    }
+    .search-box { display: flex; gap: 8px; }
     .search-box input {
       margin: 0;
       background: rgba(255, 255, 255, 0.14);
@@ -141,7 +137,6 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.18s ease;
     }
     .chip.active {
       background: var(--accent);
@@ -150,9 +145,8 @@
       box-shadow: 0 4px 12px rgba(79, 53, 200, 0.25);
     }
 
-    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel { display: none; }
     .panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .grid {
       display: grid;
@@ -194,15 +188,12 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .btn:active { transform: scale(0.97); }
     .btn.primary {
       background: var(--accent);
       color: #FFFFFF;
       border-color: var(--accent);
     }
-    .btn.primary:hover { background: var(--accent-dark); }
 
     .box {
       background: var(--paper);
@@ -299,10 +290,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
     }
     nav button.active {
       color: var(--accent);
@@ -425,8 +412,7 @@
     <button data-tab="studio" type="button">स्टूडियो</button>
     <button data-tab="profile" type="button">प्रोफाइल</button>
   </nav>
-
-  <script>
+    <script>
     const SUPABASE_URL = "https://tdexmxocxygkghygtfct.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD";
 
@@ -587,4 +573,140 @@
         ${(chapters && chapters.length)
           ? chapters.map((c) => `<div class="chapter-box"><strong>${esc(c.title || "अध्याय")}</strong><p style="white-space:pre-line;margin:8px 0 0;">${esc(c.content || "")}</p></div>`).join("")
           : '<p class="muted">इस कहानी के अध्याय अभी नहीं जुड़े हैं।</p>'}
-        <h4 style="margin:16px 0 6px;">टिप
+        <h4 style="margin:16px 0 6px;">टिप्पणियाँ</h4>
+        <input id="storyCommentInput" placeholder="अपनी टिप्पणी लिखें..." />
+        <button class="btn primary" style="margin-top:8px;" onclick="addStoryComment('${esc(story.id)}')">कमेंट भेजें</button>
+        <div style="margin-top:10px;">${(comments || []).map((cm) => `<div class="comment-item">${esc(cm.content)}</div>`).join("")}</div>
+      `;
+      readerBox.scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.toggleBookmark = async function(storyId) {
+      if (!currentUser) return showToast("पहले प्रोफाइल से लॉगिन करें");
+      const { error } = await sb.from("bookmarks").insert({ user_id: currentUser.id, story_id: storyId });
+      showToast(error ? error.message : "लाइब्रेरी में सेव हो गया");
+    };
+
+    window.likeStory = async function(storyId) {
+      if (!currentUser) return showToast("पहले प्रोफाइल से लॉगिन करें");
+      const { error } = await sb.from("story_likes").insert({ user_id: currentUser.id, story_id: storyId });
+      showToast(error ? error.message : "लाइक दर्ज हो गया");
+    };
+
+    window.addStoryComment = async function(storyId) {
+      if (!currentUser) return showToast("पहले प्रोफाइल से लॉगिन करें");
+      const val = document.getElementById("storyCommentInput").value.trim();
+      if (!val) return;
+      const { error } = await sb.from("story_comments").insert({
+        story_id: storyId, user_id: currentUser.id, content: val
+      });
+      if (error) return showToast(error.message);
+      showToast("टिप्पणी जुड़ गई");
+      openStory(storyId);
+    };
+
+    async function loadBookmarks() {
+      if (!currentUser) {
+        bookmarksList.innerHTML = '<div class="empty" style="grid-column:1/-1">बुकमार्क देखने के लिए लॉगिन करें।</div>';
+        return;
+      }
+      const { data } = await sb.from("bookmarks").select("story_id").eq("user_id", currentUser.id);
+      const ids = new Set((data || []).map((b) => b.story_id));
+      const saved = allStories.filter((s) => ids.has(s.id));
+      bookmarksList.innerHTML = saved.length
+        ? saved.map((s) => `<article class="card"><span class="tag">${esc(s.genre || "सामान्य")}</span><h4>${esc(s.title)}</h4><div class="row"><button class="btn primary" onclick="openStory('${esc(s.id)}')">पढ़ें</button></div></article>`).join("")
+        : '<div class="empty" style="grid-column:1/-1">अभी कोई कहानी सेव नहीं है।</div>';
+    }
+
+    async function loadPosts() {
+      if (!sb) return;
+      const { data, error } = await sb.from("posts").select("id, content, created_at").order("created_at", { ascending: false });
+      if (error) {
+        postsList.innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+        return;
+      }
+      postsList.innerHTML = (data || []).length
+        ? data.map((p) => `<div class="box"><p style="margin:0;white-space:pre-line;">${esc(p.content)}</p></div>`).join("")
+        : '<div class="empty">अभी कोई पोस्ट नहीं है।</div>';
+    }
+
+    document.getElementById("postBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("postMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const content = document.getElementById("postContent").value.trim();
+      if (!content) return (msg.textContent = "कुछ लिखें।");
+      const { error } = await sb.from("posts").insert({ author_id: currentUser.id, content });
+      msg.textContent = error ? error.message : "पोस्ट प्रकाशित हो गई।";
+      if (!error) { document.getElementById("postContent").value = ""; loadPosts(); }
+    });
+
+    document.getElementById("publishStoryBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("studioMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const title = document.getElementById("storyTitle").value.trim();
+      const genre = document.getElementById("storyGenre").value.trim();
+      const description = document.getElementById("storyDesc").value.trim();
+      if (!title) return (msg.textContent = "शीर्षक ज़रूरी है।");
+      const { error } = await sb.from("stories").insert({ author_id: currentUser.id, title, genre, description });
+      msg.textContent = error ? error.message : "कहानी प्रकाशित हो गई।";
+      if (!error) {
+        document.getElementById("storyTitle").value = "";
+        document.getElementById("storyGenre").value = "";
+        document.getElementById("storyDesc").value = "";
+        loadStories();
+      }
+    });
+
+    document.getElementById("publishChapterBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("chapterMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const story_id = document.getElementById("chapterStoryId").value.trim();
+      const title = document.getElementById("chapterTitle").value.trim();
+      const content = document.getElementById("chapterBody").value.trim();
+      if (!story_id || !content) return (msg.textContent = "Story ID और सामग्री ज़रूरी है।");
+      const { error } = await sb.from("chapters").insert({ story_id, title, content });
+      msg.textContent = error ? error.message : "अध्याय सेव हो गया।";
+      if (!error) {
+        document.getElementById("chapterTitle").value = "";
+        document.getElementById("chapterBody").value = "";
+      }
+    });
+
+    document.getElementById("applyAuthorBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("authorMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const pen_name = document.getElementById("penName").value.trim();
+      const bio = document.getElementById("authorBio").value.trim();
+      if (!pen_name) return (msg.textContent = "पेन नेम ज़रूरी है।");
+      const { error } = await sb.from("author_applications").insert({ user_id: currentUser.id, pen_name, bio });
+      msg.textContent = error ? error.message : "आवेदन भेज दिया गया।";
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      document.getElementById("authMsg").textContent = error ? error.message : "लॉगिन सफल।";
+      await refreshAuth();
+    });
+
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { error } = await sb.auth.signUp({ email, password });
+      document.getElementById("authMsg").textContent = error ? error.message : "खाता बन गया; ईमेल जाँचें।";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      document.getElementById("authMsg").textContent = "लॉगआउट हो गया।";
+      await refreshAuth();
+    });
+
+    (async () => {
+      await refreshAuth();
+      await loadStories();
+    })();
+  </script>
+</body>
+</html>
