@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#161320">
+<title>VFX NOVEL — फाइनल सिग्नेचर एडिशन</title>
+<style>
+:root{
+  --bg:#F7F4EE;
+  --paper:#FFFFFF;
+  --soft:#EFECE4;
+  --ink:#1A1625;
+  --muted:#6E687B;
+  --line:#E6E0D4;
+  --accent:#5B3FD9;
+  --accent-soft:#EEE9FF;
+  --gold:#C59332;
+  --gold-soft:#FDF5E3;
+  --crimson:#B42318;
+  --crimson-soft:#FEECEB;
+  --emerald:#147D55;
+  --emerald-soft:#E7F8F0;
+  --header:#161320;
+  --serif:"Noto Serif Devanagari", Georgia, "Times New Roman", serif;
+  --sans:system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0E0D14;
+  --paper:#161421;
+  --soft:#201D2E;
+  --ink:#F3EFE6;
+  --muted:#A39DB3;
+  --line:#2B273D;
+  --accent:#8B72FF;
+  --accent-soft:#262044;
+  --gold:#E2B354;
+  --gold-soft:#2D2516;
+  --crimson:#F97066;
+  --crimson-soft:#351B1C;
+  --emerald:#3CCB91;
+  --emerald-soft:#142E24;
+  --header:#0B0A10;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);transition:background .25s,color .25s}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:520px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;padding-bottom:92px;box-shadow:0 0 50px rgba(0,0,0,.12)}
+
+/* Header */
+header{background:var(--header);color:#F7F4EE;padding:12px 15px;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(255,255,255,.07)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-seal{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#C59332,#7C53F6);display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(124,83,246,.35)}
+.brand-title{font-weight:850;font-size:18px;letter-spacing:.5px;line-height:1.1}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#D4CEE4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:2px 8px;border-radius:20px;margin-top:3px;cursor:pointer}
+.sync-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#E2B354}
+.sync-dot.ok{background:#22C55E;box-shadow:0 0 8px #22C55E}
+.sync-dot.err{background:#F97066}
+.icon-btn{width:35px;height:35px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:15px;position:relative;transition:transform .15s}
+.icon-btn:active{transform:scale(.92)}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#FF4D4F;border:2px solid var(--header)}
+
+/* Main */
+main{padding:16px}
+.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.55}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.sec-head h2{margin:0;font-size:15.5px;font-weight:800}
+.link-btn{background:none;border:0;color:var(--accent);font-size:12px;font-weight:700;padding:0}
+
+/* Featured Spotlight */
+.spotlight{border-radius:20px;padding:18px;background:linear-gradient(135deg,#1D1730 0%,#34235C 60%,#4D2B54 100%);color:#fff;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,22,37,.22);margin-bottom:14px}
+.spotlight::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(197,147,50,.35),transparent 70%)}
+.spot-grid{display:flex;gap:14px;align-items:center;position:relative;z-index:2}
+.spot-cover{width:84px;aspect-ratio:2/3;border-radius:8px 12px 12px 8px;flex-shrink:0;overflow:hidden;box-shadow:-4px 8px 18px rgba(0,0,0,.45);position:relative;display:grid;place-items:center;font-size:28px}
+.spot-cover img{width:100%;height:100%;object-fit:cover}
+.spot-badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(197,147,50,.22);color:#F7D78C;border:1px solid rgba(247,215,140,.35);margin-bottom:6px}
+.spot-title{margin:0 0 4px;font-size:17px;font-weight:800;line-height:1.3;font-family:var(--serif)}
+.spot-desc{font-size:11.5px;color:#DCD6EA;margin:0 0 10px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Continue Reading */
+.continue-bar{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+
+/* Status Strip */
+.status-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.status-strip::-webkit-scrollbar{display:none}
+.status-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:64px;border:0;background:none;padding:0}
+.status-ring{width:56px;height:56px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#C59332,#7C53F6,#E11D74);display:grid;place-items:center}
+.status-ring.add{background:var(--line)}
+.status-in{width:100%;height:100%;border-radius:50%;background:var(--paper);display:grid;place-items:center;overflow:hidden;font-weight:800;font-size:20px;color:var(--accent)}
+.status-in img{width:100%;height:100%;object-fit:cover}
+.status-lbl{font-size:11px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+
+/* Chips */
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:7px 13px;font-size:12px;white-space:nowrap;color:var(--ink);font-weight:600;transition:.15s}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* 3D Bookshelf */
+.bookshelf{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin:10px 0 18px}
+.book-card{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:7px;cursor:pointer}
+.book-cover{width:100%;aspect-ratio:2/3;border-radius:7px 14px 14px 7px;position:relative;overflow:hidden;
+  box-shadow:-5px 8px 18px rgba(20,16,32,.22), inset 7px 0 10px rgba(255,255,255,.14);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:12px 11px 12px 16px;color:#fff;transition:transform .2s}
+.book-card:active .book-cover{transform:scale(.97)}
+.book-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.18),transparent);z-index:3}
+.book-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.book-cover .cover-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78) 100%);z-index:2}
+.book-cover .cover-text{position:relative;z-index:4}
+.book-cover .cover-t{font-family:var(--serif);font-size:14px;font-weight:800;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,.6);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book-cover .cover-a{font-size:10px;color:rgba(255,255,255,.85);margin-top:3px}
+.badge-18{position:absolute;top:8px;right:8px;z-index:5;background:#D92D20;color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px}
+.badge-ch{position:absolute;top:8px;left:14px;z-index:5;background:rgba(15,12,24,.72);color:#F7D78C;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:12px;backdrop-filter:blur(4px)}
+.book-name{font-size:13.5px;font-weight:750;margin:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.book-sub{font-size:11px;color:var(--muted)}
+
+/* Cover Themes */
+.theme-midnight{background:linear-gradient(155deg,#191330 0%,#472F8F 60%,#1F183B 100%)}
+.theme-sunset{background:linear-gradient(155deg,#4A192C 0%,#B44B3A 55%,#D9913B 100%)}
+.theme-emerald{background:linear-gradient(155deg,#0D2D27 0%,#186A59 60%,#0A1E1B 100%)}
+.theme-crimson{background:linear-gradient(155deg,#330E14 0%,#8E1D2D 55%,#2B0D16 100%)}
+.theme-ocean{background:linear-gradient(155deg,#0F2840 0%,#26668E 60%,#11263B 100%)}
+.theme-parchment{background:linear-gradient(155deg,#5C4524 0%,#A67C3E 55%,#4B3619 100%)}
+
+/* Cards & Buttons */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.card.soft{background:var(--soft);box-shadow:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#7C53F6);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:750;font-size:13.5px;box-shadow:0 6px 16px rgba(91,63,217,.25)}
+.btn-gold{background:linear-gradient(135deg,#C59332,#E0B04F);color:#1A1407;border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px}
+.btn-outline{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:650;font-size:13px}
+.btn-danger{background:var(--crimson-soft);color:var(--crimson);border:1px solid rgba(180,35,24,.25);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px}
+.pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--soft);color:var(--muted)}
+.pill.gold{background:var(--gold-soft);color:var(--gold)}
+.pill.green{background:var(--emerald-soft);color:var(--emerald)}
+.pill.red{background:var(--crimson-soft);color:var(--crimson)}
+.field{display:grid;gap:5px;margin:10px 0}
+.field label{font-size:12px;font-weight:700;color:var(--ink)}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--paper);width:100%;outline-color:var(--accent);font-size:13.5px}
+
+/* Writer Studio */
+.studio-box{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.studio-bar{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--soft);border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.ambient-strip{display:flex;gap:6px;align-items:center;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.amb-btn{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:5px 10px;font-size:11px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.amb-btn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.studio-title{width:100%;border:0;outline:0;font-family:var(--serif);font-size:21px;font-weight:800;padding:16px 16px 6px;background:transparent;color:var(--ink)}
+.studio-body{width:100%;min-height:310px;border:0;outline:0;font-family:var(--serif);font-size:16px;line-height:1.9;padding:8px 16px 20px;background:transparent;color:var(--ink);resize:vertical}
+.goal-bar{padding:10px 14px;background:var(--soft);border-top:1px solid var(--line)}
+.goal-track{height:6px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:6px}
+.goal-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:10px;transition:width .25s}
+
+/* Cover Designer */
+.cover-studio{display:flex;gap:14px;align-items:center;padding:12px;background:var(--bg);border-radius:14px;border:1px solid var(--line);margin:10px 0}
+.mini-book{width:76px;aspect-ratio:2/3;border-radius:5px 10px 10px 5px;position:relative;overflow:hidden;flex-shrink:0;box-shadow:-3px 5px 12px rgba(0,0,0,.25);display:flex;align-items:flex-end;padding:7px;color:#fff;font-family:var(--serif);font-size:9px;font-weight:800}
+.mini-book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.swatch-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swatch.active{border-color:var(--ink);transform:scale(1.12)}
+
+/* Reader */
+.read-progress-wrap{position:fixed;top:0;left:0;right:0;height:3.5px;background:transparent;z-index:50}
+.read-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .1s}
+.reader-canvas{padding:20px 18px;border-radius:16px;border:1px solid var(--line);font-family:var(--serif);line-height:1.95;white-space:pre-wrap;transition:background .2s,color .2s}
+.reader-canvas.paper{background:#FFFDF9;color:#1D1A26}
+.reader-canvas.sepia{background:#F4ECD8;color:#3B2E1E;border-color:#DFD1B4}
+.reader-canvas.night{background:#12101B;color:#E5E0D5;border-color:#2A253B}
+.action-bar{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.act-btn{flex:1;min-width:72px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 8px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.act-btn.liked{background:var(--crimson-soft);color:var(--crimson);border-color:rgba(180,35,24,.3)}
+.act-btn.following{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.ch-row{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin:8px 0;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.comment-item{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px}
+
+/* Profile */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat-box{background:var(--soft);border-radius:13px;padding:10px;text-align:center}
+.stat-box b{display:block;font-size:17px;color:var(--accent)}
+.stat-box span{font-size:10.5px;color:var(--muted)}
+.avatar-lg{width:64px;height:64px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:26px;overflow:hidden;flex-shrink:0;border:2px solid var(--gold)}
+.avatar-lg img{width:100%;height:100%;object-fit:cover}
+
+/* Bottom Glass Dock */
+.dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(496px,calc(100% - 20px));background:rgba(22,19,32,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:20px;display:flex;justify-content:space-around;padding:8px 6px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.dock-btn{border:0;background:none;color:#9B95AD;font-size:10px;display:grid;gap:2px;justify-items:center;padding:4px 10px;border-radius:14px;transition:.2s}
+.dock-btn b{font-size:18px;font-weight:500}
+.dock-btn.active{color:#F7D78C;background:rgba(247,215,140,.12);font-weight:750}
+
+/* Modal & Toast */
+.modal{position:fixed;inset:0;background:rgba(10,8,16,.65);backdrop-filter:blur(3px);display:grid;place-items:end center;z-index:40}
+.sheet{background:var(--paper);width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1A1625;color:#F7F4EE;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:600;z-index:60;display:none;max-width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);border:1px solid rgba(247,215,140,.3)}
+.empty{text-align:center;padding:28px 14px;color:var(--muted);font-size:13px}
+@media(min-width:600px){body{padding:16px 0}.app{border-radius:24px;overflow:hidden;min-height:860px}}
+</style>
+</head>
+<body>
+<div class="read-progress-wrap hidden" id="readProgWrap"><div class="read-progress-fill" id="readProgFill"></div></div>
+<div class="app">
+  <header>
+    <div class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-seal" onclick="setPage('home')" style="cursor:pointer">V</div>
+        <div style="min-width:0">
+          <div class="brand-title" onclick="setPage('home')" style="cursor:pointer">VFX NOVEL</div>
+          <button class="sync-pill" onclick="openSyncDiagnostics()" title="Supabase कनेक्शन विवरण">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncLabel">कनेक्ट हो रहा है...</span>
+          </button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="icon-btn" title="थीम बदलें" onclick="toggleAppTheme()" id="themeBtn">🌙</button>
+        <button class="icon-btn" title="कोट पोस्टर मेकर" onclick="openQuoteStudio()">🎨</button>
+        <button class="icon-btn" title="नोटिफिकेशन" onclick="openNotifications()">🔔<span class="notif-dot hidden" id="notifDot"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="dock">
+    <button class="dock-btn active" data-page="home"><b>⌂</b>होम</button>
+    <button class="dock-btn" data-page="library"><b>▤</b>पुस्तकालय</button>
+    <button class="dock-btn" data-page="write"><b>✒</b>स्टूडियो</button>
+    <button class="dock-btn" data-page="profile"><b>♙</b>प्रोफ़ाइल</button>
+  </nav>
+
+  <div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="sheet" id="modalBody"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const SUPABASE_URL="https://tdexmxocxygkghygtfct.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}};
+const setLS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+// =========================================================================
+// DUAL-ENGINE SUPABASE BRIDGE (Zero-CDN Direct REST + Official SDK Support)
+// Works reliably even on Android Chrome local files where CDNs fail!
+// =========================================================================
+let sbSDK = null;
+let sbState = { mode:'checking', detail:'Supabase से जुड़ाव जाँचा जा रहा है...', lastError:'' };
+
+function getSessionToken(){ return getLS('vfx_sb_session', null); }
+function saveSessionToken(sess){ setLS('vfx_sb_session', sess); }
+
+function fetchTimeout(url, opts={}, ms=6000){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {...opts, signal: ctrl.signal}).finally(()=>clearTimeout(t));
+}
+
+function sbHeaders(extra={}){
+  const sess = getSessionToken();
+  const token = sess?.access_token || SUPABASE_ANON_KEY;
+  return {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+}
+
+// Direct REST API helpers (never fail due to CDN blocks)
+const SB = {
+  isConnected(){ return sbState.mode === 'sdk' || sbState.mode === 'rest'; },
+
+  async signUp(email, password, fullName){
+    if(sbSDK){
+      const r = await sbSDK.auth.signUp({email, password, options:{data:{full_name:fullName}}});
+      if(r.error) throw r.error;
+      if(r.data.session) saveSessionToken(r.data.session);
+      return { user: r.data.user, session: r.data.session };
+    }
+    const r = await fetchTimeout(SUPABASE_URL+'/auth/v1/signup', {
+      method:'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({email, password, data:{full_name:fullName}})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.msg || d.error_description || d.message || ('HTTP '+r.status));
+    if(d.access_token) saveSessionToken(d);
+    return { user: d.user || d, session: d.access_token ? d : null };
+  },
+
+  async signIn(email, password){
+    if(sbSDK){
+      const r = await sbSDK.auth.signInWithPassword({email, password});
+      if(r.error) throw r.error;
+      if(r.data.session) saveSessionToken(r.data.session);
+      return { user: r.data.user, session: r.data.session };
+    }
+    const r = await fetchTimeout(SUPABASE_URL+'/auth/v1/token?grant_type=password', {
+      method:'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({email, password})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error_description || d.msg || d.message || ('HTTP '+r.status));
+    saveSessionToken(d);
+    return { user: d.user, session: d };
+  },
+
+  async signOut(){
+    try{
+      if(sbSDK) await sbSDK.auth.signOut();
+      else if(getSessionToken()?.access_token){
+        await fetchTimeout(SUPABASE_URL+'/auth/v1/logout', {method:'POST', headers:sbHeaders()});
+      }
+    }catch(_){}
+    localStorage.removeItem('vfx_sb_session');
+  },
+
+  async select(table, query='select=*'){
+    const r = await fetchTimeout(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+      method:'GET',
+      headers: sbHeaders()
+    });
+    if(!r.ok) return null;
+    return await r.json().catch(()=>null);
+  },
+
+  async insert(table, payload, upsert=false){
+    const prefer = upsert ? 'resolution=merge-duplicates,return=representation' : 'return=representation';
+    const r = await fetchTimeout(`${SUPABASE_URL}/rest/v1/${table}`, {
+      method:'POST',
+      headers: sbHeaders({'Prefer': prefer}),
+      body: JSON.stringify(payload)
+    });
+    if(!r.ok) return null;
+    const d = await r.json().catch(()=>null);
+    return Array.isArray(d) ? d[0] : d;
+  },
+
+  async update(table, filterQuery, payload){
+    const r = await fetchTimeout(`${SUPABASE_URL}/rest/v1/${table}?${filterQuery}`, {
+      method:'PATCH',
+      headers: sbHeaders({'Prefer':'return=representation'}),
+      body: JSON.stringify(payload)
+    });
+    if(!r.ok) return null;
+    return await r.json().catch(()=>null);
+  },
+
+  async remove(table, filterQuery){
+    const r = await fetchTimeout(`${SUPABASE_URL}/rest/v1/${table}?${filterQuery}`, {
+      method:'DELETE',
+      headers: sbHeaders()
+    });
+    return r.ok;
+  },
+
+  async uploadFile(bucket, path, file){
+    const sess = getSessionToken();
+    const token = sess?.access_token || SUPABASE_ANON_KEY;
+    const r = await fetchTimeout(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
+      method:'POST',
+      headers:{
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': file.type || 'image/jpeg',
+        'x-upsert': 'false'
+      },
+      body: file
+    }, 12000);
+    if(!r.ok) return '';
+    return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`;
+  }
+};
+
+function updateSyncBadge(){
+  const dot=$('#syncDot'), lbl=$('#syncLabel');
+  if(!dot || !lbl) return;
+  if(sbState.mode==='sdk' || sbState.mode==='rest'){
+    dot.className='sync-dot ok';
+    lbl.textContent = sbState.mode==='sdk' ? 'Supabase जुड़ा है' : 'Supabase (Direct) जुड़ा है';
+  }else if(sbState.mode==='checking'){
+    dot.className='sync-dot';
+    lbl.textContent='कनेक्ट हो रहा है...';
+  }else{
+    dot.className='sync-dot err';
+    lbl.textContent='ऑफ़लाइन (टैप करें)';
+  }
+}
+
+async function tryLoadSDKOptional(){
+  if(typeof window.supabase?.createClient==='function') return true;
+  const urls=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+  ];
+  for(const url of urls){
+    try{
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement('script'); s.src=url; s.async=true;
+        const t=setTimeout(()=>{s.remove();reject();},3500);
+        s.onload=()=>{clearTimeout(t); typeof window.supabase?.createClient==='function'?resolve():reject();};
+        s.onerror=()=>{clearTimeout(t);s.remove();reject();};
+        document.head.appendChild(s);
+      });
+      return true;
+    }catch(_){}
+  }
+  return false;
+}
+
+async function connectSupabase(){
+  sbState={mode:'checking', detail:'Supabase सर्वर से संपर्क हो रहा है...', lastError:''};
+  updateSyncBadge();
+  try{
+    // Step 1: Direct health check (works without ANY CDN!)
+    const h = await fetchTimeout(SUPABASE_URL+'/auth/v1/health', {
+      headers:{'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer '+SUPABASE_ANON_KEY}
+    }, 5500);
+    if(!h.ok) throw new Error('Supabase Auth HTTP ' + h.status);
+
+    // Step 2: Immediately mark Direct REST connected!
+    sbState={mode:'rest', detail:'Supabase Direct REST API सफलतापूर्वक जुड़ा है (बिना CDN निर्भरता के)।', lastError:''};
+    updateSyncBadge();
+
+    // Step 3: Optionally load SDK in background for extra features
+    tryLoadSDKOptional().then(ok=>{
+      if(ok && window.supabase?.createClient){
+        sbSDK = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sbState={mode:'sdk', detail:'Supabase SDK + Direct REST दोनों जुड़े हैं।', lastError:''};
+        updateSyncBadge();
+      }
+    });
+
+    // Step 4: Sync profile, stories, chapters, and statuses from Supabase
+    await syncAllFromCloud();
+  }catch(err){
+    const msg = err?.name==='AbortError' ? 'नेटवर्क टाइमआउट (5.5s)' : (err?.message || 'नेटवर्क त्रुटि');
+    sbState={mode:'offline', detail:'अभी क्लाउड से संपर्क नहीं हुआ। आपका सारा काम लोकल में सुरक्षित है।', lastError:msg};
+    updateSyncBadge();
+  }
+}
+
+async function syncAllFromCloud(){
+  if(!SB.isConnected()) return;
+  try{
+    const u = getUser();
+    if(u?.id && !String(u.id).startsWith('local-')){
+      const profs = await SB.select('profiles', `id=eq.${encodeURIComponent(u.id)}&select=*`);
+      if(Array.isArray(profs) && profs[0]){
+        const p = profs[0];
+        const merged = {
+          ...u,
+          name: p.full_name || p.username || u.name,
+          pen: p.pen_name || u.pen || '',
+          bio: p.bio || u.bio || '',
+          photo: p.avatar_url || u.photo || '',
+          author: p.account_type==='author' || u.author===true,
+          monetized: p.monetized===true || u.monetized===true
+        };
+        saveUser(merged);
+      }
+    }
+
+    // Load stories + chapters
+    const rows = await SB.select('stories', 'select=*&order=created_at.desc&limit=50');
+    if(Array.isArray(rows) && rows.length){
+      const chRows = await SB.select('chapters', 'select=*&order=chapter_number.asc&limit=300') || [];
+      const chMap = {};
+      chRows.forEach(c=>{
+        const sid = String(c.story_id);
+        if(!chMap[sid]) chMap[sid]=[];
+        chMap[sid].push({num:c.chapter_number||1, title:c.title||('भाग '+(c.chapter_number||1)), content:c.content||''});
+      });
+
+      const mapped = rows.map(r=>({
+        id: String(r.id),
+        author_id: r.author_id || '',
+        title: r.title || 'बिना शीर्षक',
+        author: r.author_name || (u && r.author_id===u.id ? (u.pen||u.name) : 'VFX लेखक'),
+        genre: r.genre || 'सस्पेंस',
+        desc: r.description || '',
+        is18: r.is_18 === true,
+        cover: r.cover_url || '',
+        theme: 'theme-midnight',
+        chapters: chMap[String(r.id)]?.length ? chMap[String(r.id)] : [{num:1, title:'भाग 1', content:r.description||''}],
+        fromDB: true
+      }));
+      setLS('vfx_db_stories', mapped);
+      render();
+    }
+
+    // Load posts (statuses)
+    const pRows = await SB.select('posts', 'select=*&order=created_at.desc&limit=20');
+    if(Array.isArray(pRows) && pRows.length){
+      const cloudSt = pRows.map(p=>({
+        id:'dbp_'+p.id,
+        user: (u && p.author_id===u.id) ? (u.pen||u.name) : 'लेखक',
+        text: p.content || '',
+        img: p.image_url || '',
+        time: 'क्लाउड'
+      }));
+      const localSt = getStatuses().filter(x=>!String(x.id).startsWith('dbp_'));
+      saveStatuses([...cloudSt, ...localSt].slice(0,25));
+      render();
+    }
+  }catch(_){}
+}
+
+function openSyncDiagnostics(){
+  const ok = SB.isConnected();
+  openModal(`
+    <h3 style="margin:0 0 8px">${ok?'🟢 Supabase जुड़ा हुआ है':'🟠 Supabase कनेक्शन जाँच'}</h3>
+    <div class="card soft" style="margin:8px 0">
+      <b>स्थिति:</b> ${esc(sbState.detail)}
+      ${sbState.lastError?`<div class="muted" style="color:var(--crimson);margin-top:6px"><b>त्रुटि:</b> ${esc(sbState.lastError)}</div>`:''}
+    </div>
+    <p class="muted" style="margin:6px 0 12px">
+      ${ok ? 'आपका लॉगिन, प्रोफ़ाइल, कहानियाँ, अध्याय और मीडिया सीधे Supabase प्रोजेक्ट से सिंक हो रहे हैं।'
+           : 'यदि आप फ़ोन में लोकल फ़ाइल (content://) से खोल रहे हैं और इंटरनेट/VPN ब्लॉक है, तो इसे फ़्री Netlify Drop (https://) पर अपलोड करते ही यह 100% लाइव जुड़ जाएगा।'}
+    </p>
+    <div class="row">
+      <button class="btn-primary" style="flex:1" onclick="closeModal();connectSupabase()">🔄 दोबारा कनेक्ट करें</button>
+      <button class="btn-outline" onclick="closeModal()">बंद करें</button>
+    </div>
+  `);
+}
+
+// =========================================================================
+// LOCAL STORAGE & DATA
+// =========================================================================
+const getUser=()=>getLS('vfx_user',null);
+const saveUser=u=>setLS('vfx_user',u);
+const getStories=()=>getLS('vfx_stories',[]);
+const saveStories=x=>setLS('vfx_stories',x);
+const getDrafts=()=>getLS('vfx_drafts',[]);
+const saveDrafts=x=>setLS('vfx_drafts',x);
+const getStatuses=()=>getLS('vfx_statuses',[
+  {id:'st1',user:'VFX संपादकीय',text:'VFX NOVEL फाइनल सिग्नेचर स्टूडियो में स्वागत है! अब Direct REST के ज़रिए Supabase से तेज़ सिंक होगा।',img:'',time:'आज'}
+]);
+const saveStatuses=x=>setLS('vfx_statuses',x);
+const getNotifs=()=>getLS('vfx_notifs',[
+  {id:'n1',title:'फाइनल सिग्नेचर स्टूडियो तैयार ✨',text:'अब Direct Supabase सिंक, मल्टी-चैप्टर, 3D कवर और कोट पोस्टर मेकर सब एक साथ हैं।',read:false},
+  {id:'n2',title:'पाठक रिवॉर्ड्स 🏆',text:'लगातार 10 दिन पढ़ने पर रीडर बैज और 30 दिन पर 10 प्रीमियम भाग मुफ्त।',read:false}
+]);
+const saveNotifs=x=>setLS('vfx_notifs',x);
+const getStreak=()=>getLS('vfx_streak',{days:1,lastDate:''});
+
+function demoStories(){return [
+  {
+    id:'d1',title:'माफिया लेडी: द डार्क चैप्टर',author:'H.R. Goyal',genre:'सस्पेंस',theme:'theme-crimson',is18:true,cover:'',
+    desc:'दुबई की चमकती रातों के पीछे छिपा एक ऐसा सिंडिकेट, जहाँ धोखे का जवाब अब ख़ामोशी से नहीं—बदले से दिया जाएगा।',
+    chapters:[
+      {num:1,title:'भाग 1 · बंद लिफ़ाफ़े का सच',content:'रात के दो बजे दुबई की ऊँची इमारतों की रोशनियाँ धीमी पड़ चुकी थीं। खिड़की के काँच पर टकराती हवा में एक अजीब-सी बेचैनी थी।\n\nमाया ने मेज़ पर पड़ा वह काला लिफ़ाफ़ा उठाया। उसके भीतर सिर्फ़ एक अनुबंध नहीं था—वह उसके भरोसे की आखिरी क़ीमत थी। उसने गहरी साँस ली और फ़ोन पर एक अनजान नंबर मिलाया...\n\n"समार, मुझे वह लैपटॉप आज रात ही खुलवाना है।"'},
+      {num:2,title:'भाग 2 · पर्दे के पीछे',content:'स्क्रीन की नीली रोशनी में एक-एक करके फ़ोल्डर खुलने लगे। हर फ़ाइल के पीछे एक नाम था, एक चेहरा था और एक अनकही चीख़ थी।\n\nमाया की आँखों में अब आँसू नहीं थे—सिर्फ़ एक ठंडा, अडिग निश्चय था। खेल शुरू हो चुका था, और इस बार मोहरे वह खुद चलने वाली थी।'}
+    ]
+  },
+  {
+    id:'d2',title:'द्वारिका नगरी का रहस्यमयी खजाना',author:'अल्फाज',genre:'रोमांच',theme:'theme-ocean',is18:false,cover:'',
+    desc:'पंद्रहवीं सदी का विशाल समंदर, पाँच साहसी यात्री और डूबी हुई स्वर्ण नगरी का वह नक्शा जो इतिहास बदल सकता था।',
+    chapters:[
+      {num:1,title:'भाग 1 · तूफ़ान से पहले',content:'जहाज़ के मस्तूल पर बंधा पुराना पीला झंडा तेज़ समुद्री हवा में फड़फड़ा रहा था। कप्तान ने तांबे के कंपास को देखा और नक्शे पर उँगली रखी।\n\n"अगर हवा ने साथ दिया, तो कल सूरज ढलने से पहले हम उस जगह होंगे जहाँ सदियों से कोई नहीं लौटा।"'}
+    ]
+  },
+  {
+    id:'d3',title:'एक और गबन',author:'बेबाक',genre:'भावनात्मक',theme:'theme-parchment',is18:false,cover:'',
+    desc:'दिखावे की चमक और सच की क़ीमत के बीच उलझी एक आधुनिक संस्पेंस कथा।',
+    chapters:[
+      {num:1,title:'भाग 1 · पहली चमक',content:'बाज़ार की रोशनी में वह हार जितना सुंदर दिख रहा था, उसके पीछे का कर्ज़ उतना ही गहरा था। इंसान अक्सर अपनी ख्वाहिशों का नहीं, दूसरों की निगाहों का क़र्ज़दार हो जाता है।'}
+    ]
+  }
+];}
+
+function allStories(){
+  const local = getStories();
+  const db = getLS('vfx_db_stories', []);
+  const byId = new Map();
+  [...local, ...db, ...demoStories()].forEach(s => {
+    const key = String(s.id);
+    if(!byId.has(key)) byId.set(key, s);
+  });
+  return Array.from(byId.values());
+}
+
+// App State
+let page='home', filter='सभी', hide18=false, authMode='signup';
+let currentStory=null, currentChIdx=0, readerTheme='paper', readerSize=16;
+let draftCover='', draftTheme='theme-midnight', dailyGoal=getLS('vfx_daily_goal',1000);
+let editingStoryId=null, editingChIdx=null, addingChToId=null, activeDraftId=null;
+
+function applyAppTheme(){
+  const t=getLS('vfx_app_theme','light');
+  document.documentElement.setAttribute('data-theme',t);
+  const btn=$('#themeBtn'); if(btn) btn.textContent = t==='dark' ? '☀️' : '🌙';
+}
+function toggleAppTheme(){
+  const cur=getLS('vfx_app_theme','light');
+  setLS('vfx_app_theme', cur==='dark'?'light':'dark');
+  applyAppTheme();
+}
+
+// Ambient Writing Sounds
+let audioCtx=null, ambNode=null, ambGain=null, activeAmbient='off';
+function stopAmbient(){
+  try{if(ambNode){ambNode.stop?.();ambNode.disconnect?.();}}catch(_){}
+  try{if(ambGain) ambGain.disconnect();}catch(_){}
+  ambNode=null; ambGain=null; activeAmbient='off';
+}
+function toggleAmbient(mode){
+  if(activeAmbient===mode){ stopAmbient(); renderAmbientButtons(); toast('एम्बिएंट साउंड बंद।'); return; }
+  stopAmbient();
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    ambGain=audioCtx.createGain(); ambGain.connect(audioCtx.destination);
+    if(mode==='rain' || mode==='fire'){
+      const bufSize=audioCtx.sampleRate*2, buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate), out=buf.getChannelData(0);
+      let lastOut=0;
+      for(let i=0;i<bufSize;i++){
+        const w=Math.random()*2-1; out[i]=(lastOut+(0.02*w))/1.02; lastOut=out[i];
+        out[i]*= mode==='rain'?2.2:1.4;
+        if(mode==='fire' && Math.random()<0.0007) out[i]+=Math.random()*0.9;
+      }
+      const src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+      const flt=audioCtx.createBiquadFilter(); flt.type=mode==='rain'?'bandpass':'lowpass'; flt.frequency.value=mode==='rain'?900:380;
+      src.connect(flt); flt.connect(ambGain); ambGain.gain.value=mode==='rain'?0.14:0.22; src.start(); ambNode=src;
+    }else{
+      const osc=audioCtx.createOscillator(); osc.type='sine'; osc.frequency.value=136.1;
+      ambGain.gain.value=0.04; osc.connect(ambGain); osc.start(); ambNode=osc;
+    }
+    activeAmbient=mode; renderAmbientButtons();
+    toast(mode==='rain'?'🌧️ हल्की बारिश चालू':mode==='fire'?'🔥 अंगीठी की गर्माहट चालू':'🌙 शांत रात्रि स्वर चालू');
+  }catch(_){toast('ऑडियो चालू नहीं हो सका।');}
+}
+function renderAmbientButtons(){
+  document.querySelectorAll('.amb-btn').forEach(b=>b.classList.toggle('on', b.dataset.amb===activeAmbient));
+}
+
+// Helpers
+const countWords=t=>{const s=String(t||'').trim();return s?s.split(/\s+/).filter(Boolean).length:0;};
+const readMins=w=>Math.max(1,Math.ceil((w||0)/180));
+function getChapters(s){
+  if(!s) return [];
+  if(Array.isArray(s.chapters) && s.chapters.length) return s.chapters;
+  return [{num:1,title:'भाग 1',content:s.body||s.desc||''}];
+}
+const totalWords=s=>getChapters(s).reduce((a,c)=>a+countWords(c.content),0);
+function isMyStory(s,u){
+  if(!s||!u) return false;
+  return (s.ownerId&&s.ownerId===u.id)||(s.author_id&&s.author_id===u.id)||(u.pen&&s.author===u.pen)||(u.name&&s.author===u.name);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.display='none',2600);}
+function openModal(h){$('#modalBody').innerHTML=h;$('#modal').classList.remove('hidden');}
+function closeModal(){$('#modal').classList.add('hidden');}
+function setPage(p){
+  page=p;
+  document.querySelectorAll('.dock-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  const rp=$('#readProgWrap'); if(rp) rp.classList.toggle('hidden', p!=='reader');
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.dock-btn').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+
+window.addEventListener('scroll',()=>{
+  if(page!=='reader') return;
+  const h=document.documentElement;
+  const pct=Math.min(100,Math.max(0,(h.scrollTop/(h.scrollHeight-h.clientHeight||1))*100));
+  const f=$('#readProgFill'); if(f) f.style.width=pct+'%';
+});
+
+function recordRead(){
+  const today=new Date().toISOString().slice(0,10), s=getStreak();
+  if(s.lastDate===today) return;
+  const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  s.days=(s.lastDate===y)?(s.days+1):1; s.lastDate=today; setLS('vfx_streak',s);
+  if(s.days===10) addNotif('🏅 रीडर बैज अनलॉक!','आपने लगातार 10 दिन पढ़ाई पूरी की।');
+  if(s.days===30) addNotif('🏆 30-दिन का खास इनाम!','आपने 10 प्रीमियम भाग मुफ्त अनलॉक कर लिए।');
+}
+function addNotif(title,text){
+  const list=getNotifs(); list.unshift({id:'n'+Date.now(),title,text,read:false}); saveNotifs(list); updateNotifDot();
+}
+function updateNotifDot(){
+  const d=$('#notifDot'); if(d) d.classList.toggle('hidden', !getNotifs().some(n=>!n.read));
+}
+
+// Smart Image Compressor + Direct Supabase Storage Upload
+async function compressImage(file,maxW=1200,q=0.8){
+  return new Promise(res=>{
+    const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(u);
+      let w=img.width,h=img.height;
+      if(w>maxW){h=Math.round(h*(maxW/w));w=maxW;}
+      const c=document.createElement('canvas'); c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);res('');};
+    img.src=u;
+  });
+}
+async function uploadMediaSmart(file,folder='uploads'){
+  if(!file) return '';
+  const u=getUser();
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-')){
+    try{
+      const ext=(file.name||'jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+      const path=`${folder}/${u.id}/${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext}`;
+      const pubUrl = await SB.uploadFile('vfx-media', path, file);
+      if(pubUrl) return pubUrl;
+    }catch(_){}
+  }
+  if(file.size>800000){
+    toast('बड़ी फ़ोटो ऑटो-कंप्रेस हो रही है...');
+    const comp=await compressImage(file,1100,0.78);
+    if(comp) return comp;
+  }
+  return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result||'');r.onerror=()=>res('');r.readAsDataURL(file);});
+}
+
+// Book Card UI
+function bookCardHtml(s,i){
+  const chs=getChapters(s), w=totalWords(s);
+  const themes=['theme-midnight','theme-sunset','theme-ocean','theme-emerald','theme-crimson','theme-parchment'];
+  const th=s.theme||themes[i%themes.length];
+  return `<button class="book-card" onclick="openBook('${esc(s.id)}')">
+    <div class="book-cover ${th}">
+      ${s.cover?`<img src="${s.cover}" alt="">`:''}
+      <div class="cover-overlay"></div>
+      <span class="badge-ch">${chs.length} भाग</span>
+      ${s.is18?'<span class="badge-18">18+</span>':''}
+      <div class="cover-text">
+        <div class="cover-t">${esc(s.title)}</div>
+        <div class="cover-a">${esc(s.author||'लेखक')}</div>
+      </div>
+    </div>
+    <h3 class="book-name">${esc(s.title)}</h3>
+    <div class="book-sub">${esc(s.genre||'उपन्यास')} · ${w} शब्द · ${readMins(w)} मि.</div>
+  </button>`;
+}
+
+function openBook(id){
+  const s=allStories().find(x=>String(x.id)===String(id));
+  if(!s) return;
+  currentStory=s; setPage('book');
+}
+function openReader(storyId, chIdx){
+  const s=allStories().find(x=>String(x.id)===String(storyId));
+  if(!s) return;
+  const chs=getChapters(s);
+  currentStory=s;
+  currentChIdx=Math.max(0,Math.min(chIdx||0,chs.length-1));
+  setLS('vfx_last_read',{id:String(s.id),title:s.title,author:s.author||'लेखक',chIdx:currentChIdx,chTitle:chs[currentChIdx]?.title||'भाग 1'});
+  recordRead();
+  setPage('reader');
+}
+
+// Likes, Follows, Bookmarks, Comments, Reports
+function toggleBookmark(id){
+  let bm=getLS('vfx_bookmarks',[]);
+  bm=bm.includes(id)?bm.filter(x=>x!==id):[...bm,id];
+  setLS('vfx_bookmarks',bm);
+  toast(bm.includes(id)?'★ लाइब्रेरी में सेव हो गई।':'बुकमार्क से हटाया गया।');
+  render();
+}
+function toggleLike(id){
+  const m=getLS('vfx_likes_map',{}), k=String(id);
+  const liked=!(m[k]?.liked);
+  const count=Math.max(0,(m[k]?.count??18)+(liked?1:-1));
+  m[k]={liked,count}; setLS('vfx_likes_map',m);
+  const u=getUser();
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-') && !k.startsWith('u') && !k.startsWith('d')){
+    if(liked) SB.insert('story_likes', {story_id:k, user_id:u.id}).catch(()=>{});
+  }
+  toast(liked?'❤️ पसंद किया गया!':'लाइक हटाया गया।');
+  render();
+}
+function toggleFollow(author){
+  let f=getLS('vfx_follows',[]);
+  const has=f.includes(author);
+  f=has?f.filter(x=>x!==author):[...f,author];
+  setLS('vfx_follows',f);
+  toast(has?`${author} को अनफ़ॉलो किया।`:`✅ अब आप ${author} को फ़ॉलो कर रहे हैं!`);
+  render();
+}
+function postComment(id){
+  const txt=($('#cInput')?.value||'').trim();
+  if(!txt){toast('कृपया पहले कमेंट लिखें।');return;}
+  const u=getUser(), all=getLS('vfx_comments_map',{}), k=String(id);
+  if(!all[k]) all[k]=[];
+  all[k].unshift({user:u?(u.pen||u.name):'पाठक',text:txt,time:'अभी'});
+  setLS('vfx_comments_map',all);
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-') && !k.startsWith('u') && !k.startsWith('d')){
+    SB.insert('story_comments', {story_id:k, user_id:u.id, content:txt}).catch(()=>{});
+  }
+  toast('💬 समीक्षा जुड़ गई!');
+  render();
+}
+function shareStory(id){
+  const s=allStories().find(x=>String(x.id)===String(id)); if(!s) return;
+  const txt=`📖 "${s.title}" — लेखक: ${s.author||'लेखक'} | VFX NOVEL पर पढ़ें`;
+  if(navigator.share) navigator.share({title:s.title,text:txt}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('शेयर टेक्स्ट कॉपी हो गया!'));
+  else toast(txt);
+}
+function openReportModal(id){
+  openModal(`<h3 style="margin:0 0 8px">🚩 कहानी रिपोर्ट करें</h3>
+    <div class="field"><label>कारण चुनें</label><select id="repR"><option>कॉपीराइट / कॉपी की गई कहानी</option><option>बिना टैग 18+ सामग्री</option><option>स्पैम / अनुचित भाषा</option></select></div>
+    <button class="btn-danger" style="width:100%" onclick="submitReport('${esc(id)}')">रिपोर्ट भेजें</button>
+    <button class="btn-outline" style="width:100%;margin-top:8px" onclick="closeModal()">बंद करें</button>`);
+}
+function submitReport(id){
+  const reason=$('#repR')?.value||'अन्य', u=getUser();
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-')){
+    SB.insert('reports', {reporter_id:u.id, target_id:String(id), reason}).catch(()=>{});
+  }
+  closeModal(); toast('🚩 रिपोर्ट दर्ज कर ली गई।');
+}
+
+// 9:16 Quote Poster Maker
+function openQuoteStudio(prefillText='', prefillAuthor=''){
+  const u=getUser();
+  const defAuthor=prefillAuthor || (u?(u.pen||u.name):'H.R. Goyal');
+  const defQuote=prefillText || 'कुछ कहानियाँ कागज़ पर नहीं,\nदिल की गहराइयों में लिखी जाती हैं।';
+  openModal(`
+    <h3 style="margin:0 0 6px">🎨 कोट पोस्टर मेकर (9:16)</h3>
+    <p class="muted" style="margin:0 0 10px">अपनी कहानी या शायरी की पंक्तियों से तुरंत स्टेटस/रील पोस्टर बनाएँ और डाउनलोड करें।</p>
+    <div class="field"><label>पंक्तियाँ लिखें</label><textarea id="qText" style="min-height:86px" oninput="drawQuotePoster()">${esc(defQuote)}</textarea></div>
+    <div class="row">
+      <div class="field" style="flex:1;margin:4px 0"><label>लेखक का नाम</label><input id="qAuthor" value="${esc(defAuthor)}" oninput="drawQuotePoster()"></div>
+      <div class="field" style="flex:1;margin:4px 0"><label>थीम</label>
+        <select id="qTheme" onchange="drawQuotePoster()">
+          <option value="royal">रॉयल मिडनाइट</option>
+          <option value="crimson">डार्क क्रिमसन</option>
+          <option value="parchment">प्राचीन पांडुलिपि</option>
+          <option value="emerald">गहरा पन्ना</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;place-items:center;margin:12px 0">
+      <canvas id="quoteCanvas" width="540" height="960" style="width:210px;height:373px;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.3)"></canvas>
+    </div>
+    <div class="row">
+      <button class="btn-gold" style="flex:1" onclick="downloadQuotePoster()">⬇ PNG डाउनलोड करें</button>
+      <button class="btn-outline" onclick="closeModal()">बंद करें</button>
+    </div>
+  `);
+  setTimeout(drawQuotePoster, 30);
+}
+function drawQuotePoster(){
+  const c=$('#quoteCanvas'); if(!c) return;
+  const ctx=c.getContext('2d');
+  const text=($('#qText')?.value||'').trim(), author=($('#qAuthor')?.value||'VFX NOVEL').trim(), th=$('#qTheme')?.value||'royal';
+  const grads={royal:['#141026','#2E1E59','#120D1F'],crimson:['#260A10','#6E1624','#1A070C'],parchment:['#F5ECD7','#E4D3B1','#D2BC91'],emerald:['#0A221E','#165447','#081A17']}[th];
+  const g=ctx.createLinearGradient(0,0,540,960); g.addColorStop(0,grads[0]); g.addColorStop(0.55,grads[1]); g.addColorStop(1,grads[2]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,540,960);
+  const isLight=th==='parchment', fg=isLight?'#231A10':'#F7F4EE', gold=isLight?'#8C5E18':'#E2B354';
+  ctx.strokeStyle=gold; ctx.lineWidth=3; ctx.strokeRect(32,32,476,896); ctx.lineWidth=1; ctx.strokeRect(42,42,456,876);
+  ctx.fillStyle=gold; ctx.font='bold 22px sans-serif'; ctx.textAlign='center'; ctx.fillText('✦  VFX NOVEL  ✦', 270, 102);
+  ctx.font='bold 78px Georgia, serif'; ctx.fillStyle=isLight?'rgba(140,94,24,.22)':'rgba(226,179,84,.22)'; ctx.fillText('“', 270, 230);
+  ctx.fillStyle=fg; ctx.font='600 32px "Noto Serif Devanagari", Georgia, serif';
+  const lines=[]; text.split('\n').forEach(rl=>{
+    let cur=''; rl.split(' ').forEach(w=>{const t=cur?cur+' '+w:w; if(ctx.measureText(t).width>400){lines.push(cur);cur=w;} else cur=t;});
+    if(cur) lines.push(cur);
+  });
+  let y=Math.max(280, 480-(lines.length*52)/2);
+  lines.slice(0,10).forEach(l=>{ctx.fillText(l,270,y); y+=52;});
+  ctx.fillStyle=gold; ctx.fillRect(210,770,120,2.5);
+  ctx.font='bold 26px sans-serif'; ctx.fillStyle=fg; ctx.fillText('— '+author,270,822);
+  ctx.font='16px sans-serif'; ctx.fillStyle=isLight?'#634A26':'#B8B2C8'; ctx.fillText('हर कहानी की अपनी दुनिया',270,875);
+}
+function downloadQuotePoster(){
+  const c=$('#quoteCanvas'); if(!c) return;
+  const a=document.createElement('a'); a.download='VFX_NOVEL_Quote.png'; a.href=c.toDataURL('image/png'); a.click();
+  toast('पोस्टर डाउनलोड हो गया! 🎨');
+}
+
+// Studio Word Count & Daily Goal
+function updateStudioStats(){
+  const body=$('#sbody')?.value||'';
+  const w=countWords(body), mins=readMins(w), pct=Math.min(100,Math.round((w/dailyGoal)*100));
+  if($('#stWords')) $('#stWords').textContent=w;
+  if($('#stMins')) $('#stMins').textContent=mins+' मि.';
+  if($('#stGoalPct')) $('#stGoalPct').textContent=pct+'%';
+  if($('#stGoalFill')) $('#stGoalFill').style.width=pct+'%';
+  const t=($('#stitle')?.value||'आपकी कहानी').trim();
+  if($('#miniCoverTitle')) $('#miniCoverTitle').textContent=t||'आपकी कहानी';
+}
+function setDailyGoalPrompt(){
+  const g=prompt('अपना दैनिक शब्द लक्ष्य लिखें (जैसे 500, 1000, 1500):', String(dailyGoal));
+  const n=parseInt(g,10);
+  if(n>=100 && n<=20000){dailyGoal=n;setLS('vfx_daily_goal',n);updateStudioStats();toast('दैनिक लक्ष्य '+n+' शब्द सेट हुआ!');}
+}
+
+// Drafts & Publishing
+function removeDraft(draftId,title,body){
+  const t=String(title||'').trim(), b=String(body||'').trim();
+  saveDrafts(getDrafts().filter(d=>{
+    if(draftId && d.id && String(d.id)===String(draftId)) return false;
+    if(t && String(d.title||'').trim()===t && (!b || String(d.body||'').trim()===b)) return false;
+    return true;
+  }));
+}
+function deleteDraft(idx,ev){
+  if(ev) ev.stopPropagation();
+  const d=getDrafts(), rem=d.splice(idx,1)[0];
+  if(rem && activeDraftId===rem.id) activeDraftId=null;
+  saveDrafts(d); toast('ड्राफ्ट हटाया गया।'); render();
+}
+function saveDraft(){
+  const title=($('#stitle')?.value||'').trim(), body=($('#sbody')?.value||'').trim();
+  if(!title && !body){toast('ड्राफ्ट के लिए कुछ लिखें।');return;}
+  const drafts=getDrafts(), id=activeDraftId||('dr'+Date.now());
+  const obj={id,title,genre:$('#sgenre').value,desc:$('#sdesc').value.trim(),body,is18:$('#s18').checked,cover:draftCover,theme:draftTheme,time:new Date().toLocaleDateString('hi-IN')};
+  const i=drafts.findIndex(x=>x.id===id);
+  if(i!==-1) drafts[i]=obj; else drafts.unshift(obj);
+  activeDraftId=id; saveDrafts(drafts); toast('ड्राफ्ट सेव हो गया!');
+  render(); setTimeout(()=>fillEditor(obj),15);
+}
+function fillEditor(obj){
+  if($('#stitle')) $('#stitle').value=obj.title||'';
+  if($('#sgenre')) $('#sgenre').value=obj.genre||'सस्पेंस';
+  if($('#sdesc')) $('#sdesc').value=obj.desc||'';
+  if($('#sbody')) $('#sbody').value=obj.body||'';
+  if($('#s18')) $('#s18').checked=!!obj.is18;
+  draftCover=obj.cover||''; draftTheme=obj.theme||'theme-midnight';
+  updateMiniCover(); updateStudioStats();
+}
+function loadDraft(idx){
+  const drafts=getDrafts(), d=drafts[idx]; if(!d) return;
+  if(!d.id){d.id='dr'+Date.now()+'_'+idx; saveDrafts(drafts);}
+  editingStoryId=null; editingChIdx=null; addingChToId=null; activeDraftId=d.id;
+  fillEditor(d); window.scrollTo({top:0,behavior:'smooth'});
+  toast('ड्राफ्ट लोड हो गया — प्रकाशित होते ही हट जाएगा।');
+}
+function selectCoverTheme(th){ draftTheme=th; draftCover=''; updateMiniCover(); }
+function updateMiniCover(){
+  const box=$('#miniBookBox'); if(!box) return;
+  box.className='mini-book '+draftTheme;
+  box.innerHTML=`${draftCover?`<img src="${draftCover}" alt="">`:''}<div style="position:relative;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.8)" id="miniCoverTitle">${esc(($('#stitle')?.value||'आपकी कहानी').trim())}</div>`;
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active',s.dataset.th===draftTheme && !draftCover));
+}
+function pickCoverPhoto(inp){
+  const f=inp.files?.[0]; if(!f) return;
+  uploadMediaSmart(f,'covers').then(url=>{if(!url) return; draftCover=url; updateMiniCover(); toast('कवर फ़ोटो जुड़ गई!');});
+}
+function startAddChapter(storyId){
+  const s=allStories().find(x=>String(x.id)===String(storyId)); if(!s) return;
+  addingChToId=String(s.id); editingStoryId=null; editingChIdx=null; activeDraftId=null;
+  const nextNum=getChapters(s).length+1;
+  setPage('write');
+  setTimeout(()=>{if($('#stitle')) $('#stitle').value=`भाग ${nextNum}`; if($('#sbody')) $('#sbody').value=''; updateStudioStats(); toast(`"${s.title}" में भाग ${nextNum} जोड़ें।`);},20);
+}
+function startEditChapter(storyId, chIdx){
+  const s=allStories().find(x=>String(x.id)===String(storyId)); if(!s) return;
+  const ch=getChapters(s)[chIdx]; if(!ch) return;
+  editingStoryId=String(s.id); editingChIdx=chIdx; addingChToId=null; activeDraftId=null;
+  draftCover=s.cover||''; draftTheme=s.theme||'theme-midnight';
+  setPage('write');
+  setTimeout(()=>{fillEditor({title:chIdx===0?s.title:ch.title, genre:s.genre, desc:s.desc, body:ch.content, is18:s.is18, cover:s.cover, theme:s.theme}); toast('संपादन मोड चालू।');},20);
+}
+
+function confirmDeleteStory(storyId){
+  const s = allStories().find(x=>String(x.id)===String(storyId));
+  if(!s) return;
+  openModal(`
+    <h3 style="margin:0 0 8px;color:var(--crimson)">🗑️ कहानी स्थायी रूप से हटाएँ?</h3>
+    <p class="muted" style="margin:0 0 14px">क्या आप वाकई <b>"${esc(s.title)}"</b> और इसके सभी भाग हमेशा के लिए हटाना चाहते हैं? यह वापस नहीं आएगा।</p>
+    <div class="row">
+      <button class="btn-danger" style="flex:1" onclick="deletePublishedStory('${esc(storyId)}')">हाँ, हटाएँ</button>
+      <button class="btn-outline" style="flex:1" onclick="closeModal()">रद्द करें</button>
+    </div>
+  `);
+}
+
+async function deletePublishedStory(storyId){
+  const sid = String(storyId);
+  const u = getUser();
+
+  // Remove from local stories
+  saveStories(getStories().filter(x => String(x.id) !== sid));
+
+  // Remove from DB cache
+  const dbL = getLS('vfx_db_stories', []);
+  setLS('vfx_db_stories', dbL.filter(x => String(x.id) !== sid));
+
+  // Remove from bookmarks & last read
+  setLS('vfx_bookmarks', getLS('vfx_bookmarks', []).filter(x => String(x) !== sid));
+  const lr = getLS('vfx_last_read', null);
+  if(lr && String(lr.id) === sid) localStorage.removeItem('vfx_last_read');
+
+  // Remove from Supabase if connected
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-') && !sid.startsWith('u') && !sid.startsWith('d')){
+    try{
+      await SB.remove('chapters', `story_id=eq.${encodeURIComponent(sid)}`);
+      await SB.remove('stories', `id=eq.${encodeURIComponent(sid)}`);
+    }catch(_){}
+  }
+
+  currentStory = null;
+  closeModal();
+  toast('🗑️ कहानी हटा दी गई है।');
+  setPage('profile');
+}
+
+function confirmDeleteChapter(storyId, chIdx){
+  const s = allStories().find(x=>String(x.id)===String(storyId));
+  if(!s) return;
+  const chs = getChapters(s);
+  if(chs.length <= 1){
+    toast('आखिरी भाग हटाने के लिए पूरी कहानी हटाएँ।');
+    return;
+  }
+  const ch = chs[chIdx];
+  openModal(`
+    <h3 style="margin:0 0 8px;color:var(--crimson)">🗑️ भाग हटाएँ?</h3>
+    <p class="muted" style="margin:0 0 14px">क्या आप <b>"${esc(ch?.title||('भाग '+(chIdx+1)))}"</b> को हटाना चाहते हैं?</p>
+    <div class="row">
+      <button class="btn-danger" style="flex:1" onclick="deleteChapter('${esc(storyId)}',${chIdx})">हाँ, हटाएँ</button>
+      <button class="btn-outline" style="flex:1" onclick="closeModal()">रद्द करें</button>
+    </div>
+  `);
+}
+
+async function deleteChapter(storyId, chIdx){
+  const sid = String(storyId), u = getUser();
+  const list = getStories();
+  const idx = list.findIndex(x => String(x.id) === sid);
+  let target = null, removedNum = chIdx + 1;
+
+  if(idx !== -1){
+    const chs = getChapters(list[idx]);
+    removedNum = chs[chIdx]?.num || (chIdx + 1);
+    chs.splice(chIdx, 1);
+    list[idx].chapters = chs;
+    saveStories(list);
+    target = list[idx];
+  } else {
+    const dbL = getLS('vfx_db_stories', []);
+    const di = dbL.findIndex(x => String(x.id) === sid);
+    if(di !== -1){
+      const chs = getChapters(dbL[di]);
+      removedNum = chs[chIdx]?.num || (chIdx + 1);
+      chs.splice(chIdx, 1);
+      dbL[di].chapters = chs;
+      setLS('vfx_db_stories', dbL);
+      target = dbL[di];
+    }
+  }
+
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-') && !sid.startsWith('u') && !sid.startsWith('d')){
+    SB.remove('chapters', `story_id=eq.${encodeURIComponent(sid)}&chapter_number=eq.${removedNum}`).catch(()=>{});
+  }
+
+  closeModal();
+  if(target) currentStory = target;
+  toast('🗑️ भाग हटा दिया गया।');
+  render();
+}
+
+function cancelEdit(){ editingStoryId=null; editingChIdx=null; addingChToId=null; activeDraftId=null; draftCover=''; render(); }
+
+async function publishWork(){
+  const title=($('#stitle')?.value||'').trim(), body=($('#sbody')?.value||'').trim();
+  if(!title||!body){toast('शीर्षक और कहानी लिखना ज़रूरी है।');return;}
+  const u=getUser(), list=getStories();
+  const genre=$('#sgenre')?.value||'सस्पेंस', is18=!!$('#s18')?.checked;
+  const desc=($('#sdesc')?.value||'').trim()||body.slice(0,120);
+
+  // Add new chapter
+  if(addingChToId){
+    const sid = addingChToId;
+    const idx=list.findIndex(x=>String(x.id)===sid);
+    let target=null, nextNum=2;
+    if(idx!==-1){
+      const chs=getChapters(list[idx]); nextNum=chs.length+1;
+      chs.push({num:nextNum,title,content:body});
+      list[idx].chapters=chs; saveStories(list); target=list[idx];
+    }else{
+      const dbL=getLS('vfx_db_stories',[]), di=dbL.findIndex(x=>String(x.id)===sid);
+      if(di!==-1){
+        const chs=getChapters(dbL[di]); nextNum=chs.length+1;
+        chs.push({num:nextNum,title,content:body});
+        dbL[di].chapters=chs; setLS('vfx_db_stories',dbL); target=dbL[di];
+      }
+    }
+    if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-') && !sid.startsWith('u')){
+      SB.insert('chapters', {story_id:sid, chapter_number:nextNum, title, content:body}).catch(()=>{});
+    }
+    addingChToId=null; toast('नया भाग प्रकाशित हो गया! 🚀');
+    if(target){currentStory=target; setPage('book');} else setPage('profile');
+    return;
+  }
+
+  // Edit existing chapter/story
+  if(editingStoryId){
+    const sid = editingStoryId, cIdx=editingChIdx??0;
+    const idx=list.findIndex(x=>String(x.id)===sid);
+    if(idx!==-1){
+      const chs=getChapters(list[idx]);
+      if(chs[cIdx]) chs[cIdx]={...chs[cIdx], title:cIdx===0?(chs[cIdx].title||'भाग 1'):title, content:body};
+      list[idx]={...list[idx], title:cIdx===0?title:list[idx].title, genre, desc, is18, chapters:chs, cover:draftCover, theme:draftTheme};
+      saveStories(list); currentStory=list[idx];
+    }else{
+      const dbL=getLS('vfx_db_stories',[]), di=dbL.findIndex(x=>String(x.id)===sid);
+      if(di!==-1){
+        const chs=getChapters(dbL[di]);
+        if(chs[cIdx]) chs[cIdx]={...chs[cIdx], title:cIdx===0?(chs[cIdx].title||'भाग 1'):title, content:body};
+        dbL[di]={...dbL[di], title:cIdx===0?title:dbL[di].title, genre, desc, is18, chapters:chs, cover:draftCover, theme:draftTheme};
+        setLS('vfx_db_stories',dbL); currentStory=dbL[di];
+      }
+    }
+    if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-') && !sid.startsWith('u')){
+      if(cIdx===0) SB.update('stories', `id=eq.${encodeURIComponent(sid)}`, {title, genre, description:desc, is_18:is18}).catch(()=>{});
+      SB.update('chapters', `story_id=eq.${encodeURIComponent(sid)}&chapter_number=eq.${cIdx+1}`, {content:body}).catch(()=>{});
+    }
+    editingStoryId=null; editingChIdx=null; draftCover='';
+    toast('बदलाव सेव हो गए! ✅'); setPage('book'); return;
+  }
+
+  // Publish new story — remove draft FIRST!
+  removeDraft(activeDraftId, title, body);
+  activeDraftId=null;
+
+  const newStory={
+    id:'u'+Date.now(), ownerId:u.id, author_id:u.id,
+    title, author:u.pen||u.name, genre, desc, is18, cover:draftCover, theme:draftTheme,
+    chapters:[{num:1,title:'भाग 1',content:body}]
+  };
+
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-')){
+    try{
+      const inserted = await SB.insert('stories', {
+        author_id:u.id, title, genre, description:desc, is_18:is18,
+        cover_url:(draftCover.startsWith('http')?draftCover:''), status:'published'
+      });
+      if(inserted?.id){
+        newStory.id = String(inserted.id);
+        newStory.fromDB = true;
+        await SB.insert('chapters', {story_id:inserted.id, chapter_number:1, title:'भाग 1', content:body}).catch(()=>{});
+      }
+    }catch(_){}
+  }
+
+  list.unshift(newStory); saveStories(list);
+  draftCover='';
+  addNotif('नई किताब प्रकाशित 🎉', `"${title}" अब पाठकों के लिए उपलब्ध है।`);
+  toast('कहानी प्रकाशित हो गई और ड्राफ्ट से हट गई! 🚀');
+  currentStory=newStory; setPage('book');
+}
+
+// Payout (Monetization-locked)
+function openPayoutModal(){
+  const u=getUser();
+  if(!u||!u.author||!u.monetized){toast('भुगतान खाता केवल मॉनेटाइज़्ड लेखकों के लिए है।');return;}
+  openModal(`<h3 style="margin:0 0 8px">भुगतान खाता (UPI / बैंक)</h3>
+    <div class="field"><label>माध्यम</label><select id="pType"><option value="UPI">UPI ID</option><option value="Bank">बैंक खाता</option></select></div>
+    <div class="field"><label>खाता विवरण</label><input id="pAcc" placeholder="name@upi या खाता संख्या + IFSC" value="${esc(u.payoutAcc||'')}"></div>
+    <button class="btn-primary" style="width:100%" onclick="savePayout()">सेव करें</button>
+    <button class="btn-outline" style="width:100%;margin-top:8px" onclick="closeModal()">बंद करें</button>`);
+}
+async function savePayout(){
+  const u=getUser(), type=$('#pType')?.value||'UPI', acc=($('#pAcc')?.value||'').trim();
+  if(!acc){toast('खाता विवरण भरें।');return;}
+  u.payoutAcc=type+': '+acc; saveUser(u);
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-')){
+    SB.insert('author_earnings', {author_id:u.id, payout_method:type, payout_account:acc, payout_status:'active'}, true).catch(()=>{});
+  }
+  closeModal(); toast('भुगतान खाता सेव हो गया!'); render();
+}
+
+// Status, Notifs, Author, Auth
+function openAddStatus(){
+  openModal(`<h3 style="margin:0 0 10px">नया स्टेटस लगाएँ</h3>
+    <div class="field"><label>अपनी बात लिखें</label><textarea id="stText" style="min-height:80px" placeholder="नई कहानी की झलक या कोई विचार साझा करें..."></textarea></div>
+    <div class="field"><label>फ़ोटो (वैकल्पिक)</label><input type="file" id="stImg" accept="image/*"></div>
+    <button class="btn-primary" style="width:100%" onclick="submitStatus()">पोस्ट करें</button>`);
+}
+function submitStatus(){
+  const text=($('#stText')?.value||'').trim(), file=$('#stImg')?.files?.[0], u=getUser();
+  if(!text && !file){toast('कुछ लिखें या फ़ोटो चुनें।');return;}
+  (file?uploadMediaSmart(file,'status'):Promise.resolve('')).then(url=>{
+    const list=getStatuses();
+    list.unshift({id:'st'+Date.now(),user:u?(u.pen||u.name):'अतिथि',text,img:url,time:'अभी'});
+    saveStatuses(list);
+    if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-')){
+      SB.insert('posts', {author_id:u.id, content:text, image_url:(url.startsWith('http')?url:'')}).catch(()=>{});
+    }
+    closeModal(); toast('स्टेटस लग गया!'); render();
+  });
+}
+function viewStatus(id){
+  const s=getStatuses().find(x=>x.id===id); if(!s) return;
+  openModal(`<div class="between" style="margin-bottom:10px"><b>${esc(s.user)}</b><span class="muted">${esc(s.time)}</span></div>
+    ${s.img?`<img src="${s.img}" style="width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin-bottom:10px;background:var(--soft)">`:''}
+    <p style="line-height:1.65;margin:0">${esc(s.text)}</p>
+    <button class="btn-outline" style="width:100%;margin-top:14px" onclick="closeModal()">बंद करें</button>`);
+}
+function openNotifications(){
+  const list=getNotifs().map(n=>({...n,read:true}));
+  saveNotifs(list); updateNotifDot();
+  openModal(`<h3 style="margin:0 0 10px">🔔 नोटिफिकेशन</h3>
+    ${list.map(n=>`<div class="card soft" style="margin:8px 0"><b>${esc(n.title)}</b><p class="muted" style="margin:4px 0 0">${esc(n.text)}</p></div>`).join('')}
+    <button class="btn-outline" style="width:100%;margin-top:10px" onclick="closeModal()">बंद करें</button>`);
+}
+async function applyAuthor(){
+  if(!$('#t18')?.checked){toast('कृपया 18+ आयु की पुष्टि करें।');return;}
+  const dob=$('#dob')?.value; if(!dob){toast('जन्म तिथि चुनें।');return;}
+  const age=Math.floor((Date.now()-new Date(dob).getTime())/(365.25*24*3600*1000));
+  if(age<18){toast('लेखक बनने के लिए 18+ उम्र अनिवार्य है।');return;}
+  const u=getUser();
+  u.author=true; u.pen=($('#pen')?.value||'').trim()||u.name; u.bio=($('#bio')?.value||'').trim(); u.dob=dob;
+  saveUser(u);
+  if(SB.isConnected() && u?.id && !String(u.id).startsWith('local-')){
+    SB.insert('author_applications', {user_id:u.id, pen_name:u.pen, bio:u.bio, date_of_birth:dob, is_18_verified:true, status:'approved'}).catch(()=>{});
+    SB.insert('profiles', {id:u.id, full_name:u.name, pen_name:u.pen, bio:u.bio, account_type:'author', is_18_verified:true}, true).catch(()=>{});
+  }
+  addNotif('लेखक स्टूडियो सक्रिय ✒️','अब आप अपनी किताबें, भाग और कवर डिज़ाइन कर सकते हैं।');
+  toast('18+ लेखक प्रोफ़ाइल सक्रिय हो गई!'); setPage('profile');
+}
+async function submitAuth(){
+  const email=($('#aEmail')?.value||'').trim(), pass=$('#aPass')?.value||'', name=($('#aName')?.value||'').trim();
+  if(!email||pass.length<8||(authMode==='signup'&&!name)){toast('सही नाम, ईमेल और 8+ अक्षर का पासवर्ड भरें।');return;}
+  const btn=$('#authBtn'); if(btn){btn.disabled=true;btn.textContent='कृपया प्रतीक्षा करें...';}
+  try{
+    if(!SB.isConnected()){
+      saveUser({id:'local-'+Date.now(),name:name||email.split('@')[0],email,author:false});
+      toast('लोकल अकाउंट तैयार है (क्लाउड ऑफ़लाइन)।'); setPage('profile'); return;
+    }
+    if(authMode==='signup'){
+      const r = await SB.signUp(email, pass, name);
+      if(r.session){
+        saveUser({id:r.user.id, name, email, author:false});
+        toast('Supabase अकाउंट बन गया! ✅');
+        await syncAllFromCloud(); setPage('profile');
+      }else{
+        toast('अकाउंट बन गया! कृपया ईमेल कन्फ़र्म करके लॉगिन करें।');
+      }
+    }else{
+      const r = await SB.signIn(email, pass);
+      const u = r.user, c = getUser()||{};
+      saveUser({id:u.id, name:u.user_metadata?.full_name||c.name||email.split('@')[0], email, author:c.author||false, pen:c.pen||'', photo:c.photo||''});
+      toast('Supabase लॉगिन सफल! ✅');
+      await syncAllFromCloud(); setPage('profile');
+    }
+  }catch(e){
+    toast(e?.message || 'लॉगिन में समस्या आई।');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=authMode==='signup'?'अकाउंट बनाएँ':'लॉगिन करें';}
+  }
+}
+async function logout(){
+  await SB.signOut();
+  localStorage.removeItem('vfx_user'); toast('लॉगआउट हो गया।'); setPage('home');
+}
+function updateProfilePhoto(inp){
+  const f=inp.files?.[0]; if(!f) return;
+  uploadMediaSmart(f,'avatars').then(url=>{
+    const u=getUser(); if(!u||!url) return;
+    u.photo=url; saveUser(u);
+    if(SB.isConnected() && u.id && !String(u.id).startsWith('local-') && url.startsWith('http')){
+      SB.insert('profiles', {id:u.id, avatar_url:url}, true).catch(()=>{});
+    }
+    toast('प्रोफ़ाइल फ़ोटो अपडेट हुई!'); render();
+  });
+}
+
+// =========================================================================
+// RENDER ENGINE
+// =========================================================================
+function render(){
+  const v=$('#view'), u=getUser(), st=getStreak();
+  updateNotifDot();
+
+  if(page==='home'){
+    const stories=allStories(), hero=stories[0], lr=getLS('vfx_last_read',null);
+    const filtered=stories.filter(s=>(filter==='सभी'||s.genre===filter)&&(!hide18||!s.is18));
+
+    v.innerHTML=`
+      ${hero?`
+        <div class="spotlight" onclick="openBook('${esc(hero.id)}')" style="cursor:pointer">
+          <div class="spot-grid">
+            <div class="spot-cover ${hero.theme||'theme-crimson'}">${hero.cover?`<img src="${hero.cover}" alt="">`:`<span>📖</span>`}</div>
+            <div style="flex:1;min-width:0">
+              <span class="spot-badge">✦ संपादक की पसंद</span>
+              <h2 class="spot-title">${esc(hero.title)}</h2>
+              <p class="spot-desc">${esc(hero.desc||'')}</p>
+              <div class="row">
+                <button class="btn-gold" style="padding:7px 13px;font-size:12px" onclick="event.stopPropagation();openReader('${esc(hero.id)}',0)">अभी पढ़ें →</button>
+                <span style="font-size:11px;color:#DCD6EA">${esc(hero.author)}</span>
+              </div>
+            </div>
+          </div>
+        </div>`:''}
+
+      ${lr?`
+        <div class="continue-bar" onclick="openReader('${esc(lr.id)}',${Number(lr.chIdx)||0})">
+          <div style="min-width:0">
+            <div style="font-size:10.5px;color:var(--gold);font-weight:800">📖 जहाँ छोड़ा था, वहाँ से पढ़ें</div>
+            <b style="font-size:14px;display:block;margin-top:2px">${esc(lr.title)}</b>
+            <div class="muted">${esc(lr.chTitle)} · ${esc(lr.author)}</div>
+          </div>
+          <span class="chip active">जारी रखें</span>
+        </div>`:''}
+
+      <div class="sec-head"><h2>लेखक स्टेटस</h2><button class="link-btn" onclick="openAddStatus()">+ स्टेटस लगाएँ</button></div>
+      <div class="status-strip">
+        <button class="status-item" onclick="openAddStatus()">
+          <div class="status-ring add"><div class="status-in">+</div></div>
+          <span class="status-lbl">आपका स्टेटस</span>
+        </button>
+        ${getStatuses().map(s=>`<button class="status-item" onclick="viewStatus('${esc(s.id)}')">
+          <div class="status-ring"><div class="status-in">${s.img?`<img src="${s.img}" alt="">`:esc((s.user||'V')[0])}</div></div>
+          <span class="status-lbl">${esc(s.user)}</span>
+        </button>`).join('')}
+      </div>
+
+      <div class="sec-head"><h2>विधाएँ</h2><button class="chip ${hide18?'active':''}" style="padding:4px 10px;font-size:11px" onclick="hide18=!hide18;render()">${hide18?'18+ छिपा है':'18+ चालू'}</button></div>
+      <div class="chips">${['सभी','सस्पेंस','रोमांस','रोमांच','भावनात्मक','कविता'].map(g=>`<button class="chip ${filter===g?'active':''}" onclick="filter='${g}';render()">${g}</button>`).join('')}</div>
+
+      <div class="sec-head"><h2>बुक शेल्फ़</h2><button class="link-btn" onclick="setPage('library')">सभी देखें →</button></div>
+      <div class="bookshelf">${filtered.map(bookCardHtml).join('')||'<div class="empty">इस विधा में अभी रचनाएँ नहीं हैं।</div>'}</div>
+
+      <div class="card soft">
+        <div class="between"><b>🎨 शायरी या संवाद का पोस्टर बनाएँ</b><button class="btn-gold" style="padding:7px 12px;font-size:11.5px" onclick="openQuoteStudio()">खोलें</button></div>
+        <p class="muted" style="margin:6px 0 0">अपनी पसंदीदा पंक्तियों को 9:16 स्टेटस/रील पोस्टर में बदलें और PNG डाउनलोड करें।</p>
+      </div>`;
+    return;
+  }
+
+  if(page==='library'){
+    const bm=getLS('vfx_bookmarks',[]);
+    v.innerHTML=`
+      <h2 style="margin:0 0 4px">पुस्तकालय</h2>
+      <p class="muted" style="margin:0 0 10px">किताबें खोजें और बुकमार्क की हुई रचनाएँ पढ़ें।</p>
+      <div class="field"><input id="libQ" placeholder="शीर्षक, लेखक या विधा खोजें..." oninput="filterLib()"></div>
+      <div class="chips" style="margin-bottom:12px">
+        <button class="chip active" id="tabAll" onclick="setLibTab('all')">सभी किताबें (${allStories().length})</button>
+        <button class="chip" id="tabBm" onclick="setLibTab('bm')">बुकमार्क (${bm.length})</button>
+      </div>
+      <div class="bookshelf" id="libGrid">${allStories().map(bookCardHtml).join('')}</div>`;
+    return;
+  }
+
+  if(page==='book' && currentStory){
+    const s=currentStory, chs=getChapters(s), w=totalWords(s);
+    const bm=getLS('vfx_bookmarks',[]).includes(s.id);
+    const lk=getLS('vfx_likes_map',{})[String(s.id)]||{liked:false,count:18};
+    const flw=getLS('vfx_follows',[]).includes(s.author||'लेखक');
+    const cmts=getLS('vfx_comments_map',{})[String(s.id)]||[];
+    const mine=isMyStory(s,u);
+
+    v.innerHTML=`
+      <div class="between" style="margin-bottom:10px">
+        <button class="btn-outline" onclick="setPage('home')">← वापस</button>
+        <div class="row">
+          ${mine?`<button class="btn-outline" onclick="startEditChapter('${esc(s.id)}',0)">✏️ एडिट</button>`:''}
+          ${mine?`<button class="btn-danger" style="padding:9px 11px;font-size:12px" onclick="confirmDeleteStory('${esc(s.id)}')">🗑️ हटाएँ</button>`:''}
+          <button class="chip ${bm?'active':''}" onclick="toggleBookmark('${esc(s.id)}')">${bm?'★ सेव है':'☆ सेव करें'}</button>
+        </div>
+      </div>
+
+      <div class="spotlight">
+        <div class="spot-grid">
+          <div class="spot-cover ${s.theme||'theme-midnight'}">${s.cover?`<img src="${s.cover}" alt="">`:`<span>📖</span>`}</div>
+          <div style="flex:1;min-width:0">
+            <span class="spot-badge">${esc(s.genre||'उपन्यास')} ${s.is18?'· 18+':''}</span>
+            <h2 class="spot-title">${esc(s.title)}</h2>
+            <div style="font-size:12px;color:#DCD6EA;margin-bottom:8px">लेखक: <b style="color:#fff">${esc(s.author||'लेखक')}</b></div>
+            <div style="font-size:11px;color:#B8B2C8">${chs.length} भाग · ${w} शब्द · ${readMins(w)} मि. पठन</div>
+          </div>
+        </div>
+        <button class="btn-gold" style="width:100%;margin-top:14px;padding:12px;font-size:14px" onclick="openReader('${esc(s.id)}',0)">📖 पढ़ना शुरू करें</button>
+      </div>
+
+      <div class="action-bar">
+        <button class="act-btn ${lk.liked?'liked':''}" onclick="toggleLike('${esc(s.id)}')">${lk.liked?'❤️':'🤍'} ${lk.count}</button>
+        <button class="act-btn ${flw?'following':''}" onclick="toggleFollow('${esc(s.author||'लेखक')}')">${flw?'✓ फ़ॉलोइंग':'+ फ़ॉलो'}</button>
+        <button class="act-btn" onclick="openQuoteStudio('${esc((s.desc||'').slice(0,110))}','${esc(s.author||'')}')">🎨 पोस्टर</button>
+        <button class="act-btn" onclick="shareStory('${esc(s.id)}')">📤 शेयर</button>
+        <button class="act-btn" onclick="openReportModal('${esc(s.id)}')">🚩</button>
+      </div>
+
+      <div class="card">
+        <b>सारांश</b>
+        <p class="muted" style="margin:6px 0 0;font-size:13px;line-height:1.7">${esc(s.desc||(chs[0]?.content||'').slice(0,220))}</p>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px">
+          <b>अध्याय सूची (${chs.length} भाग)</b>
+          ${mine?`<button class="chip active" onclick="startAddChapter('${esc(s.id)}')">+ नया भाग जोड़ें</button>`:''}
+        </div>
+        ${chs.map((c,idx)=>`
+          <div class="ch-row">
+            <div style="flex:1;min-width:0;cursor:pointer" onclick="openReader('${esc(s.id)}',${idx})">
+              <b style="font-size:13.5px;display:block">${esc(c.title||('भाग '+(idx+1)))}</b>
+              <span class="muted">${countWords(c.content)} शब्द · ${readMins(countWords(c.content))} मि.</span>
+            </div>
+            <div class="row">
+              ${mine?`<button class="link-btn" onclick="startEditChapter('${esc(s.id)}',${idx})">एडिट</button>`:''}
+              ${(mine && chs.length>1)?`<button class="link-btn" style="color:var(--crimson)" onclick="confirmDeleteChapter('${esc(s.id)}',${idx})">हटाएँ</button>`:''}
+              <button class="chip" onclick="openReader('${esc(s.id)}',${idx})">पढ़ें</button>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <b>💬 पाठक समीक्षाएँ (${cmts.length})</b>
+        <div class="row" style="margin-top:9px">
+          <input id="cInput" style="flex:1;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:var(--bg);font-size:13px" placeholder="अपनी समीक्षा लिखें...">
+          <button class="btn-primary" style="padding:9px 14px" onclick="postComment('${esc(s.id)}')">भेजें</button>
+        </div>
+        <div style="margin-top:10px">
+          ${cmts.length?cmts.map(c=>`<div class="comment-item"><div class="between"><b>${esc(c.user)}</b><span class="muted">${esc(c.time)}</span></div><p style="margin:4px 0 0">${esc(c.text)}</p></div>`).join(''):'<p class="muted" style="margin:4px 0 0">पहली समीक्षा आप लिखें!</p>'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if(page==='reader' && currentStory){
+    const s=currentStory, chs=getChapters(s), ch=chs[currentChIdx]||chs[0];
+    const lk=getLS('vfx_likes_map',{})[String(s.id)]||{liked:false,count:18};
+    v.innerHTML=`
+      <div class="between" style="margin-bottom:10px">
+        <button class="btn-outline" onclick="setPage('book')">← किताब</button>
+        <div class="row">
+          <button class="chip ${readerTheme==='paper'?'active':''}" style="padding:5px 9px" onclick="readerTheme='paper';render()">कागज़</button>
+          <button class="chip ${readerTheme==='sepia'?'active':''}" style="padding:5px 9px" onclick="readerTheme='sepia';render()">सेपिया</button>
+          <button class="chip ${readerTheme==='night'?'active':''}" style="padding:5px 9px" onclick="readerTheme='night';render()">रात्रि</button>
+          <button class="btn-outline" style="padding:5px 9px" onclick="readerSize=Math.max(13,readerSize-1);render()">A-</button>
+          <button class="btn-outline" style="padding:5px 9px" onclick="readerSize=Math.min(23,readerSize+1);render()">A+</button>
+        </div>
+      </div>
+      <div class="card soft" style="padding:12px 14px">
+        <div class="between">
+          <div>
+            <b style="font-size:15px;font-family:var(--serif)">${esc(s.title)}</b>
+            <div class="muted">${esc(ch.title)} · ${esc(s.author)}</div>
+          </div>
+          <button class="link-btn" onclick="openQuoteStudio('${esc((ch.content||'').slice(0,115))}','${esc(s.author||'')}')">🎨 पोस्टर</button>
+        </div>
+      </div>
+      <div class="reader-canvas ${readerTheme}" style="font-size:${readerSize}px">${esc(ch.content||'')}</div>
+      <div class="between" style="margin-top:14px">
+        <button class="btn-outline" ${currentChIdx>0?'':'disabled style="opacity:.4"'} onclick="openReader('${esc(s.id)}',${currentChIdx-1})">← पिछला भाग</button>
+        <button class="act-btn ${lk.liked?'liked':''}" style="flex:0;padding:9px 14px" onclick="toggleLike('${esc(s.id)}')">${lk.liked?'❤️':'🤍'} ${lk.count}</button>
+        <button class="btn-primary" ${currentChIdx<chs.length-1?'':'disabled style="opacity:.4"'} onclick="openReader('${esc(s.id)}',${currentChIdx+1})">अगला भाग →</button>
+      </div>`;
+    return;
+  }
+
+  if(page==='write'){
+    if(!u){
+      v.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">लेखक स्टूडियो ✒️</h3><p class="muted">लिखने के लिए पहले अकाउंट बनाएँ या लॉगिन करें।</p><button class="btn-primary" onclick="setPage('account')">अकाउंट बनाएँ / लॉगिन</button></div>`;
+      return;
+    }
+    if(!u.author){
+      v.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">18+ लेखक सत्यापन ज़रूरी है</h3><p class="muted">VFX NOVEL स्टूडियो में उपन्यास लिखने के लिए अपनी 18+ लेखक प्रोफ़ाइल सक्रिय करें।</p><button class="btn-primary" onclick="setPage('author')">18+ लेखक प्रोफ़ाइल बनाएँ</button></div>`;
+      return;
+    }
+    const drafts=getDrafts();
+    v.innerHTML=`
+      <div class="between" style="margin-bottom:10px">
+        <div>
+          <h2 style="margin:0;font-size:19px">सिग्नेचर स्टूडियो ✒️</h2>
+          <div class="muted">लेखक: <b>${esc(u.pen||u.name)}</b></div>
+        </div>
+        <button class="btn-outline" onclick="saveDraft()">ड्राफ्ट सेव</button>
+      </div>
+
+      <div class="studio-box">
+        <div class="studio-bar">
+          <span class="pill ${addingChToId||editingStoryId?'green':'gold'}">${addingChToId?'+ नया भाग जोड़ें':editingStoryId?'संपादन मोड':'नया उपन्यास / भाग 1'}</span>
+          ${(addingChToId||editingStoryId)?'<button class="link-btn" onclick="cancelEdit()">रद्द करें</button>':`<button class="link-btn" onclick="setDailyGoalPrompt()">🎯 लक्ष्य: ${dailyGoal} शब्द</button>`}
+        </div>
+
+        <div class="ambient-strip">
+          <span class="muted" style="font-size:11px;white-space:nowrap">लेखन माहौल:</span>
+          <button class="amb-btn ${activeAmbient==='rain'?'on':''}" data-amb="rain" onclick="toggleAmbient('rain')">🌧️ बारिश</button>
+          <button class="amb-btn ${activeAmbient==='fire'?'on':''}" data-amb="fire" onclick="toggleAmbient('fire')">🔥 अंगीठी</button>
+          <button class="amb-btn ${activeAmbient==='night'?'on':''}" data-amb="night" onclick="toggleAmbient('night')">🌙 शांत रात्रि</button>
+        </div>
+
+        <input class="studio-title" id="stitle" placeholder="कहानी या भाग का शीर्षक..." oninput="updateStudioStats()">
+        <textarea class="studio-body" id="sbody" placeholder="अपनी दुनिया यहाँ शब्दों में बुनें... (शब्द गिनती और दैनिक लक्ष्य नीचे लाइव चलेगा)" oninput="updateStudioStats()"></textarea>
+
+        <div class="goal-bar">
+          <div class="between" style="font-size:11.5px;font-weight:700">
+            <span>शब्द: <b id="stWords" style="color:var(--accent)">0</b> · पठन: <b id="stMins">1 मि.</b></span>
+            <span>दैनिक लक्ष्य: <b id="stGoalPct" style="color:var(--gold)">0%</b></span>
+          </div>
+          <div class="goal-track"><div class="goal-fill" id="stGoalFill" style="width:0%"></div></div>
+        </div>
+
+        <div style="padding:14px;border-top:1px solid var(--line)">
+          <div class="row" style="margin-bottom:8px">
+            <select id="sgenre" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--paper)">
+              <option>सस्पेंस</option><option>रोमांस</option><option>रोमांच</option><option>भावनात्मक</option><option>कविता</option>
+            </select>
+            <label class="muted" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="s18"> 18+ (वैकल्पिक)</label>
+          </div>
+
+          <div class="cover-studio">
+            <div class="mini-book ${draftTheme}" id="miniBookBox"><div style="position:relative;z-index:2" id="miniCoverTitle">आपकी कहानी</div></div>
+            <div style="flex:1;min-width:0">
+              <b style="font-size:12.5px">3D कवर डिज़ाइनर</b>
+              <div class="swatch-row">
+                <span class="swatch theme-midnight active" data-th="theme-midnight" onclick="selectCoverTheme('theme-midnight')"></span>
+                <span class="swatch theme-crimson" data-th="theme-crimson" onclick="selectCoverTheme('theme-crimson')"></span>
+                <span class="swatch theme-sunset" data-th="theme-sunset" onclick="selectCoverTheme('theme-sunset')"></span>
+                <span class="swatch theme-ocean" data-th="theme-ocean" onclick="selectCoverTheme('theme-ocean')"></span>
+                <span class="swatch theme-emerald" data-th="theme-emerald" onclick="selectCoverTheme('theme-emerald')"></span>
+                <span class="swatch theme-parchment" data-th="theme-parchment" onclick="selectCoverTheme('theme-parchment')"></span>
+              </div>
+              <label class="link-btn" style="display:inline-block;margin-top:8px;cursor:pointer">
+                📷 या अपनी फ़ोटो चुनें <input type="file" accept="image/*" style="display:none" onchange="pickCoverPhoto(this)">
+              </label>
+            </div>
+          </div>
+
+          <div class="field"><label>संक्षिप्त सारांश</label><textarea id="sdesc" style="min-height:60px" placeholder="बुक पेज के लिए 2 लाइन का परिचय..."></textarea></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn-outline" style="flex:1" onclick="saveDraft()">ड्राफ्ट में रखें</button>
+            <button class="btn-primary" style="flex:1" onclick="publishWork()">${addingChToId?'➕ भाग प्रकाशित करें':editingStoryId?'💾 अपडेट सेव करें':'🚀 प्रकाशित करें'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head"><h2>आपके ड्राफ्ट (${drafts.length})</h2></div>
+      ${drafts.length?`<div class="bookshelf">${drafts.map((d,idx)=>`
+        <div class="book-card" onclick="loadDraft(${idx})">
+          <div class="book-cover ${d.theme||'theme-midnight'}">
+            ${d.cover?`<img src="${d.cover}" alt="">`:''}
+            <div class="cover-overlay"></div>
+            <span class="badge-ch">ड्राफ्ट</span>
+            <div class="cover-text"><div class="cover-t">${esc(d.title||'बिना शीर्षक')}</div></div>
+          </div>
+          <div class="between">
+            <span class="book-sub">${countWords(d.body)} शब्द</span>
+            <button class="link-btn" style="color:var(--crimson)" onclick="deleteDraft(${idx},event)">हटाएँ</button>
+          </div>
+        </div>`).join('')}</div>`:'<div class="empty">अभी कोई ड्राफ्ट सेव नहीं है।</div>'}`;
+    setTimeout(()=>{updateMiniCover();updateStudioStats();},10);
+    return;
+  }
+
+  if(page==='author'){
+    if(!u){setPage('account');return;}
+    v.innerHTML=`
+      <h2 style="margin:0 0 4px">18+ लेखक प्रोफ़ाइल ✒️</h2>
+      <p class="muted" style="margin:0 0 12px">लेखक बनने के लिए आपकी आयु 18 वर्ष या अधिक होना अनिवार्य है।</p>
+      <div class="card">
+        <div class="field"><label>लेखक नाम (Pen Name)</label><input id="pen" placeholder="जैसे: H.R. Goyal / बेबाक" value="${esc(u.pen||'')}"></div>
+        <div class="field"><label>जन्म तिथि (18+ सत्यापन)</label><input id="dob" type="date" value="${esc(u.dob||'')}"></div>
+        <div class="field"><label>लेखक परिचय</label><textarea id="bio" placeholder="आप किस तरह की कहानियाँ लिखते हैं?">${esc(u.bio||'')}</textarea></div>
+        <label class="muted"><input type="checkbox" id="t18"> मैं पुष्टि करता/करती हूँ कि मेरी उम्र 18+ है।</label><br><br>
+        <button class="btn-primary" style="width:100%" onclick="applyAuthor()">लेखक प्रोफ़ाइल सक्रिय करें</button>
+      </div>`;
+    return;
+  }
+
+  if(page==='account'){
+    v.innerHTML=`
+      <h2 style="margin:0 0 4px">VFX NOVEL अकाउंट</h2>
+      <p class="muted" style="margin:0 0 12px">लॉगिन करें या नया पाठक अकाउंट बनाएँ।</p>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <button class="chip ${authMode==='signup'?'active':''}" onclick="authMode='signup';render()">नया अकाउंट</button>
+          <button class="chip ${authMode==='login'?'active':''}" onclick="authMode='login';render()">लॉगिन</button>
+        </div>
+        ${authMode==='signup'?'<div class="field"><label>आपका नाम</label><input id="aName" placeholder="पूरा नाम"></div>':''}
+        <div class="field"><label>ईमेल</label><input id="aEmail" type="email" placeholder="name@example.com"></div>
+        <div class="field"><label>पासवर्ड</label><input id="aPass" type="password" placeholder="कम से कम 8 अक्षर"></div>
+        <button class="btn-primary" id="authBtn" style="width:100%" onclick="submitAuth()">${authMode==='signup'?'अकाउंट बनाएँ':'लॉगिन करें'}</button>
+      </div>`;
+    return;
+  }
+
+  if(page==='profile'){
+    if(!u){
+      v.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">आपकी प्रोफ़ाइल</h3><p class="muted">अपनी किताबें, स्ट्रीक और बुकमार्क सहेजने के लिए अकाउंट बनाएँ।</p><button class="btn-primary" onclick="setPage('account')">अकाउंट बनाएँ / लॉगिन</button></div>`;
+      return;
+    }
+    const myStories=allStories().filter(s=>isMyStory(s,u));
+    const bmIds=getLS('vfx_bookmarks',[]);
+    const saved=allStories().filter(s=>bmIds.includes(s.id));
+
+    v.innerHTML=`
+      <div class="card">
+        <div class="row" style="align-items:center">
+          <div class="avatar-lg">${u.photo?`<img src="${u.photo}" alt="">`:`<span>♙</span>`}</div>
+          <div style="flex:1;min-width:0">
+            <b style="font-size:17px">${esc(u.pen||u.name)}</b>
+            <div class="muted">${esc(u.email)}</div>
+            <div class="row" style="margin-top:6px">
+              ${u.author?'<span class="pill gold">✒️ लेखक (18+)</span>':'<span class="pill green">पाठक प्रोफ़ाइल</span>'}
+              ${st.days>=10?'<span class="pill">🏅 रीडर बैज</span>':''}
+            </div>
+          </div>
+        </div>
+        <label class="link-btn" style="display:inline-block;margin-top:12px;cursor:pointer">
+          📷 प्रोफ़ाइल फ़ोटो बदलें <input type="file" accept="image/*" style="display:none" onchange="updateProfilePhoto(this)">
+        </label>
+      </div>
+
+      <div class="card soft">
+        <b>🎯 पाठक स्ट्रीक व इनाम</b>
+        <div class="stats-grid">
+          <div class="stat-box"><b>${st.days}</b><span>लगातार दिन</span></div>
+          <div class="stat-box"><b>${st.days>=10?'मिला':'बाकी'}</b><span>10-दिन बैज</span></div>
+          <div class="stat-box"><b>${st.days>=30?'अनलॉक':'बाकी'}</b><span>10 फ्री भाग</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <b>${u.author?'लेखक मोनेटाइज़ेशन':'18+ लेखक बनें'}</b>
+          ${u.author?`<span class="pill ${u.monetized?'green':'gold'}">${u.monetized?'मॉनेटाइज़्ड':'लॉक है'}</span>`:''}
+        </div>
+        ${u.author?`
+          <div class="stats-grid">
+            <div class="stat-box"><b>₹${u.monetized?(u.earnings||0):0}</b><span>कमाई</span></div>
+            <div class="stat-box"><b>${myStories.length}</b><span>किताबें</span></div>
+            <div class="stat-box"><b>${getDrafts().length}</b><span>ड्राफ्ट</span></div>
+          </div>
+          ${u.monetized?`<button class="btn-gold" style="width:100%;margin-bottom:8px" onclick="openPayoutModal()">${u.payoutAcc?'भुगतान खाता अपडेट करें':'भुगतान खाता जोड़ें (UPI/बैंक)'}</button>`
+                       :`<p class="muted" style="margin:4px 0 10px">🔒 भुगतान खाता (UPI/बैंक) केवल मोनेटाइज़ेशन स्वीकृत होने के बाद खुलेगा।</p>`}
+          <button class="btn-primary" style="width:100%" onclick="setPage('write')">सिग्नेचर स्टूडियो खोलें</button>
+        `:`
+          <p class="muted" style="margin:6px 0 10px">अपनी किताबें प्रकाशित करने के लिए 18+ लेखक प्रोफ़ाइल बनाएँ।</p>
+          <button class="btn-primary" onclick="setPage('author')">18+ लेखक बनें</button>
+        `}
+      </div>
+
+      <div class="card">
+        <div class="between"><b>मेरी किताबें</b><span class="pill">${myStories.length}</span></div>
+        ${myStories.length?`<div class="bookshelf" style="margin-top:10px">${myStories.map(bookCardHtml).join('')}</div>`:'<p class="muted" style="margin:6px 0 0">अभी आपकी कोई प्रकाशित किताब नहीं है।</p>'}
+      </div>
+
+      <div class="card">
+        <div class="between"><b>बुकमार्क की गई किताबें</b><span class="pill green">${saved.length}</span></div>
+        ${saved.length?`<div class="bookshelf" style="margin-top:10px">${saved.map(bookCardHtml).join('')}</div>`:'<p class="muted" style="margin:6px 0 0">अभी कोई बुकमार्क नहीं है।</p>'}
+      </div>
+
+      <button class="btn-danger" style="width:100%" onclick="logout()">लॉगआउट</button>`;
+  }
+}
+
+function filterLib(){
+  const q=($('#libQ')?.value||'').toLowerCase();
+  const list=allStories().filter(s=>(s.title+s.author+s.genre).toLowerCase().includes(q));
+  $('#libGrid').innerHTML=list.map(bookCardHtml).join('')||'<div class="empty">कोई किताब नहीं मिली।</div>';
+}
+function setLibTab(t){
+  $('#tabAll').classList.toggle('active',t==='all');
+  $('#tabBm').classList.toggle('active',t==='bm');
+  const bm=getLS('vfx_bookmarks',[]);
+  const list=t==='bm'?allStories().filter(s=>bm.includes(s.id)):allStories();
+  $('#libGrid').innerHTML=list.map(bookCardHtml).join('')||'<div class="empty">कोई किताब नहीं मिली।</div>';
+}
+
+applyAppTheme();
+render();
+connectSupabase();
+</script>
+</body>
+</html>
