@@ -760,5 +760,144 @@
   }
 })();
 </script>
+<script>
+(function () {
+  // 1. बरसात की आवाज़ (पढ़ते और लिखते समय - बिना किसी बाहरी लिंक के)
+  let rainCtx = null, rainNode = null, rainOn = false;
+  function toggleRain(btn) {
+    if (rainOn) {
+      try { rainNode.stop(); } catch (e) {}
+      rainOn = false;
+      btn.textContent = "🌧️ बरसात";
+      btn.style.background = "";
+      btn.style.color = "";
+      return;
+    }
+    try {
+      if (!rainCtx) rainCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufSize = rainCtx.sampleRate * 2;
+      const buf = rainCtx.createBuffer(1, bufSize, rainCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (last + 0.04 * white) / 1.04;
+        last = data[i];
+        data[i] *= 2.5;
+      }
+      const src = rainCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const filter = rainCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 850;
+      const gain = rainCtx.createGain();
+      gain.gain.value = 0.12;
+      src.connect(filter); filter.connect(gain); gain.connect(rainCtx.destination);
+      src.start();
+      rainNode = src;
+      rainOn = true;
+      btn.textContent = "🌧️ चालू";
+      btn.style.background = "var(--accent)";
+      btn.style.color = "#fff";
+    } catch (e) {}
+  }
+
+  const header = document.querySelector("header");
+  if (header && !document.getElementById("rainBtn")) {
+    const rainBtn = document.createElement("button");
+    rainBtn.id = "rainBtn";
+    rainBtn.type = "button";
+    rainBtn.className = "pill";
+    rainBtn.style.cursor = "pointer";
+    rainBtn.textContent = "🌧️ बरसात";
+    rainBtn.onclick = () => toggleRain(rainBtn);
+    header.insertBefore(rainBtn, document.getElementById("dbPill"));
+  }
+
+  // 2. स्टूडियो में मॉनेटाइजेशन & बैज कार्ड
+  const studio = document.getElementById("tab-studio");
+  if (studio && !document.getElementById("monetizeBox")) {
+    const mBox = document.createElement("div");
+    mBox.id = "monetizeBox";
+    mBox.className = "box";
+    mBox.style.background = "linear-gradient(135deg, #1B162B, #34246B)";
+    mBox.style.color = "#fff";
+    mBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;color:#F6E6B8;">💰 लेखक मॉनेटाइजेशन</h3>
+        <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(246,230,184,0.18);color:#F6E6B8;font-weight:700;">✨ प्रीमियम बैज</span>
+      </div>
+      <p style="font-size:12px;color:rgba(255,255,255,0.82);margin:8px 0 10px;">
+        लंबी कहानियों पर विज्ञापन (Ads) और कमाई शुरू करने के लिए लक्ष्य पूरा करें:
+      </p>
+      <div style="font-size:12px;margin-bottom:6px;">📖 कम से कम 10 भाग (हर भाग 600+ शब्द)</div>
+      <div style="height:6px;background:rgba(255,255,255,0.18);border-radius:99px;overflow:hidden;margin-bottom:10px;">
+        <div style="width:15%;height:100%;background:#F6E6B8;"></div>
+      </div>
+      <div style="font-size:12px;margin-bottom:6px;">👁️ कुल 1,000 रीड्स (Views)</div>
+      <div style="height:6px;background:rgba(255,255,255,0.18);border-radius:99px;overflow:hidden;">
+        <div style="width:10%;height:100%;background:#4ADE80;"></div>
+      </div>
+    `;
+    studio.prepend(mBox);
+  }
+
+  // 3. प्रतिलिपि स्टाइल स्टूडियो (कहानी ड्रॉपडाउन + शब्द काउंट + टाइपिंग आवाज़ + ऑटो-सेव)
+  const storyIdInput = document.getElementById("chapterStoryId");
+  if (storyIdInput && !document.getElementById("storyPicker")) {
+    const picker = document.createElement("select");
+    picker.id = "storyPicker";
+    picker.innerHTML = '<option value="">-- अपनी कहानी चुनें --</option>';
+    picker.onchange = () => { if (picker.value) storyIdInput.value = picker.value; };
+    storyIdInput.parentNode.insertBefore(picker, storyIdInput);
+    storyIdInput.style.display = "none";
+
+    setInterval(() => {
+      if (typeof allStories !== "undefined" && allStories.length && picker.options.length <= 1) {
+        allStories.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.title || "बिना शीर्षक";
+          picker.appendChild(opt);
+        });
+      }
+    }, 1500);
+  }
+
+  const chapterEl = document.getElementById("chapterBody");
+  if (chapterEl && !document.getElementById("wordCount")) {
+    const saved = localStorage.getItem("vfx_draft_body");
+    if (saved && !chapterEl.value) chapterEl.value = saved;
+
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--muted);";
+    bar.innerHTML = '<span id="wordCount">शब्द: 0 | ड्राफ्ट सेव</span><label style="cursor:pointer;"><input type="checkbox" id="typeSoundToggle" checked style="width:auto;margin:0 4px 0 0;">टाइपिंग आवाज़</label>';
+    chapterEl.insertAdjacentElement("afterend", bar);
+
+    const wcEl = document.getElementById("wordCount");
+    const soundToggle = document.getElementById("typeSoundToggle");
+    let keyCtx = null;
+
+    chapterEl.addEventListener("input", () => {
+      localStorage.setItem("vfx_draft_body", chapterEl.value);
+      const t = chapterEl.value.trim();
+      const w = t ? t.split(/\s+/).length : 0;
+      wcEl.textContent = `शब्द: ${w} | ड्राफ्ट सेव ✓`;
+      if (soundToggle && soundToggle.checked) {
+        try {
+          if (!keyCtx) keyCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = keyCtx.createOscillator(), g = keyCtx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(520, keyCtx.currentTime);
+          g.gain.setValueAtTime(0.04, keyCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, keyCtx.currentTime + 0.03);
+          o.connect(g); g.connect(keyCtx.destination);
+          o.start(); o.stop(keyCtx.currentTime + 0.03);
+        } catch (e) {}
+      }
+    });
+  }
+})();
+</script>
 
   
