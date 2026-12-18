@@ -710,3 +710,55 @@
   </script>
 </body>
 </html>
+<script>
+(function() {
+  // 1. होम पर प्रतियोगिता कार्ड
+  const toolbar = document.querySelector("#tab-home .toolbar");
+  if (toolbar) {
+    const contestBox = document.createElement("div");
+    contestBox.className = "box";
+    contestBox.style.borderLeft = "4px solid var(--accent)";
+    contestBox.innerHTML = '<h3>🏆 चल रही प्रतियोगिता</h3><p class="muted">अपनी मौलिक कहानी या कविता स्टूडियो से प्रकाशित करें और श्रेणी में <strong>प्रतियोगिता</strong> लिखें।</p>';
+    toolbar.parentNode.insertBefore(contestBox, toolbar);
+  }
+
+  // 2. शब्द काउंट और टाइपिंग आवाज़
+  const chapterEl = document.getElementById("chapterBody");
+  if (chapterEl) {
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--muted);";
+    bar.innerHTML = '<span id="wordCount">शब्द: 0 | अक्षर: 0</span><label style="cursor:pointer;"><input type="checkbox" id="typeSoundToggle" checked style="width:auto;margin:0 4px 0 0;">टाइपिंग आवाज़</label>';
+    chapterEl.insertAdjacentElement("afterend", bar);
+
+    const wcEl = document.getElementById("wordCount");
+    const soundToggle = document.getElementById("typeSoundToggle");
+    let audioCtx = null;
+
+    function playKeyClick() {
+      if (!soundToggle || !soundToggle.checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.03);
+      } catch (e) {}
+    }
+
+    chapterEl.addEventListener("input", () => {
+      const text = chapterEl.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      wcEl.textContent = `शब्द: ${words} | अक्षर: ${chapterEl.value.length}`;
+      playKeyClick();
+    });
+  }
+})();
+</script>
+
+  
