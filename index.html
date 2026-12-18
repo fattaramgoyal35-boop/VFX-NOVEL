@@ -899,5 +899,38 @@
   }
 })();
 </script>
+<script>
+(function () {
+  const emailEl = document.getElementById("authEmail");
+  const passEl = document.getElementById("authPassword");
+  const loginBtn = document.getElementById("loginBtn");
+  const signupBtn = document.getElementById("signupBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const authMsg = document.getElementById("authMsg");
+
+  if (emailEl) emailEl.style.display = "none";
+  if (passEl) passEl.style.display = "none";
+  if (loginBtn) loginBtn.style.display = "none";
+  if (signupBtn) signupBtn.style.display = "none";
+
+  if (logoutBtn && !document.getElementById("googleLoginBtn")) {
+    const gBtn = document.createElement("button");
+    gBtn.id = "googleLoginBtn";
+    gBtn.type = "button";
+    gBtn.className = "btn primary";
+    gBtn.style.width = "100%";
+    gBtn.textContent = "🔵 Google से लॉगिन करें";
+    gBtn.onclick = async () => {
+      if (!sb) return;
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error && authMsg) authMsg.textContent = error.message;
+    };
+    logoutBtn.parentNode.insertBefore(gBtn, logoutBtn);
+  }
+})();
+</script>
 
   
