@@ -3,33 +3,35 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#161822" />
-  <title>VFX NOVEL</title>
+  <meta name="theme-color" content="#161825" />
+  <title>VFX NOVEL — फाइनल सिग्नेचर एडिशन</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f1117;
-      --paper: #171a24;
-      --soft: #222736;
-      --ink: #f3f5f8;
-      --muted: #9aa3b2;
-      --line: #2b3144;
-      --accent: #6c63ff;
+      --bg: #F7F4EE;
+      --paper: #FFFFFF;
+      --soft: #EFECE4;
+      --ink: #1A1625;
+      --muted: #6E687B;
+      --line: #E6E0D4;
+      --accent: #5B3FD9;
+      --accent-soft: rgba(91, 63, 217, 0.1);
+      --ok: #138A4B;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: 76px;
+      padding-bottom: 84px;
     }
     header {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: rgba(15, 17, 23, 0.92);
-      backdrop-filter: blur(8px);
+      z-index: 20;
+      background: rgba(247, 244, 238, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 12px 16px;
       display: flex;
@@ -37,123 +39,250 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand { font-weight: 700; font-size: 18px; }
-    .status {
-      font-size: 12px;
-      padding: 4px 10px;
+    .brand-wrap { display: flex; flex-direction: column; }
+    .brand { font-weight: 800; font-size: 17px; letter-spacing: 0.2px; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .pill {
+      font-size: 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: var(--soft);
-      color: var(--muted);
+      background: var(--paper);
       border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
     }
-    .status.ok { color: #5ce69a; border-color: rgba(92, 230, 154, 0.35); }
-    main { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .pill.ok { color: var(--ok); border-color: rgba(19, 138, 75, 0.35); }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
     }
     .card {
       background: var(--paper);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .title { font-weight: 700; margin: 0 0 6px; font-size: 15px; }
-    .meta { color: var(--muted); font-size: 12px; }
+    .card h4 { margin: 0; font-size: 16px; }
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
     .empty {
       background: var(--paper);
       border: 1px dashed var(--line);
-      border-radius: 14px;
-      padding: 28px 18px;
+      border-radius: 16px;
+      padding: 32px 18px;
       text-align: center;
       color: var(--muted);
     }
-    .panel {
-      display: none;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 12px;
-    }
-    .panel.active { display: block; }
-    input, textarea, button {
+    input, textarea, select {
       width: 100%;
       margin-top: 8px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--soft);
       color: var(--ink);
       font-size: 14px;
+      font-family: inherit;
     }
-    button {
-      background: var(--accent);
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
+    .reader {
+      margin-top: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .comment-item {
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+      font-size: 13px;
     }
     nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
+      z-index: 20;
       background: var(--paper);
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
     nav button {
-      margin: 0;
-      border-radius: 0;
+      border: none;
       background: transparent;
       color: var(--muted);
-      padding: 12px 6px;
-      font-size: 13px;
+      padding: 11px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    nav button.active { color: var(--ink); background: var(--soft); }
+    nav button.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">VFX NOVEL</div>
-    <div id="dbStatus" class="status">Supabase जाँच रहे हैं...</div>
+    <div class="brand-wrap">
+      <div class="brand">VFX NOVEL</div>
+      <div class="sub">लाइव कम्युनिटी &amp; रीडर (बिना डेमो किताबों के)</div>
+    </div>
+    <div id="dbPill" class="pill">कनेक्ट हो रहा है...</div>
   </header>
 
   <main>
+    <!-- होम / कहानियाँ -->
     <section id="tab-home" class="panel active">
+      <div class="toolbar">
+        <button class="chip active" data-genre="all" type="button">सभी</button>
+        <button class="chip" data-genre="सस्पेंस" type="button">सस्पेंस</button>
+        <button class="chip" data-genre="रोमांच" type="button">रोमांच</button>
+        <button class="chip" data-genre="इतिहास" type="button">इतिहास</button>
+        <button class="chip" data-genre="कविता" type="button">कविता</button>
+        <button class="chip" id="refreshBtn" type="button">रीफ़्रेश</button>
+      </div>
       <div id="storiesGrid" class="grid"></div>
+      <div id="readerBox" class="reader" style="display:none;"></div>
     </section>
 
+    <!-- पोस्ट्स / फीड -->
+    <section id="tab-posts" class="panel">
+      <div class="box">
+        <h3 style="margin:0 0 6px;">नया अपडेट / पोस्ट</h3>
+        <textarea id="postContent" rows="3" placeholder="लेखकों या पाठकों के लिए संदेश लिखें..."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button id="postBtn" class="btn primary" type="button">पोस्ट करें</button>
+        </div>
+        <p id="postMsg" class="muted" style="margin-top:8px;"></p>
+      </div>
+      <div id="postsList"></div>
+    </section>
+
+    <!-- पुस्तकालय / बुकमार्क -->
     <section id="tab-library" class="panel">
-      <h3>पुस्तकालय</h3>
-      <p class="meta">सेव की गई कहानियाँ यहाँ दिखेंगी।</p>
-      <div id="bookmarksList"></div>
+      <div class="box">
+        <h3 style="margin:0 0 6px;">मेरा पुस्तकालय</h3>
+        <p class="muted">आपकी बुकमार्क की गई कहानियाँ यहाँ दिखेंगी।</p>
+      </div>
+      <div id="bookmarksList" class="grid"></div>
     </section>
 
+    <!-- स्टूडियो / लेखक आवेदन -->
     <section id="tab-studio" class="panel">
-      <h3>नई कहानी प्रकाशित करें</h3>
-      <input id="storyTitle" placeholder="कहानी का शीर्षक" />
-      <input id="storyGenre" placeholder="श्रेणी (जैसे: सस्पेंस, रोमांच)" />
-      <textarea id="storyDesc" rows="4" placeholder="संक्षिप्त विवरण"></textarea>
-      <button id="publishBtn" type="button">Supabase में प्रकाशित करें</button>
-      <p id="studioMsg" class="meta"></p>
+      <div class="box">
+        <h3 style="margin:0 0 6px;">नई कहानी प्रकाशित करें</h3>
+        <input id="storyTitle" placeholder="कहानी का शीर्षक" />
+        <input id="storyGenre" placeholder="श्रेणी (जैसे: सस्पेंस, रोमांच, इतिहास)" />
+        <textarea id="storyDesc" rows="4" placeholder="संक्षिप्त विवरण"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button id="publishStoryBtn" class="btn primary" type="button">कहानी प्रकाशित करें</button>
+        </div>
+        <p id="studioMsg" class="muted" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 6px;">नया अध्याय जोड़ें</h3>
+        <input id="chapterStoryId" placeholder="Story ID (कहानी खोलने पर मिलेगा)" />
+        <input id="chapterTitle" placeholder="अध्याय का शीर्षक (जैसे: भाग 1)" />
+        <textarea id="chapterBody" rows="5" placeholder="अध्याय की सामग्री..."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button id="publishChapterBtn" class="btn primary" type="button">अध्याय सेव करें</button>
+        </div>
+        <p id="chapterMsg" class="muted" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 6px;">लेखक आवेदन</h3>
+        <input id="penName" placeholder="पेन नेम (जैसे: अल्फाज / बेबाक)" />
+        <textarea id="authorBio" rows="2" placeholder="संक्षिप्त परिचय"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button id="applyAuthorBtn" class="btn" type="button">आवेदन भेजें</button>
+        </div>
+        <p id="authorMsg" class="muted" style="margin-top:8px;"></p>
+      </div>
     </section>
 
+    <!-- प्रोफाइल / लॉगिन -->
     <section id="tab-profile" class="panel">
-      <h3>प्रोफाइल / लॉगिन</h3>
-      <input id="authEmail" type="email" placeholder="ईमेल" />
-      <input id="authPassword" type="password" placeholder="पासवर्ड" />
-      <button id="loginBtn" type="button">लॉगिन करें</button>
-      <button id="logoutBtn" type="button" style="background:#2b3144;">लॉगआउट</button>
-      <p id="authMsg" class="meta"></p>
+      <div class="box">
+        <h3 style="margin:0 0 6px;">प्रोफाइल &amp; अकाउंट</h3>
+        <p id="authState" class="muted">लॉगिन स्थिति जाँच रहे हैं...</p>
+        <input id="authEmail" type="email" placeholder="ईमेल" />
+        <input id="authPassword" type="password" placeholder="पासवर्ड" />
+        <div class="row" style="margin-top:10px;">
+          <button id="loginBtn" class="btn primary" type="button">लॉगिन</button>
+          <button id="signupBtn" class="btn" type="button">नया खाता</button>
+          <button id="logoutBtn" class="btn" type="button">लॉगआउट</button>
+        </div>
+        <p id="authMsg" class="muted" style="margin-top:8px;"></p>
+      </div>
     </section>
   </main>
 
   <nav>
     <button data-tab="home" class="active" type="button">होम</button>
-    <button data-tab="library" type="button">पुस्तकालय</button>
+    <button data-tab="posts" type="button">फ़ीड</button>
+    <button data-tab="library" type="button">लाइब्रेरी</button>
     <button data-tab="studio" type="button">स्टूडियो</button>
     <button data-tab="profile" type="button">प्रोफाइल</button>
   </nav>
@@ -162,98 +291,223 @@
     const SUPABASE_URL = "https://tdexmxocxygkghygtfct.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD";
 
-    const dbStatus = document.getElementById("dbStatus");
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const dbPill = document.getElementById("dbPill");
     const storiesGrid = document.getElementById("storiesGrid");
-    const studioMsg = document.getElementById("studioMsg");
-    const authMsg = document.getElementById("authMsg");
+    const readerBox = document.getElementById("readerBox");
+    const postsList = document.getElementById("postsList");
+    const bookmarksList = document.getElementById("bookmarksList");
 
-    let sb = null;
-    if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      dbStatus.textContent = "Supabase जुड़ा है";
-      dbStatus.classList.add("ok");
-    } else {
-      dbStatus.textContent = "Supabase key बाकी";
-    }
+    let allStories = [];
+    let currentGenre = "all";
+    let currentUser = null;
 
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    // टैब स्विचिंग
     document.querySelectorAll("nav button").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "posts") loadPosts();
+        if (btn.dataset.tab === "library") loadBookmarks();
       });
     });
 
+    // श्रेणी फ़िल्टर
+    document.querySelectorAll(".chip[data-genre]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip[data-genre]").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentGenre = chip.dataset.genre;
+        renderStories();
+      });
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => loadStories());
+
+    async function refreshAuth() {
+      if (!sb) return;
+      const { data } = await sb.auth.getUser();
+      currentUser = data?.user || null;
+      dbPill.textContent = currentUser ? "Supabase • लॉगिन" : "Supabase जुड़ा";
+      dbPill.classList.add("ok");
+      document.getElementById("authState").textContent = currentUser
+        ? `लॉगिन: ${currentUser.email}`
+        : "आप लॉगिन नहीं हैं। लिखने, लाइक या बुकमार्क के लिए लॉगिन करें।";
+    }
+
     async function loadStories() {
-      if (!sb) {
-        storiesGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">Supabase कॉन्फ़िगर नहीं है।</div>';
-        return;
-      }
+      if (!sb) return;
       const { data, error } = await sb
         .from("stories")
-        .select("id, title, genre, description, created_at")
+        .select("id, title, genre, description, created_at, author_id")
         .order("created_at", { ascending: false });
 
       if (error) {
-        storiesGrid.innerHTML = `<div class="empty" style="grid-column:1/-1">डेटा लोड नहीं हो सका: ${escapeHtml(error.message)}</div>`;
+        storiesGrid.innerHTML = `<div class="empty" style="grid-column:1/-1">कहानियाँ लोड नहीं हो सकीं: ${esc(error.message)}</div>`;
         return;
       }
-      if (!data || data.length === 0) {
-        storiesGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई कहानी अपलोड नहीं है। स्टूडियो से पहली कहानी डालें।</div>';
+      allStories = data || [];
+      renderStories();
+    }
+
+    function renderStories() {
+      const list = currentGenre === "all"
+        ? allStories
+        : allStories.filter((s) => (s.genre || "").includes(currentGenre));
+
+      if (!list.length) {
+        storiesGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई प्रकाशित कहानी उपलब्ध नहीं है। कोई डेमो किताब नहीं दिखाई जा रही।</div>';
         return;
       }
-      storiesGrid.innerHTML = data.map((s) => `
+
+      storiesGrid.innerHTML = list.map((s) => `
         <article class="card">
-          <h4 class="title">${escapeHtml(s.title || "बिना शीर्षक")}</h4>
-          <div class="meta">${escapeHtml(s.genre || "सामान्य")}</div>
-          <p class="meta">${escapeHtml(s.description || "")}</p>
+          <span class="tag">${esc(s.genre || "सामान्य")}</span>
+          <h4>${esc(s.title || "बिना शीर्षक")}</h4>
+          <p class="muted">${esc(s.description || "")}</p>
+          <div class="row">
+            <button class="btn primary" onclick="openStory('${esc(s.id)}')">पढ़ें</button>
+            <button class="btn" onclick="toggleBookmark('${esc(s.id)}')">सेव</button>
+            <button class="btn" onclick="likeStory('${esc(s.id)}')">लाइक</button>
+          </div>
         </article>
       `).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    window.openStory = async function(storyId) {
+      const story = allStories.find((x) => String(x.id) === String(storyId));
+      if (!story || !sb) return;
+
+      const { data: chapters } = await sb
+        .from("chapters")
+        .select("id, title, content, created_at")
+        .eq("story_id", storyId)
+        .order("created_at", { ascending: true });
+
+      const { data: comments } = await sb
+        .from("story_comments")
+        .select("id, content, created_at")
+        .eq("story_id", storyId)
+        .order("created_at", { ascending: false });
+
+      readerBox.style.display = "block";
+      readerBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 style="margin:0;">${esc(story.title)}</h3>
+          <button class="btn" onclick="readerBox.style.display='none'">बंद करें</button>
+        </div>
+        <p class="muted" style="margin:6px 0 12px;">Story ID: ${esc(story.id)}</p>
+        ${(chapters && chapters.length)
+          ? chapters.map((c) => `<div class="box"><strong>${esc(c.title || "अध्याय")}</strong><p style="white-space:pre-line;margin:8px 0 0;">${esc(c.content || "")}</p></div>`).join("")
+          : '<p class="muted">इस कहानी के अध्याय अभी नहीं जुड़े हैं।</p>'}
+        <h4 style="margin:14px 0 6px;">टिप्पणियाँ</h4>
+        <input id="storyCommentInput" placeholder="अपनी टिप्पणी लिखें..." />
+        <button class="btn primary" style="margin-top:8px;" onclick="addStoryComment('${esc(story.id)}')">कमेंट भेजें</button>
+        <div>${(comments || []).map((cm) => `<div class="comment-item">${esc(cm.content)}</div>`).join("")}</div>
+      `;
+      readerBox.scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.toggleBookmark = async function(storyId) {
+      if (!currentUser) return alert("पहले प्रोफाइल से लॉगिन करें।");
+      const { error } = await sb.from("bookmarks").insert({ user_id: currentUser.id, story_id: storyId });
+      alert(error ? error.message : "लाइब्रेरी में सेव हो गया।");
+    };
+
+    window.likeStory = async function(storyId) {
+      if (!currentUser) return alert("पहले प्रोफाइल से लॉगिन करें।");
+      const { error } = await sb.from("story_likes").insert({ user_id: currentUser.id, story_id: storyId });
+      alert(error ? error.message : "लाइक दर्ज हो गया।");
+    };
+
+    window.addStoryComment = async function(storyId) {
+      if (!currentUser) return alert("पहले प्रोफाइल से लॉगिन करें।");
+      const val = document.getElementById("storyCommentInput").value.trim();
+      if (!val) return;
+      const { error } = await sb.from("story_comments").insert({
+        story_id: storyId, user_id: currentUser.id, content: val
+      });
+      if (error) return alert(error.message);
+      openStory(storyId);
+    };
+
+    async function loadBookmarks() {
+      if (!currentUser) {
+        bookmarksList.innerHTML = '<div class="empty" style="grid-column:1/-1">बुकमार्क देखने के लिए लॉगिन करें।</div>';
+        return;
+      }
+      const { data } = await sb.from("bookmarks").select("story_id").eq("user_id", currentUser.id);
+      const ids = new Set((data || []).map((b) => b.story_id));
+      const saved = allStories.filter((s) => ids.has(s.id));
+      bookmarksList.innerHTML = saved.length
+        ? saved.map((s) => `<article class="card"><h4>${esc(s.title)}</h4><p class="muted">${esc(s.genre || "")}</p><button class="btn primary" onclick="openStory('${esc(s.id)}')">पढ़ें</button></article>`).join("")
+        : '<div class="empty" style="grid-column:1/-1">अभी कोई कहानी सेव नहीं है।</div>';
     }
 
-    document.getElementById("publishBtn").addEventListener("click", async () => {
-      if (!sb) return (studioMsg.textContent = "Supabase जुड़ा नहीं है।");
-      const { data: userData } = await sb.auth.getUser();
-      if (!userData?.user) return (studioMsg.textContent = "पहले प्रोफाइल टैब से लॉगिन करें।");
+    async function loadPosts() {
+      if (!sb) return;
+      const { data, error } = await sb.from("posts").select("id, content, created_at").order("created_at", { ascending: false });
+      if (error) {
+        postsList.innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+        return;
+      }
+      postsList.innerHTML = (data || []).length
+        ? data.map((p) => `<div class="box"><p style="margin:0;white-space:pre-line;">${esc(p.content)}</p></div>`).join("")
+        : '<div class="empty">अभी कोई पोस्ट नहीं है।</div>';
+    }
 
+    document.getElementById("postBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("postMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const content = document.getElementById("postContent").value.trim();
+      if (!content) return (msg.textContent = "कुछ लिखें।");
+      const { error } = await sb.from("posts").insert({ author_id: currentUser.id, content });
+      msg.textContent = error ? error.message : "पोस्ट प्रकाशित हो गई।";
+      if (!error) { document.getElementById("postContent").value = ""; loadPosts(); }
+    });
+
+    document.getElementById("publishStoryBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("studioMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
       const title = document.getElementById("storyTitle").value.trim();
       const genre = document.getElementById("storyGenre").value.trim();
       const description = document.getElementById("storyDesc").value.trim();
-      if (!title) return (studioMsg.textContent = "शीर्षक ज़रूरी है।");
-
-      const { error } = await sb.from("stories").insert({
-        author_id: userData.user.id,
-        title,
-        genre,
-        description
-      });
-      studioMsg.textContent = error ? error.message : "कहानी सेव हो गई।";
-      if (!error) loadStories();
+      if (!title) return (msg.textContent = "शीर्षक ज़रूरी है।");
+      const { error } = await sb.from("stories").insert({ author_id: currentUser.id, title, genre, description });
+      msg.textContent = error ? error.message : "कहानी प्रकाशित हो गई।";
+      if (!error) {
+        document.getElementById("storyTitle").value = "";
+        document.getElementById("storyDesc").value = "";
+        loadStories();
+      }
     });
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      if (!sb) return (authMsg.textContent = "Supabase जुड़ा नहीं है।");
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      authMsg.textContent = error ? error.message : "लॉगिन सफल।";
+    document.getElementById("publishChapterBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("chapterMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const story_id = document.getElementById("chapterStoryId").value.trim();
+      const title = document.getElementById("chapterTitle").value.trim();
+      const content = document.getElementById("chapterBody").value.trim();
+      if (!story_id || !content) return (msg.textContent = "Story ID और सामग्री ज़रूरी है।");
+      const { error } = await sb.from("chapters").insert({ story_id, title, content });
+      msg.textContent = error ? error.message : "अध्याय सेव हो गया।";
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      if (!sb) return;
-      await sb.auth.signOut();
-      authMsg.textContent = "लॉगआउट हो गया।";
+    document.getElementById("applyAuthorBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("authorMsg");
+      if (!currentUser) return (msg.textContent = "पहले लॉगिन करें।");
+      const pen_name = document.getElementById("penName").value.trim();
+      const bio = document.getElementById("authorBio").value.trim();
+      const { error } = await sb.from("author_applications").insert({ user_id: currentUser.id, pen_name, bio });
+      msg.textContent = error ? error.message : "आवेदन भेज दिया गया।";
     });
 
-    loadStories();
-  </script>
-</body>
-  </html>
-  
+    document.getEle
