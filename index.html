@@ -4,505 +4,144 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VFX-NOVEL</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#f6f7f9; --surface:#fff; --text:#1c1e21; --muted:#65676b; --accent:#e11d48; --border:#e5e7eb; --rbg:#fff; --rfg:#1c1e21; --rsize:18px; }
+    [data-theme="sepia"] { --rbg:#f4ecd8; --rfg:#3e2e1e; }
+    [data-theme="dark"] { --rbg:#121212; --rfg:#e5e5e5; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:76px; }
+    header { position:sticky; top:0; z-index:10; background:var(--surface); border-bottom:1px solid var(--border); padding:10px 14px; display:flex; gap:8px; align-items:center; }
+    .brand { font-weight:800; color:var(--accent); cursor:pointer; }
+    input,select,textarea { width:100%; border:1px solid var(--border); border-radius:10px; padding:10px; margin-top:8px; background:#fff; color:#111; }
+    header input { margin-top:0; border-radius:999px; padding:8px 14px; }
+    textarea { min-height:180px; }
+    .btn { border:none; border-radius:999px; padding:8px 14px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn-outline { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .btn-sm { padding:6px 10px; font-size:12px; }
+    main { max-width:960px; margin:0 auto; padding:14px; }
+    .hidden { display:none !important; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-top:12px; }
+    .card,.panel,.reader { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .card { cursor:pointer; }
+    .meta { font-size:12px; color:var(--muted); margin-top:4px; }
+    .reader { background:var(--rbg); color:var(--rfg); }
+    .reader-body { font-size:var(--rsize); line-height:1.9; white-space:pre-wrap; margin:12px 0; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+    nav { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:10px 0; }
+    nav button { background:none; border:none; font-weight:700; color:var(--muted); cursor:pointer; }
+    nav button.active { color:var(--accent); }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand" onclick="showView('home')">VFX-NOVEL</div>
-    <input id="searchInput" class="search-box" type="text" placeholder="कहानी या लेखक खोजें..." oninput="renderHome()" />
-    <button id="authBtn" class="btn" onclick="handleAuthClick()">🔵 लॉगिन</button>
+  <header>
+    <div class="brand" onclick="show('home')">VFX-NOVEL</div>
+    <input id="q" placeholder="कहानी खोजें..." oninput="renderHome()" />
+    <button class="btn btn-sm" onclick="show('write')">+ लिखें</button>
   </header>
 
-  <main class="container">
-    <section id="view-home">
-      <div class="chips" id="genreChips"></div>
-      <div class="grid" id="storiesGrid"></div>
+  <main>
+    <section id="v-home">
+      <div class="grid" id="list"></div>
     </section>
 
-    <section id="view-detail" class="hidden">
-      <button class="btn btn-outline btn-sm" onclick="showView('home')">← वापस</button>
-      <div class="panel" id="detailContent"></div>
-    </section>
-
-    <section id="view-reader" class="hidden">
-      <div class="reader-shell" id="readerShell">
-        <div class="toolbar">
-          <button class="btn btn-outline btn-sm" onclick="backToStory()">← भाग सूची</button>
-          <div>
-            <button class="btn btn-outline btn-sm" onclick="changeFont(-2)">A-</button>
-            <button class="btn btn-outline btn-sm" onclick="changeFont(2)">A+</button>
-            <button class="btn btn-outline btn-sm" onclick="setTheme('light')">सफ़ेद</button>
-            <button class="btn btn-outline btn-sm" onclick="setTheme('sepia')">सेपिया</button>
-            <button class="btn btn-outline btn-sm" onclick="setTheme('dark')">डार्क</button>
-          </div>
+    <section id="v-reader" class="hidden">
+      <div class="reader" id="readerBox">
+        <div class="row">
+          <button class="btn btn-outline btn-sm" onclick="show('home')">← वापस</button>
+          <button class="btn btn-outline btn-sm" onclick="font(-2)">A-</button>
+          <button class="btn btn-outline btn-sm" onclick="font(2)">A+</button>
+          <button class="btn btn-outline btn-sm" onclick="theme('light')">सफ़ेद</button>
+          <button class="btn btn-outline btn-sm" onclick="theme('sepia')">सेपिया</button>
+          <button class="btn btn-outline btn-sm" onclick="theme('dark')">डार्क</button>
         </div>
-        <h2 id="readerTitle"></h2>
-        <div id="readerBody" class="reader-content"></div>
-        <button class="btn btn-ghost" onclick="toggleLike()">❤️ <span id="likeCount">0</span></button>
+        <h2 id="rTitle" style="margin-top:12px;"></h2>
+        <div id="rBody" class="reader-body"></div>
+        <button class="btn btn-sm" onclick="likeStory()">❤️ <span id="rLikes">0</span></button>
       </div>
     </section>
 
-    <section id="view-write" class="hidden">
+    <section id="v-write" class="hidden">
       <div class="panel">
-        <h3>🎧 शांत आवाज़ें</h3>
-        <div class="sound-grid" id="soundGrid"></div>
-        <label style="display:block;margin-top:10px;font-size:13px;">वॉल्यूम:
-          <input id="soundVolume" type="range" min="0" max="1" step="0.05" value="0.25" oninput="setSoundVolume(this.value)" />
-        </label>
-      </div>
-
-      <div class="panel">
-        <h3>✍️ लेखक स्टूडियो</h3>
-        <input id="wStoryTitle" class="input" placeholder="कहानी का नाम" />
-        <select id="wGenre" class="input">
-          <option value="रोमांस">रोमांस</option>
-          <option value="सस्पेंस">सस्पेंस</option>
-          <option value="ड्रामा">ड्रामा</option>
-          <option value="कविता">कविता</option>
+        <h3>नई कहानी</h3>
+        <input id="wTitle" placeholder="शीर्षक" />
+        <select id="wGenre">
+          <option>रोमांस</option>
+          <option>सस्पेंस</option>
+          <option>ड्रामा</option>
+          <option>कविता</option>
         </select>
-        <label style="display:block;margin-top:10px;font-size:13px;font-weight:600;">कवर इमेज:
-          <input id="coverFileInput" type="file" accept="image/*" />
-        </label>
-        <span id="coverPreviewName" style="font-size:12px;color:#65676b;"></span>
-        <textarea id="wContent" class="textarea" placeholder="यहाँ लिखें..." oninput="updateWordCount()"></textarea>
-        <div style="margin:8px 0;font-size:13px;color:#65676b;">शब्द: <span id="wordCount">0</span></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="saveDraft()">ड्राफ़्ट सेव</button>
-          <button class="btn" onclick="publishStory()">प्रकाशित करें</button>
+        <textarea id="wBody" placeholder="यहाँ लिखें..."></textarea>
+        <div class="row">
+          <button class="btn" onclick="publish()">प्रकाशित करें</button>
+          <button class="btn btn-outline" onclick="saveDraft()">ड्राफ़्ट</button>
         </div>
       </div>
     </section>
 
-    <section id="view-monetize" class="hidden">
+    <section id="v-earn" class="hidden">
       <div class="panel">
-        <h3>💰 मॉनिटाइज़ेशन (2,000 व्यूज़ • 3 भाग • 25 लाइक्स)</h3>
-        <p id="monoStatus"></p>
-        <b id="monoEarnings">₹0</b>
-        <input id="payoutUpi" class="input" placeholder="UPI ID (जैसे: name@upi)" />
-        <button class="btn" style="margin-top:8px;" onclick="applyMonetizationWithUpi()">आवेदन भेजें</button>
+        <h3>कमाई (₹15 / 1,000 व्यूज़)</h3>
+        <p id="earnText" class="meta"></p>
+        <input id="upi" placeholder="UPI ID (name@upi)" />
+        <button class="btn" style="margin-top:8px;" onclick="alert('UPI सेव: ' + upi.value.trim())">सेव करें</button>
       </div>
     </section>
-
-    <section id="view-admin" class="hidden">
-      <div class="panel">
-        <h3>🛡️ रिपोर्ट और मॉडरेशन</h3>
-        <div id="adminReportsList"></div>
-      </div>
-    </section>
-
-    <div id="vfx-ad-slot" class="ad-slot">विज्ञापन स्लॉट (यहाँ AdSense / AdMob कोड लगेगा)</div>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="showView('home')">🏠 होम</button>
-    <button class="nav-btn" onclick="showView('write')">✍️ लिखें</button>
-    <button class="nav-btn" onclick="showView('monetize')">💰 कमाई</button>
-    <button class="nav-btn" onclick="showView('admin')">🛡️ मॉड</button>
+  <nav>
+    <button data-v="home" class="active" onclick="show('home')">🏠 होम</button>
+    <button data-v="write" onclick="show('write')">✍️ लिखें</button>
+    <button data-v="earn" onclick="show('earn')">💰 कमाई</button>
   </nav>
 
-  <script src="./app.js"></script>
-  <script src="./extras.js"></script>
+  <script>
+    const KEY = "vfx_stories_v1";
+    let stories = JSON.parse(localStorage.getItem(KEY) || "null") || [
+      { id:"1", title:"एक और गबन", genre:"सस्पेंस", views:2150, likes:30, body:"रात के ग्यारह बजे दरवाज़े के नीचे लिफ़ाफ़ा आया।" }
+    ];
+    let cur = null, rSize = 18;
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(stories)); }
+    function show(v) {
+      ["home","reader","write","earn"].forEach(id => document.getElementById("v-"+id).classList.toggle("hidden", id !== v));
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+      if (v === "earn") {
+        const tv = stories.reduce((a,s)=>a+(s.views||0),0);
+        earnText.textContent = `कुल व्यूज़: ${tv} • अनुमानित कमाई: ₹${Math.floor((tv/1000)*15)}`;
+      }
+    }
+    function renderHome() {
+      const term = (q.value || "").trim().toLowerCase();
+      const rows = stories.filter(s => !term || s.title.toLowerCase().includes(term));
+      list.innerHTML = rows.map(s => `
+        <div class="card" onclick="openStory('${s.id}')">
+          <b>${s.title}</b>
+          <div class="meta">${s.genre} • 👁️ ${s.views||0} • ❤️ ${s.likes||0}</div>
+        </div>
+      `).join("") || "<p class='meta'>कुछ नहीं मिला</p>";
+    }
+    function openStory(id) {
+      cur = stories.find(s => s.id === id);
+      if (!cur) return;
+      cur.views = (cur.views || 0) + 1; save();
+      rTitle.textContent = cur.title;
+      rBody.textContent = cur.body;
+      rLikes.textContent = cur.likes || 0;
+      show("reader");
+    }
+    function likeStory() { if (!cur) return; cur.likes = (cur.likes||0)+1; rLikes.textContent = cur.likes; save(); }
+    function font(d) { rSize = Math.min(28, Math.max(14, rSize + d)); document.documentElement.style.setProperty("--rsize", rSize+"px"); }
+    function theme(t) { readerBox.setAttribute("data-theme", t); }
+    function publish() {
+      const title = wTitle.value.trim(), body = wBody.value.trim();
+      if (!title || !body) return alert("शीर्षक और कहानी भरें");
+      const s = { id:String(Date.now()), title, genre:wGenre.value, views:0, likes:0, body };
+      stories.unshift(s); save(); renderHome(); openStory(s.id);
+    }
+    function saveDraft() { localStorage.setItem("vfx_draft_v1", JSON.stringify({ title:wTitle.value, body:wBody.value })); alert("ड्राफ़्ट सेव"); }
+    const draft = JSON.parse(localStorage.getItem("vfx_draft_v1") || "null");
+    if (draft) { wTitle.value = draft.title || ""; wBody.value = draft.body || ""; }
+    renderHome();
+  </script>
 </body>
 </html>
-:root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --text: #1c1e21;
-  --muted: #65676b;
-  --accent: #e11d48;
-  --soft: #ffe4e6;
-  --border: #e5e7eb;
-  --r-bg: #ffffff;
-  --r-fg: #1c1e21;
-  --r-size: 18px;
-}
-[data-theme="sepia"] { --r-bg: #f4ecd8; --r-fg: #3e2e1e; }
-[data-theme="dark"] { --r-bg: #121212; --r-fg: #e5e5e5; }
-
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
-
-.topbar {
-  position: sticky; top: 0; z-index: 10;
-  background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 10px 14px; display: flex; gap: 10px; align-items: center;
-}
-.brand { font-weight: 800; color: var(--accent); cursor: pointer; white-space: nowrap; }
-.search-box { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; }
-
-.btn { border: none; border-radius: 999px; padding: 8px 14px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
-.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-.btn-ghost { background: var(--soft); color: var(--accent); }
-.btn-sm { padding: 6px 10px; font-size: 12px; }
-
-.container { max-width: 960px; margin: 0 auto; padding: 14px; }
-.hidden { display: none !important; }
-
-.chips { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; }
-.chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; white-space: nowrap; }
-.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-.card, .panel, .reader-shell {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; padding: 14px; margin-bottom: 12px;
-}
-.card { cursor: pointer; }
-.card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
-.meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-.reader-shell { background: var(--r-bg); color: var(--r-fg); }
-.reader-content { font-size: var(--r-size); line-height: 1.9; white-space: pre-wrap; margin: 14px 0; }
-.toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-
-.input, .textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 8px; background: #fff; color: var(--text); }
-.textarea { min-height: 200px; }
-
-.sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 8px; }
-.sound-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-
-.ad-slot {
-  max-width: 960px; margin: 14px auto; padding: 12px; text-align: center;
-  border: 1px dashed #cbd5e1; border-radius: 12px; color: #64748b; font-size: 13px;
-}
-
-.bottom-nav {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  background: var(--surface); border-top: 1px solid var(--border);
-  display: flex; justify-content: space-around; padding: 10px 0;
-}
-.nav-btn { background: none; border: none; font-weight: 600; cursor: pointer; color: var(--muted); }
-.nav-btn.active { color: var(--accent); }
-const SUPABASE_URL = "https://tdexmxocxygkghygtfct.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY_HERE";
-const REDIRECT_URL = "https://fattaramgoyal35-boop.github.io/VFX-NOVEL/";
-
-const sb = (window.supabase && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY_HERE")
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
-window.sb = sb;
-
-const GENRES = ["सभी", "रोमांस", "सस्पेंस", "ड्रामा", "कविता"];
-let activeGenre = "सभी";
-let currentUser = null;
-let currentStory = null;
-let rSize = 18;
-let coverUrl = "";
-
-let stories = JSON.parse(localStorage.getItem("vfx_stories") || "null") || [
-  {
-    id: "1",
-    title: "एक और गबन",
-    author: "H.R. Goyal",
-    genre: "सस्पेंस",
-    cover_url: "",
-    views: 2150,
-    likes: 30,
-    is_hidden: false,
-    chapters: [{ title: "भाग 1", content: "रात के ग्यारह बजे दरवाज़े के नीचे लिफ़ाफ़ा आया।" }]
-  }
-];
-window.stories = stories;
-
-function toast(msg) {
-  alert(msg);
-}
-
-function showView(v) {
-  ["home", "detail", "reader", "write", "monetize", "admin"].forEach(id => {
-    document.getElementById("view-" + id)?.classList.toggle("hidden", id !== v);
-  });
-  document.querySelectorAll(".nav-btn").forEach((b, i) => {
-    const map = ["home", "write", "monetize", "admin"];
-    b.classList.toggle("active", map[i] === v);
-  });
-  if (v === "monetize") renderMono();
-  if (v === "admin" && typeof renderAdminReports === "function") renderAdminReports();
-}
-
-function renderGenres() {
-  genreChips.innerHTML = GENRES.map(g =>
-    `<button class="chip ${g === activeGenre ? "active" : ""}" onclick="activeGenre='${g}';renderGenres();renderHome();">${g}</button>`
-  ).join("");
-}
-
-function renderHome() {
-  const q = (searchInput.value || "").trim().toLowerCase();
-  const list = stories.filter(s =>
-    !s.is_hidden &&
-    (activeGenre === "सभी" || s.genre === activeGenre) &&
-    (!q || s.title.toLowerCase().includes(q) || (s.author || "").toLowerCase().includes(q))
-  );
-  storiesGrid.innerHTML = list.map(s => `
-    <div class="card" onclick="openStory('${s.id}')">
-      ${s.cover_url ? `<img src="${s.cover_url}" alt="${s.title}" />` : ""}
-      <b>${s.title}</b>
-      <div class="meta">${s.author || "लेखक"} • ${s.genre} • 👁️ ${s.views || 0}</div>
-    </div>
-  `).join("") || "<p class='meta'>कोई कहानी नहीं मिली।</p>";
-}
-
-function openStory(id) {
-  currentStory = stories.find(s => s.id === id);
-  if (!currentStory) return;
-  currentStory.views = (currentStory.views || 0) + 1;
-  localStorage.setItem("vfx_stories", JSON.stringify(stories));
-
-  const follows = JSON.parse(localStorage.getItem("vfx_follows") || "[]");
-  const isFollowing = follows.includes(currentStory.author);
-
-  detailContent.innerHTML = `
-    ${currentStory.cover_url ? `<img src="${currentStory.cover_url}" style="max-height:220px;border-radius:10px;margin-bottom:10px;" />` : ""}
-    <h2>${currentStory.title}</h2>
-    <div class="meta">${currentStory.author} • 👁️ ${currentStory.views} • ❤️ ${currentStory.likes || 0}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-      <button class="btn" onclick="openChapter(0)">पढ़ें</button>
-      <button class="btn btn-outline btn-sm" onclick="toggleFollow('${(currentStory.author || "").replace(/'/g, "")}')">${isFollowing ? "✓ फ़ॉलोइंग" : "➕ फ़ॉलो"}</button>
-      <button class="btn btn-ghost btn-sm" onclick="reportStory('${currentStory.id}')">🚩 रिपोर्ट</button>
-    </div>
-  `;
-  showView("detail");
-}
-
-function backToStory() {
-  currentStory ? openStory(currentStory.id) : showView("home");
-}
-
-function openChapter(i) {
-  const ch = currentStory?.chapters?.[i];
-  if (!ch) return;
-  readerTitle.textContent = ch.title;
-  readerBody.textContent = ch.content;
-  likeCount.textContent = currentStory.likes || 0;
-  showView("reader");
-}
-
-function toggleLike() {
-  if (!currentStory) return;
-  currentStory.likes = (currentStory.likes || 0) + 1;
-  likeCount.textContent = currentStory.likes;
-  localStorage.setItem("vfx_stories", JSON.stringify(stories));
-}
-
-function changeFont(d) {
-  rSize = Math.min(28, Math.max(14, rSize + d));
-  document.documentElement.style.setProperty("--r-size", rSize + "px");
-}
-
-function setTheme(t) {
-  readerShell.setAttribute("data-theme", t);
-}
-
-async function publishStory() {
-  const title = wStoryTitle.value.trim();
-  const content = wContent.value.trim();
-  if (!title || !content) return toast("शीर्षक और कहानी लिखें");
-
-  const author = currentUser?.email?.split("@")[0] || "H.R. Goyal";
-  const newStory = {
-    id: String(Date.now()),
-    title,
-    author,
-    genre: wGenre.value || "ड्रामा",
-    cover_url: coverUrl || "",
-    views: 0,
-    likes: 0,
-    is_hidden: false,
-    chapters: [{ title: "भाग 1", content }]
-  };
-
-  stories.unshift(newStory);
-  localStorage.setItem("vfx_stories", JSON.stringify(stories));
-  renderHome();
-  openStory(newStory.id);
-}
-
-function renderMono() {
-  const v = stories.reduce((a, s) => a + (s.views || 0), 0);
-  const c = stories.reduce((a, s) => a + (s.chapters?.length || 0), 0);
-  const l = stories.reduce((a, s) => a + (s.likes || 0), 0);
-  monoEarnings.textContent = "₹" + Math.floor((v / 1000) * 15);
-  monoStatus.textContent = (v >= 2000 && c >= 3 && l >= 25)
-    ? "✅ पात्र हैं"
-    : `प्रगति: ${v}/2000 व्यूज़, ${c}/3 भाग, ${l}/25 लाइक्स`;
-}
-
-const SOUNDS = [
-  { id: "rain", name: "🌧️ बारिश", f: 900 },
-  { id: "wind", name: "🍃 हवा", f: 380 },
-  { id: "drone", name: "🕉️ तंबूरा", f: 146.83 }
-];
-let audioCtx = null;
-const activeNodes = {};
-let masterGain = null;
-
-function renderSounds() {
-  soundGrid.innerHTML = SOUNDS.map(s =>
-    `<div class="sound-card"><b>${s.name}</b><br><button class="btn btn-sm" style="margin-top:6px;" onclick="toggleSound('${s.id}',${s.f})">चालू/बंद</button></div>`
-  ).join("");
-}
-
-function setSoundVolume(v) {
-  if (masterGain) masterGain.gain.value = Number(v);
-}
-
-function toggleSound(id, freq) {
-  if (activeNodes[id]) {
-    activeNodes[id].stop();
-    delete activeNodes[id];
-    return;
-  }
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = audioCtx.createGain();
-    masterGain.gain.value = Number(soundVolume?.value || 0.25);
-    masterGain.connect(audioCtx.destination);
-  }
-  const osc = audioCtx.createOscillator();
-  osc.type = "sine";
-  osc.frequency.value = freq;
-  osc.connect(masterGain);
-  osc.start();
-  activeNodes[id] = osc;
-}
-
-async function handleAuthClick() {
-  if (!sb) return toast("app.js में SUPABASE_ANON_KEY डालें");
-  if (currentUser) {
-    await sb.auth.signOut();
-    return;
-  }
-  await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: REDIRECT_URL } });
-}
-
-document.getElementById("coverFileInput")?.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  coverPreviewName.textContent = file.name;
-  if (sb) {
-    const path = `covers/${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-    const up = await sb.storage.from("covers").upload(path, file, { upsert: true });
-    if (!up.error) {
-      coverUrl = sb.storage.from("covers").getPublicUrl(path).data?.publicUrl || "";
-      return;
-    }
-  }
-  const reader = new FileReader();
-  reader.onload = () => { coverUrl = reader.result; };
-  reader.readAsDataURL(file);
-});
-
-renderGenres();
-renderHome();
-renderSounds();
-renderMono();
-
-if (sb) {
-  sb.auth.getSession().then(({ data }) => {
-    currentUser = data?.session?.user || null;
-    window.currentUser = currentUser;
-    if (currentUser) authBtn.textContent = "👤 " + currentUser.email.split("@")[0];
-  });
-}
-function updateWordCount() {
-  const el = document.getElementById("wContent");
-  const out = document.getElementById("wordCount");
-  if (!el || !out) return;
-  const t = el.value.trim();
-  out.textContent = t ? t.split(/\s+/).length : 0;
-}
-
-function saveDraft() {
-  localStorage.setItem("vfx_draft", JSON.stringify({
-    title: document.getElementById("wStoryTitle")?.value || "",
-    genre: document.getElementById("wGenre")?.value || "ड्रामा",
-    content: document.getElementById("wContent")?.value || ""
-  }));
-  toast("ड्राफ़्ट सेव हो गया");
-}
-
-function loadDraft() {
-  const raw = localStorage.getItem("vfx_draft");
-  if (!raw) return;
-  const d = JSON.parse(raw);
-  if (document.getElementById("wStoryTitle")) document.getElementById("wStoryTitle").value = d.title || "";
-  if (document.getElementById("wGenre") && d.genre) document.getElementById("wGenre").value = d.genre;
-  if (document.getElementById("wContent")) document.getElementById("wContent").value = d.content || "";
-  updateWordCount();
-}
-
-function toggleFollow(author) {
-  if (!author) return;
-  const list = JSON.parse(localStorage.getItem("vfx_follows") || "[]");
-  const exists = list.includes(author);
-  const next = exists ? list.filter(x => x !== author) : [...list, author];
-  localStorage.setItem("vfx_follows", JSON.stringify(next));
-  if (currentStory) openStory(currentStory.id);
-  toast(exists ? "अनफ़ॉलो किया" : "फ़ॉलो किया ✅");
-}
-
-function reportStory(storyId) {
-  const reason = prompt("रिपोर्ट का कारण लिखें:");
-  if (!reason || !reason.trim()) return;
-  const reports = JSON.parse(localStorage.getItem("vfx_reports") || "[]");
-  reports.unshift({ id: Date.now(), storyId, reason: reason.trim(), status: "open" });
-  localStorage.setItem("vfx_reports", JSON.stringify(reports));
-  toast("रिपोर्ट दर्ज हो गई");
-}
-
-function renderAdminReports() {
-  const box = document.getElementById("adminReportsList");
-  if (!box) return;
-  const reports = JSON.parse(localStorage.getItem("vfx_reports") || "[]");
-  if (!reports.length) {
-    box.innerHTML = "<p class='meta'>कोई खुली रिपोर्ट नहीं है।</p>";
-    return;
-  }
-  box.innerHTML = reports.map((r, i) => `
-    <div class="panel" style="padding:10px;margin-bottom:8px;">
-      <div><b>कहानी ID:</b> ${r.storyId} • <b>स्थिति:</b> ${r.status}</div>
-      <div class="meta">कारण: ${r.reason}</div>
-      <div style="display:flex;gap:8px;margin-top:6px;">
-        <button class="btn btn-sm" onclick="resolveReport(${i},'resolved')">हल करें</button>
-        <button class="btn btn-outline btn-sm" onclick="resolveReport(${i},'hidden')">छिपाएं</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-function resolveReport(idx, mode) {
-  const reports = JSON.parse(localStorage.getItem("vfx_reports") || "[]");
-  const target = reports[idx];
-  if (!target) return;
-  target.status = mode;
-  localStorage.setItem("vfx_reports", JSON.stringify(reports));
-  if (mode === "hidden") {
-    const st = stories.find(s => s.id === target.storyId);
-    if (st) {
-      st.is_hidden = true;
-      localStorage.setItem("vfx_stories", JSON.stringify(stories));
-      renderHome();
-    }
-  }
-  renderAdminReports();
-}
-
-function applyMonetizationWithUpi() {
-  const upi = document.getElementById("payoutUpi")?.value.trim();
-  if (!upi) return toast("UPI ID डालें");
-  localStorage.setItem("vfx_payout_upi", upi);
-  toast("आवेदन सेव हो गया: " + upi);
-}
-
-window.addEventListener("DOMContentLoaded", loadDraft);
-{
-  "name": "VFX-NOVEL",
-  "short_name": "VFX-NOVEL",
-  "start_url": "/VFX-NOVEL/",
-  "display": "standalone",
-  "background_color": "#f6f7f9",
-  "theme_color": "#e11d48",
-  "description": "कहानियाँ पढ़ें, लिखें और शांत आवाज़ों के साथ फ़ोकस करें।"
-}
