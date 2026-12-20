@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0d0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VFX NOVEL">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>VFX NOVEL — Creator Studio</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -367,6 +373,7 @@ main{min-width:0}
     <button class="icon-btn" onclick="go('notifications')" title="Notifications" aria-label="Notifications">
       🔔<span class="badge-dot" id="topNotifBadge">0</span>
     </button>
+    <button class="secondary btn-sm" id="pwaInstallBtn" style="display:none" onclick="installVfxApp()">⬇ Install App</button>
     <button class="secondary btn-sm" id="topAuthBtn" onclick="handleTopAuthClick()">Sign in with Google</button>
     <button class="publish-btn" onclick="startNewStoryAndGo()">＋ New story</button>
   </div>
