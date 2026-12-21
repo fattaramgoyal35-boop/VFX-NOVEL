@@ -1,11 +1,12 @@
 // VFX NOVEL — Service Worker (PWA Ready & Safe Caching)
-const CACHE_NAME = "vfx-novel-shell-v3";
+const CACHE_NAME = "vfx-novel-shell-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./smart-views.js",
   "./vfx-upgrades.js",
+    "./vfx-profile-card.js",
   "./icon-192.png",
   "./icon-512.png"
 ];
