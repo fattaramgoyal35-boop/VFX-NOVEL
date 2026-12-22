@@ -1194,24 +1194,45 @@ html[data-theme="paper"] .verified-tick{color:#fffdf8}
 .msg-shell.chat-open .msg-sidebar{display:none !important}
 .msg-shell.chat-open .msg-back-btn{display:inline-flex !important}
 .msg-sidebar{border-right:0 !important;background:var(--panel) !important;height:100%;display:flex;flex-direction:column}
-.msg-chat-box{height:100% !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;background:var(--surface-subtle) !important}
+.msg-chat-box{
+  height:100% !important;
+  display:flex !important;
+  flex-direction:column !important;
+  overflow:hidden !important;
+  background:var(--surface-subtle) !important;
+}
+.msg-chat-head{
+  flex-shrink:0 !important;
+  position:sticky !important;
+  top:0 !important;
+  z-index:5 !important;
+}
 .msg-bubble-list{
   flex:1 1 auto !important;
   min-height:0 !important;
   max-height:none !important;
   overflow-y:auto !important;
-  padding:12px 14px !important;
+  padding:10px 12px !important;
   gap:8px !important;
 }
 .msg-bubble{
-  max-width:94% !important;
-  width:auto !important;
-  align-self:stretch !important;
-  padding:8px 11px !important;
-  border-radius:10px !important;
+  max-width:86% !important;
+  width:fit-content !important;
+  min-width:92px !important;
+  padding:8px 12px !important;
+  border-radius:12px !important;
   background:var(--panel) !important;
   border:1px solid var(--line) !important;
-  border-left:3px solid var(--line-strong) !important;
+}
+.msg-bubble.me{
+  align-self:flex-end !important;
+  background:var(--gold-bg) !important;
+  border-color:var(--gold-border) !important;
+  border-bottom-right-radius:4px !important;
+}
+.msg-bubble.them{
+  align-self:flex-start !important;
+  border-bottom-left-radius:4px !important;
 }
 .msg-bubble.me{
   background:var(--panel2) !important;
@@ -1221,9 +1242,24 @@ html[data-theme="paper"] .verified-tick{color:#fffdf8}
   border-left-color:var(--line-strong) !important;
 }
 .msg-bubble-foot{
-  justify-content:flex-start !important;
-  gap:8px !important;
-  margin-top:3px !important;
+  justify-content:flex-end !important;
+  gap:6px !important;
+  margin-top:4px !important;
+  white-space:nowrap !important;
+}
+body.chat-keyboard-safe .topbar,
+body.chat-keyboard-safe #messages > div:first-child{
+  display:none !important;
+}
+body.chat-keyboard-safe .msg-shell{
+  height:100dvh !important;
+  min-height:0 !important;
+  border-radius:0 !important;
+  border:0 !important;
+}
+body.chat-keyboard-safe .content{
+  padding:0 !important;
+  max-width:none !important;
 }
 
 /* Hide bottom nav on mobile when chat is open so keyboard never pushes chat off-screen */
@@ -4880,6 +4916,27 @@ window.addEventListener('DOMContentLoaded', async () => {
   const sharedStoryId = new URLSearchParams(window.location.search).get('story');
   if (sharedStoryId && publicStories.some(s => s.id === sharedStoryId)) {
     openStoryReader(sharedStoryId);
+  }
+
+
+  if (window.visualViewport) {
+    const syncVv = () => {
+      const shell = document.getElementById('messagesShell');
+      const isChatOpen = shell && shell.classList.contains('chat-open') && document.getElementById('messages')?.classList.contains('active');
+      if (!isChatOpen) return;
+      const vvH = window.visualViewport.height;
+      const kbOpen = (window.innerHeight - vvH) > 120;
+      document.body.classList.toggle('chat-keyboard-safe', kbOpen && window.innerWidth <= 768);
+      if (kbOpen) {
+        shell.style.setProperty('height', vvH + 'px', 'important');
+      } else {
+        shell.style.removeProperty('height');
+      }
+      const list = document.getElementById('msgMessagesContainer');
+      if (list) list.scrollTop = list.scrollHeight;
+    };
+    window.visualViewport.addEventListener('resize', syncVv);
+    window.visualViewport.addEventListener('scroll', syncVv);
   }
 
   // Auto-refresh unread messages & notifications every 10 seconds
