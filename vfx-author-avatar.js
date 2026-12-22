@@ -167,4 +167,35 @@
     injectUploader();
     setTimeout(paintAvatars, 700);
   });
+    function applyApAvatar(url) {
+    const apAv = document.getElementById("apAvatar");
+    if (!apAv || !url) return;
+    apAv.innerHTML = `<img src="${escapeHtml(url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  }
+
+  function hookRpcAvatar() {
+    const client = (typeof sb !== "undefined" && sb) || window.sb;
+    if (!client || typeof client.rpc !== "function" || client._vfxAvHooked) return;
+    client._vfxAvHooked = true;
+    const _origRpc = client.rpc.bind(client);
+    client.rpc = async function (fn, args) {
+      const res = await _origRpc(fn, args);
+      if (fn === "get_public_author_profile" && res?.data?.avatar_url) {
+        setTimeout(() => applyApAvatar(res.data.avatar_url), 80);
+      }
+      return res;
+    };
+  }
+
+  hookRpcAvatar();
+  setTimeout(hookRpcAvatar, 1200);
+
+  const apEl = document.getElementById("authorProfile");
+  if (apEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      if (apEl.classList.contains("active")) {
+        setTimeout(paintAvatars, 120);
+      }
+    }).observe(apEl, { attributes: true, attributeFilter: ["class"] });
+  }
 })();
