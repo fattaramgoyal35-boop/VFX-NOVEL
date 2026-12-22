@@ -1179,10 +1179,11 @@ html[data-theme="paper"] .verified-tick{color:#fffdf8}
 .tag-suggest-item small{color:var(--muted);font-size:11px}
 
 
-/* Messenger-Style Mobile-First Chat + 24h Shayari Statuses + Social Capsule Bar */
+/* Clean Mobile-First Chat + 24h Shayari Statuses + Normal Flat Chat Box */
 .msg-shell{
   display:block !important;
-  min-height:calc(100vh - 210px) !important;
+  height:calc(100dvh - 190px) !important;
+  min-height:420px;
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:var(--radius);
@@ -1192,9 +1193,42 @@ html[data-theme="paper"] .verified-tick{color:#fffdf8}
 .msg-shell:not(.chat-open) .msg-chat-box{display:none !important}
 .msg-shell.chat-open .msg-sidebar{display:none !important}
 .msg-shell.chat-open .msg-back-btn{display:inline-flex !important}
-.msg-sidebar{border-right:0 !important;background:var(--panel) !important;min-height:calc(100vh - 210px)}
-.msg-chat-box{min-height:calc(100vh - 210px) !important;background:var(--surface-subtle) !important}
-.msg-bubble-list{max-height:calc(100vh - 385px) !important;min-height:240px}
+.msg-sidebar{border-right:0 !important;background:var(--panel) !important;height:100%;display:flex;flex-direction:column}
+.msg-chat-box{height:100% !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;background:var(--surface-subtle) !important}
+.msg-bubble-list{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow-y:auto !important;
+  padding:12px 14px !important;
+  gap:8px !important;
+}
+.msg-bubble{
+  max-width:94% !important;
+  width:auto !important;
+  align-self:stretch !important;
+  padding:8px 11px !important;
+  border-radius:10px !important;
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+  border-left:3px solid var(--line-strong) !important;
+}
+.msg-bubble.me{
+  background:var(--panel2) !important;
+  border-left-color:var(--gold) !important;
+}
+.msg-bubble.them{
+  border-left-color:var(--line-strong) !important;
+}
+.msg-bubble-foot{
+  justify-content:flex-start !important;
+  gap:8px !important;
+  margin-top:3px !important;
+}
+
+/* Hide bottom nav on mobile when chat is open so keyboard never pushes chat off-screen */
+body.chat-keyboard-safe .mobile-bottom-nav{display:none !important}
+body.chat-keyboard-safe .content{padding-bottom:14px !important}
 
 /* Top Horizontal Avatar / Shayari Status Strip */
 .status-strip{
@@ -1205,129 +1239,77 @@ html[data-theme="paper"] .verified-tick{color:#fffdf8}
   border-bottom:1px solid var(--line);
   background:var(--panel);
   scrollbar-width:none;
+  flex-shrink:0;
 }
 .status-strip::-webkit-scrollbar{display:none}
 .status-chip{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:5px;
-  background:transparent;
-  border:0;
-  padding:0;
-  width:62px;
-  flex-shrink:0;
-  color:var(--text);
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:transparent;border:0;padding:0;width:62px;flex-shrink:0;color:var(--text);
 }
 .status-ring{
-  width:54px;height:54px;border-radius:50%;
-  padding:2.5px;
-  background:var(--line);
-  display:grid;place-items:center;
-  position:relative;
-  transition:.16s ease;
+  width:54px;height:54px;border-radius:50%;padding:2.5px;
+  background:var(--line);display:grid;place-items:center;position:relative;transition:.16s ease;
 }
 .status-ring.has-status{
   background:linear-gradient(135deg,#d8b56a,#f1d99b,#b8862b);
   box-shadow:0 0 0 2px var(--gold-bg);
 }
-.status-ring.add-ring{
-  background:var(--gold-bg);
-  border:1.5px dashed var(--gold);
-}
+.status-ring.add-ring{background:var(--gold-bg);border:1.5px dashed var(--gold)}
 .status-ring-inner{
-  width:100%;height:100%;border-radius:50%;
-  background:var(--panel2);
-  color:var(--gold2);
-  display:grid;place-items:center;
-  font-weight:750;font-size:17px;
-  overflow:hidden;
-  border:2px solid var(--panel);
+  width:100%;height:100%;border-radius:50%;background:var(--panel2);color:var(--gold2);
+  display:grid;place-items:center;font-weight:750;font-size:17px;overflow:hidden;border:2px solid var(--panel);
 }
 .status-plus-badge{
-  position:absolute;bottom:0;right:0;
-  width:19px;height:19px;border-radius:50%;
-  background:var(--gold);color:#17140d;
-  font-size:13px;font-weight:900;
-  display:grid;place-items:center;
-  border:2px solid var(--panel);
-  line-height:1;
+  position:absolute;bottom:0;right:0;width:19px;height:19px;border-radius:50%;
+  background:var(--gold);color:#17140d;font-size:13px;font-weight:900;
+  display:grid;place-items:center;border:2px solid var(--panel);line-height:1;
 }
 html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
 .status-chip-name{
-  font-size:10.5px;color:var(--text-soft);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:10.5px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   width:100%;text-align:center;font-weight:550;
 }
 
-/* Social Capsule Chat Bar + Quick Shortcut Chips */
+/* Normal Flat Chat Box + Compact Quick Chips */
 .chat-quick-chips{
-  display:flex;
-  gap:7px;
-  overflow-x:auto;
-  padding:8px 12px 6px;
-  background:var(--panel);
-  border-top:1px solid var(--line);
-  scrollbar-width:none;
+  display:flex;gap:6px;overflow-x:auto;padding:6px 10px;
+  background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none;flex-shrink:0;
 }
 .chat-quick-chips::-webkit-scrollbar{display:none}
 .quick-chip-btn{
-  background:var(--surface-subtle);
-  border:1px solid var(--line);
-  color:var(--text-soft);
-  padding:5px 11px;
-  border-radius:99px;
-  font-size:11.5px;
-  font-weight:600;
-  white-space:nowrap;
-  flex-shrink:0;
-  transition:.15s;
+  background:var(--surface-subtle);border:1px solid var(--line);color:var(--text-soft);
+  padding:4px 9px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;
 }
 .quick-chip-btn:hover{border-color:var(--gold-border);color:var(--gold2);background:var(--gold-bg)}
 .msg-compose-capsule{
-  padding:8px 12px 10px;
-  background:var(--panel);
-  display:flex;
-  align-items:center;
-  gap:8px;
+  padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
 }
 .capsule-input-wrap{
-  flex:1;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  background:var(--input-bg);
-  border:1px solid var(--line);
-  border-radius:99px;
-  padding:4px 8px 4px 10px;
-  transition:.15s;
+  flex:1;display:flex;align-items:center;gap:6px;
+  background:var(--input-bg);border:1px solid var(--line);border-radius:10px;padding:2px 6px;
 }
 .capsule-input-wrap:focus-within{border-color:var(--gold)}
 .capsule-hash-btn{
-  background:var(--gold-bg);
-  border:1px solid var(--gold-border);
-  color:var(--gold2);
-  width:28px;height:28px;border-radius:50%;
-  font-size:13px;font-weight:800;
-  display:grid;place-items:center;
-  flex-shrink:0;
+  background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold2);
+  width:30px;height:30px;border-radius:8px;font-size:13px;font-weight:800;display:grid;place-items:center;flex-shrink:0;
 }
 .capsule-input-wrap input{
-  flex:1;min-width:0;
-  background:transparent !important;
-  border:0 !important;
-  padding:7px 4px !important;
-  color:var(--text);
-  font-size:13.5px;
-  outline:none;
+  flex:1;min-width:0;background:transparent !important;border:0 !important;
+  padding:7px 4px !important;color:var(--text);font-size:13.5px;outline:none;
 }
 .msg-send-btn{
-  width:40px;height:40px;
-  padding:0 !important;
-  border-radius:50% !important;
-  display:grid;place-items:center;
-  font-size:15px !important;
-  flex-shrink:0;
+  width:42px;height:36px;padding:0 !important;border-radius:10px !important;
+  display:grid;place-items:center;font-size:15px !important;flex-shrink:0;
+}
+
+/* Compact Library Toolbar */
+.library-toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:nowrap}
+.library-toolbar input{flex:1;min-width:0;padding:8px 11px;font-size:13px;border-radius:10px}
+.library-toolbar select{width:126px;flex-shrink:0;padding:8px 9px;font-size:12.5px;border-radius:10px}
+.book-cover-img{
+  width:100%;height:145px;object-fit:cover;border-radius:11px;
+  border:1px solid var(--line);background:var(--surface-subtle);
 }
 
 /* Shayari Status Modal (Compose & Viewer) */
@@ -1437,7 +1419,6 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
         <h1>कहानियाँ और उपन्यास पढ़ें</h1>
         <p>हिंदी के मौलिक लेखकों की प्रकाशित कहानियाँ, धारावाहिक और उपन्यास।</p>
       </div>
-      <button class="icon-btn" onclick="loadPublicLibrary(true)" title="Refresh Library" aria-label="Refresh Library">↻</button>
     </div>
 
     <div class="library-toolbar">
@@ -1542,7 +1523,6 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
         <div class="eyebrow">MESSAGES</div>
         <h1 class="page-title" style="margin:2px 0 0">चैट और शायरी स्टेटस</h1>
       </div>
-      <button class="icon-btn" onclick="refreshMessagesAndNotifications(true)" title="Refresh" aria-label="Refresh">↻</button>
     </div>
 
     <div id="messagesGuestNotice" class="draft-empty" style="display:none">
@@ -1814,7 +1794,15 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
             </select>
           </div>
           <div class="field full">
-            <label for="synopsis">संक्षिप्त परिचय (Synopsis)</label>
+            <label for="coverImageFile">कहानी का कवर फोटो (Cover Photo — वैकल्पिक)</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <input type="file" id="coverImageFile" accept="image/*" onchange="handleCoverFileSelect(this)" style="flex:1;min-width:190px;padding:8px">
+              <input type="hidden" id="storyCoverUrl">
+              <img id="coverPreviewImg" src="" alt="Cover Preview" style="display:none;width:54px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
+            </div>
+            <span class="helper" id="coverUploadStatus">अपनी कहानी के लिए कवर फोटो चुनें (ड्राफ्ट/पब्लिश के साथ सेव होगा)।</span>
+          </div>
+          <div class="field full">
             <textarea id="synopsis" style="min-height:76px" placeholder="कहानी का संक्षिप्त परिचय लिखें..."></textarea>
           </div>
         </div>
@@ -2136,7 +2124,61 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
       </button>
     </div>
 
-    <!-- Collapsible Author Registration / Edit Form (keeps Profile mobile-sized) -->
+    <!-- Privacy Policy ONLY at the bottom of Profile -->
+    <div class="profile-privacy-foot">
+      VFX NOVEL &nbsp;·&nbsp; <a href="./privacy.html">Privacy Policy &amp; Terms</a>
+    </div>
+  </section>
+
+  <!-- 7. SETTINGS -->
+  <section class="page" id="settings">
+    <div class="eyebrow">PREFERENCES &amp; DIAGNOSTICS</div>
+    <h1 class="page-title">Settings</h1>
+    <p class="page-desc">अकाउंट नियंत्रण, सर्वर स्टेटस और वर्कस्पेस प्राथमिकताएँ।</p>
+
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-head">
+        <h2>System &amp; Server Status</h2>
+        <span id="settingsConnBadge" class="badge pending">Checking</span>
+      </div>
+      <div class="quick-list">
+        <div class="quick">
+          <div class="quick-ico">DB</div>
+          <div style="min-width:0;flex:1">
+            <b>VFX NOVEL Cloud Server</b>
+            <small id="settingsUrlText" style="word-break:break-all"></small>
+          </div>
+          <button class="secondary btn-sm" id="testConnBtn" onclick="testSupabaseConnection(true)">Test Connection</button>
+        </div>
+        <div class="quick">
+          <div class="quick-ico">ID</div>
+          <div style="min-width:0;flex:1">
+            <b>Authenticated Session</b>
+            <small id="settingsSessionText">Not signed in</small>
+          </div>
+          <button class="secondary btn-sm" id="settingsAuthActionBtn" onclick="handleTopAuthClick()">Sign in</button>
+        </div>
+      </div>
+      <div id="diagnosticResultBox" class="notice" style="display:none;margin-top:14px">
+        <div style="font-size:16px" id="diagIcon">ⓘ</div>
+        <div>
+          <strong id="diagTitle">Diagnostic Result</strong>
+          <p id="diagMessage"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-head"><h2>Account &amp; Profile</h2><span>AUTH</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <b id="profileAuthHeading">VFX NOVEL में लॉगिन करें</b>
+          <div class="helper" id="profileAuthStatusText">ड्राफ्ट सेव करने, लिखने और कमाई के लिए Google से जुड़ें</div>
+        </div>
+        <button type="button" class="google-btn" id="profileAuthBtn" onclick="handleTopAuthClick()">
+          <span>G</span> Google से Sign in करें
+        </button>
+      </div>
     <details class="profile-edit-details" id="authorEditDetails">
       <summary>
         <span id="authorFormTitle">लेखक प्रोफ़ाइल एडिट करें</span>
@@ -2183,62 +2225,6 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
       </div>
     </details>
 
-    <!-- Single Sleek Login / Logout Card inside Profile -->
-    <div class="profile-auth-panel">
-      <div class="profile-auth-left">
-        <div class="profile-auth-ico" id="profileAuthIcon">G</div>
-        <div style="min-width:0">
-          <h3 id="profileAuthHeading">VFX NOVEL में लॉगिन करें</h3>
-          <span class="helper" id="profileAuthStatusText">ड्राफ्ट सेव करने, लिखने और कमाई के लिए Google से जुड़ें</span>
-        </div>
-      </div>
-      <button type="button" class="google-btn" id="profileAuthBtn" onclick="handleTopAuthClick()">
-        <span>G</span> Google से Sign in करें
-      </button>
-    </div>
-
-    <!-- Privacy Policy ONLY at the bottom of Profile -->
-    <div class="profile-privacy-foot">
-      VFX NOVEL &nbsp;·&nbsp; <a href="./privacy.html">Privacy Policy &amp; Terms</a>
-    </div>
-  </section>
-
-  <!-- 7. SETTINGS -->
-  <section class="page" id="settings">
-    <div class="eyebrow">PREFERENCES &amp; DIAGNOSTICS</div>
-    <h1 class="page-title">Settings</h1>
-    <p class="page-desc">अकाउंट नियंत्रण, सर्वर स्टेटस और वर्कस्पेस प्राथमिकताएँ।</p>
-
-    <div class="panel" style="margin-bottom:16px">
-      <div class="panel-head">
-        <h2>System &amp; Server Status</h2>
-        <span id="settingsConnBadge" class="badge pending">Checking</span>
-      </div>
-      <div class="quick-list">
-        <div class="quick">
-          <div class="quick-ico">DB</div>
-          <div style="min-width:0;flex:1">
-            <b>VFX NOVEL Cloud Server</b>
-            <small id="settingsUrlText" style="word-break:break-all"></small>
-          </div>
-          <button class="secondary btn-sm" id="testConnBtn" onclick="testSupabaseConnection(true)">Test Connection</button>
-        </div>
-        <div class="quick">
-          <div class="quick-ico">ID</div>
-          <div style="min-width:0;flex:1">
-            <b>Authenticated Session</b>
-            <small id="settingsSessionText">Not signed in</small>
-          </div>
-          <button class="secondary btn-sm" id="settingsAuthActionBtn" onclick="handleTopAuthClick()">Sign in</button>
-        </div>
-      </div>
-      <div id="diagnosticResultBox" class="notice" style="display:none;margin-top:14px">
-        <div style="font-size:16px" id="diagIcon">ⓘ</div>
-        <div>
-          <strong id="diagTitle">Diagnostic Result</strong>
-          <p id="diagMessage"></p>
-        </div>
-      </div>
     </div>
 
     <div class="panel">
@@ -2744,6 +2730,7 @@ function resetStoryEditor(silent = false) {
   const g2 = document.getElementById('genre2'); if (g2) g2.value = '';
   document.getElementById('storyLanguage').value = currentAuthor?.primary_language || 'Hindi';
   document.getElementById('synopsis').value = '';
+  setCoverPreview('');
   document.getElementById('editorStatusText').textContent = 'नई कहानी';
   const unpubBtn = document.getElementById('unpublishStoryBtn');
   if (unpubBtn) unpubBtn.style.display = 'none';
@@ -2774,6 +2761,7 @@ async function saveUnifiedStory(targetStatus = 'draft') {
   const genre = (g2 && g2 !== g1) ? `${g1}, ${g2}` : g1;
   const language = document.getElementById('storyLanguage').value || 'Hindi';
   const synopsis = document.getElementById('synopsis').value.trim();
+  const cover_url = (document.getElementById('storyCoverUrl')?.value || '').trim() || null;
   let storyId = document.getElementById('editingStoryId').value;
 
   const chapter_number = parseInt(document.getElementById('chapterNumber').value, 10) || (currentStoryChapters.length + 1);
@@ -2815,6 +2803,7 @@ async function saveUnifiedStory(targetStatus = 'draft') {
         genre,
         language,
         synopsis,
+        cover_url,
         status: targetStatus,
         updated_at: nowIso
       };
@@ -2936,6 +2925,7 @@ async function openStoryInEditor(storyId, _targetStep = 1) {
   if (g2El) g2El.value = genreParts[1] || '';
   document.getElementById('storyLanguage').value = story.language || 'Hindi';
   document.getElementById('synopsis').value = story.synopsis || '';
+  setCoverPreview(story.cover_url || '');
   const isPub = story.status === 'published';
   document.getElementById('editorStatusText').textContent = isPub
     ? `Published · ${formatDate(story.updated_at)}`
@@ -3562,7 +3552,7 @@ async function loadPublicLibrary(showToast = false) {
   try {
     const { data, error } = await sb
       .from('stories')
-      .select('id, author_id, title, pen_name, genre, language, synopsis, views, published_at, updated_at')
+      .select('id, author_id, title, pen_name, genre, language, synopsis, cover_url, views, published_at, updated_at')
       .eq('status', 'published')
       .order('published_at', { ascending: false, nullsFirst: false });
 
@@ -3621,6 +3611,7 @@ function renderPublicLibrary() {
         <div class="genre-badges">${renderGenreBadgesHtml(s.genre)}</div>
         <span class="helper">${escapeHtml(s.language || 'Hindi')}</span>
       </div>
+      ${s.cover_url ? `<img class="book-cover-img" src="${escapeHtml(s.cover_url)}" alt="${escapeHtml(s.title)}" loading="lazy">` : ''}
       <h3>${escapeHtml(s.title)}</h3>
       <div class="book-author">लेखक: ${escapeHtml(s.pen_name || 'VFX Author')}</div>
       <p class="book-synopsis">${formatTaggedTextHtml(s.synopsis || 'इस कहानी को पढ़ने के लिए क्लिक करें...')}</p>
@@ -4562,6 +4553,7 @@ async function openChatWithAuthor(partnerId, partnerName = '') {
   go('messages');
   const shell = document.getElementById('messagesShell');
   if (shell) shell.classList.add('chat-open');
+  if (window.innerWidth <= 768) document.body.classList.add('chat-keyboard-safe');
   renderMessagesUI();
   await markConversationRead(partnerId);
   document.getElementById('msgComposeInput')?.focus();
@@ -4890,12 +4882,72 @@ window.addEventListener('DOMContentLoaded', async () => {
     openStoryReader(sharedStoryId);
   }
 
-  // Auto-refresh unread messages & notifications every 25 seconds
+  // Auto-refresh unread messages & notifications every 10 seconds
   setInterval(() => {
     if (currentUser && !document.hidden) {
       refreshMessagesAndNotifications(false);
     }
-  }, 25000);
+  }, 10000);
+
+function setCoverPreview(url) {
+  const hidden = document.getElementById('storyCoverUrl');
+  const img = document.getElementById('coverPreviewImg');
+  if (hidden) hidden.value = url || '';
+  if (img) {
+    if (url) { img.src = url; img.style.display = 'block'; }
+    else { img.src = ''; img.style.display = 'none'; }
+  }
+}
+
+async function handleCoverFileSelect(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  if (!currentUser || !sb) {
+    toast('कवर फोटो अपलोड करने के लिए पहले लॉगिन करें।');
+    return;
+  }
+  const statusEl = document.getElementById('coverUploadStatus');
+  if (statusEl) statusEl.textContent = 'कवर फोटो अपलोड हो रही है...';
+  try {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const path = `${currentUser.id}/${Date.now()}.${ext || 'jpg'}`;
+    const { error: upErr } = await sb.storage.from('story-covers').upload(path, file, { upsert: true });
+    if (upErr) throw upErr;
+    const { data: pubData } = sb.storage.from('story-covers').getPublicUrl(path);
+    const url = pubData?.publicUrl || '';
+    setCoverPreview(url);
+    if (statusEl) statusEl.textContent = 'कवर फोटो तैयार है!';
+    toast('कवर फोटो अपलोड हो गई!');
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Upload failed: ' + err.message;
+    toast('Cover Upload Error: ' + err.message);
+  }
+}
+
+const _origCloseMobileChat = window.closeMobileChat;
+window.closeMobileChat = function () {
+  document.body.classList.remove('chat-keyboard-safe');
+  if (typeof _origCloseMobileChat === 'function') _origCloseMobileChat();
+};
+
+const _origGoChatSafe = window.go;
+window.go = function (id) {
+  if (id !== 'messages') document.body.classList.remove('chat-keyboard-safe');
+  _origGoChatSafe(id);
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  const msgInp = document.getElementById('msgComposeInput');
+  if (msgInp) {
+    msgInp.addEventListener('focus', () => {
+      if (window.innerWidth <= 768) document.body.classList.add('chat-keyboard-safe');
+    });
+    msgInp.addEventListener('blur', () => {
+      setTimeout(() => document.body.classList.remove('chat-keyboard-safe'), 220);
+    });
+  }
+});
+
 });
 
 // =========================================================================
