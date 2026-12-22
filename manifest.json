@@ -1,40 +1,16 @@
 {
-  "id": "./",
-  "name": "VFX NOVEL — The Storyverse",
+  "name": "VFX NOVEL",
   "short_name": "VFX NOVEL",
-  "description": "हिंदी के मौलिक लेखकों की कहानियाँ, धारावाहिक और उपन्यास पढ़ें व लिखें।",
+  "description": "कहानियाँ पढ़ें, लिखें और लेखकों से जुड़ें।",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#090b0a",
-  "theme_color": "#090b0a",
+  "orientation": "portrait-primary",
+  "background_color": "#0d0e17",
+  "theme_color": "#10111b",
   "lang": "hi",
-  "categories": ["books", "entertainment", "lifestyle"],
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
