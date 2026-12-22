@@ -2578,6 +2578,7 @@ async function handleAuthSession(session) {
   }
 
   if (currentUser) {
+    renderAllUI();
     await loadAllUserData();
     startRealtimeSubscription();
   } else {
@@ -3105,15 +3106,21 @@ function setPublicationsFilter(filter, btnEl) {
 // 8. UI RENDERING (Overview, Drafts, Publications, Earnings, Payouts, Profile)
 // =========================================================================
 function renderAllUI() {
-  renderAuthAndSidebar();
-  renderOverview();
-  renderSavedDraftsList();
-  renderPublicationsPage();
-  renderEarningsAndPayouts();
-  renderAuthorProfileForm();
-  renderWriteAccessGate();
-  renderMessagesUI();
-  renderNotificationsUI();
+  const fns = [
+    renderAuthAndSidebar,
+    renderAuthorProfileForm,
+    renderOverview,
+    renderSavedDraftsList,
+    renderPublicationsPage,
+    renderEarningsAndPayouts,
+    renderWriteAccessGate,
+    renderMessagesUI,
+    renderNotificationsUI
+  ];
+  fns.forEach(fn => {
+    try { if (typeof fn === 'function') fn(); }
+    catch (e) { console.warn('UI render warning:', fn?.name, e); }
+  });
 }
 
 function renderWriteAccessGate() {
@@ -3441,9 +3448,9 @@ function renderAuthorProfileForm() {
   const statFollowing = document.getElementById('profStatFollowing');
 
   const publishedCount = userStories.filter(s => s.status === 'published').length;
-  if (statWorks) statWorks.textContent = String(publishedCount);
-  if (statFollowers) statFollowers.textContent = String(authorFollowersCount);
-  if (statFollowing) statFollowing.textContent = String(authorFollowingCount);
+  if (statWorks) statWorks.textContent = String(publishedCount || 0);
+  if (statFollowers) statFollowers.textContent = String(typeof authorFollowersCount !== 'undefined' ? authorFollowersCount : 0);
+  if (statFollowing) statFollowing.textContent = String(typeof authorFollowingCount !== 'undefined' ? authorFollowingCount : 0);
 
   if (currentUser) {
     const meta = currentUser.user_metadata || {};
