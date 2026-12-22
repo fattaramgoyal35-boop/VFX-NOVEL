@@ -1179,103 +1179,110 @@ html[data-theme="paper"] .verified-tick{color:#fffdf8}
 .tag-suggest-item small{color:var(--muted);font-size:11px}
 
 
-/* Clean Mobile-First Chat + 24h Shayari Statuses + Normal Flat Chat Box */
+/* Simple Flat Chatbox + 24h Shayari Statuses */
 .msg-shell{
   display:block !important;
-  height:calc(100dvh - 190px) !important;
-  min-height:420px;
+  height:calc(100dvh - 165px) !important;
+  min-height:380px;
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:var(--radius);
+  border-radius:14px;
   overflow:hidden;
-  box-shadow:var(--shadow-sm);
 }
 .msg-shell:not(.chat-open) .msg-chat-box{display:none !important}
 .msg-shell.chat-open .msg-sidebar{display:none !important}
 .msg-shell.chat-open .msg-back-btn{display:inline-flex !important}
-.msg-sidebar{border-right:0 !important;background:var(--panel) !important;height:100%;display:flex;flex-direction:column}
-.msg-chat-box{
-  height:100% !important;
-  display:flex !important;
-  flex-direction:column !important;
-  overflow:hidden !important;
-  background:var(--surface-subtle) !important;
-}
+.msg-sidebar{height:100%;display:flex;flex-direction:column;background:var(--panel)}
+.msg-chat-box{height:100% !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;background:var(--surface-subtle) !important}
 .msg-chat-head{
   flex-shrink:0 !important;
-  position:sticky !important;
-  top:0 !important;
-  z-index:5 !important;
+  padding:10px 12px !important;
+  border-bottom:1px solid var(--line) !important;
+  background:var(--panel) !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
 }
 .msg-bubble-list{
   flex:1 1 auto !important;
   min-height:0 !important;
   max-height:none !important;
   overflow-y:auto !important;
-  padding:10px 12px !important;
+  padding:12px !important;
+  display:flex !important;
+  flex-direction:column !important;
   gap:8px !important;
 }
 .msg-bubble{
-  max-width:86% !important;
+  max-width:82% !important;
   width:fit-content !important;
-  min-width:92px !important;
   padding:8px 12px !important;
-  border-radius:12px !important;
-  background:var(--panel) !important;
+  border-radius:10px !important;
+  font-size:14px !important;
+  line-height:1.45 !important;
   border:1px solid var(--line) !important;
 }
 .msg-bubble.me{
   align-self:flex-end !important;
   background:var(--gold-bg) !important;
   border-color:var(--gold-border) !important;
-  border-bottom-right-radius:4px !important;
 }
 .msg-bubble.them{
   align-self:flex-start !important;
-  border-bottom-left-radius:4px !important;
-}
-.msg-bubble.me{
-  background:var(--panel2) !important;
-  border-left-color:var(--gold) !important;
-}
-.msg-bubble.them{
-  border-left-color:var(--line-strong) !important;
+  background:var(--panel) !important;
 }
 .msg-bubble-foot{
+  display:flex !important;
   justify-content:flex-end !important;
-  gap:6px !important;
-  margin-top:4px !important;
+  align-items:center !important;
+  gap:5px !important;
+  font-size:10px !important;
+  color:var(--muted) !important;
+  margin-top:3px !important;
   white-space:nowrap !important;
 }
+.msg-compose{
+  flex-shrink:0 !important;
+  padding:8px 10px !important;
+  border-top:1px solid var(--line) !important;
+  background:var(--panel) !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+}
+.msg-compose input{
+  flex:1 !important;
+  min-width:0 !important;
+  background:var(--input-bg) !important;
+  border:1px solid var(--line) !important;
+  color:var(--text) !important;
+  border-radius:10px !important;
+  padding:9px 12px !important;
+  font-size:14px !important;
+  outline:none !important;
+}
+.msg-compose input:focus{border-color:var(--gold) !important}
+.msg-send-btn{
+  width:42px !important;height:38px !important;padding:0 !important;
+  border-radius:10px !important;display:grid !important;place-items:center !important;flex-shrink:0 !important;
+}
+.capsule-hash-btn{
+  background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold2);
+  width:34px;height:38px;border-radius:10px;font-size:14px;font-weight:800;
+  display:grid;place-items:center;flex-shrink:0;
+}
+
+/* Keyboard-open clean mode on mobile */
 body.chat-keyboard-safe .topbar,
-body.chat-keyboard-safe #messages > div:first-child{
-  display:none !important;
-}
-body.chat-keyboard-safe .msg-shell{
-  height:100dvh !important;
-  min-height:0 !important;
-  border-radius:0 !important;
-  border:0 !important;
-}
-body.chat-keyboard-safe .content{
-  padding:0 !important;
-  max-width:none !important;
-}
-
-/* Hide bottom nav on mobile when chat is open so keyboard never pushes chat off-screen */
+body.chat-keyboard-safe #messagesHeaderRow,
 body.chat-keyboard-safe .mobile-bottom-nav{display:none !important}
-body.chat-keyboard-safe .content{padding-bottom:14px !important}
+body.chat-keyboard-safe .content{padding:0 !important;max-width:none !important}
+body.chat-keyboard-safe .msg-shell{border-radius:0 !important;border:0 !important}
 
-/* Top Horizontal Avatar / Shayari Status Strip */
+/* Status Strip */
 .status-strip{
-  display:flex;
-  gap:12px;
-  overflow-x:auto;
-  padding:12px 14px 10px;
-  border-bottom:1px solid var(--line);
-  background:var(--panel);
-  scrollbar-width:none;
-  flex-shrink:0;
+  display:flex;gap:12px;overflow-x:auto;padding:12px 14px 10px;
+  border-bottom:1px solid var(--line);background:var(--panel);scrollbar-width:none;flex-shrink:0;
 }
 .status-strip::-webkit-scrollbar{display:none}
 .status-chip{
@@ -1284,12 +1291,9 @@ body.chat-keyboard-safe .content{padding-bottom:14px !important}
 }
 .status-ring{
   width:54px;height:54px;border-radius:50%;padding:2.5px;
-  background:var(--line);display:grid;place-items:center;position:relative;transition:.16s ease;
+  background:var(--line);display:grid;place-items:center;position:relative;
 }
-.status-ring.has-status{
-  background:linear-gradient(135deg,#d8b56a,#f1d99b,#b8862b);
-  box-shadow:0 0 0 2px var(--gold-bg);
-}
+.status-ring.has-status{background:linear-gradient(135deg,#d8b56a,#f1d99b,#b8862b)}
 .status-ring.add-ring{background:var(--gold-bg);border:1.5px dashed var(--gold)}
 .status-ring-inner{
   width:100%;height:100%;border-radius:50%;background:var(--panel2);color:var(--gold2);
@@ -1306,40 +1310,7 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
   width:100%;text-align:center;font-weight:550;
 }
 
-/* Normal Flat Chat Box + Compact Quick Chips */
-.chat-quick-chips{
-  display:flex;gap:6px;overflow-x:auto;padding:6px 10px;
-  background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none;flex-shrink:0;
-}
-.chat-quick-chips::-webkit-scrollbar{display:none}
-.quick-chip-btn{
-  background:var(--surface-subtle);border:1px solid var(--line);color:var(--text-soft);
-  padding:4px 9px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;
-}
-.quick-chip-btn:hover{border-color:var(--gold-border);color:var(--gold2);background:var(--gold-bg)}
-.msg-compose-capsule{
-  padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);
-  display:flex;align-items:center;gap:8px;flex-shrink:0;
-}
-.capsule-input-wrap{
-  flex:1;display:flex;align-items:center;gap:6px;
-  background:var(--input-bg);border:1px solid var(--line);border-radius:10px;padding:2px 6px;
-}
-.capsule-input-wrap:focus-within{border-color:var(--gold)}
-.capsule-hash-btn{
-  background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold2);
-  width:30px;height:30px;border-radius:8px;font-size:13px;font-weight:800;display:grid;place-items:center;flex-shrink:0;
-}
-.capsule-input-wrap input{
-  flex:1;min-width:0;background:transparent !important;border:0 !important;
-  padding:7px 4px !important;color:var(--text);font-size:13.5px;outline:none;
-}
-.msg-send-btn{
-  width:42px;height:36px;padding:0 !important;border-radius:10px !important;
-  display:grid;place-items:center;font-size:15px !important;flex-shrink:0;
-}
-
-/* Compact Library Toolbar */
+/* Compact Library Toolbar & Cover */
 .library-toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:nowrap}
 .library-toolbar input{flex:1;min-width:0;padding:8px 11px;font-size:13px;border-radius:10px}
 .library-toolbar select{width:126px;flex-shrink:0;padding:8px 9px;font-size:12.5px;border-radius:10px}
@@ -1552,68 +1523,53 @@ html[data-theme="paper"] .status-plus-badge{color:#fffdf8}
     </div>
   </section>
 
-  <!-- 0.7 MESSAGES (MESSENGER STYLE + 24H SHAYARI STATUSES + SOCIAL CAPSULE BAR) -->
+  <!-- 0.7 MESSAGES (SIMPLE FLAT CHATBOX + 24H SHAYARI STATUSES) -->
   <section class="page" id="messages">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+    <div id="messagesHeaderRow" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
       <div>
-        <div class="eyebrow">MESSAGES</div>
+        <div class="eyebrow">CHAT</div>
         <h1 class="page-title" style="margin:2px 0 0">चैट और शायरी स्टेटस</h1>
       </div>
     </div>
 
     <div id="messagesGuestNotice" class="draft-empty" style="display:none">
       <div style="font-size:26px">✉</div>
-      <b>लाइव चैट और शायरी स्टेटस के लिए लॉगिन करें</b>
-      <span>कृपया पहले Profile से Google से साइन इन करें।</span>
-      <p><button class="primary btn-sm" style="margin-top:10px" onclick="go('profile')">Profile में लॉगिन करें →</button></p>
+      <b>चैट के लिए लॉगिन करें</b>
+      <span>कृपया Settings से Google से साइन इन करें।</span>
+      <p><button class="primary btn-sm" style="margin-top:10px" onclick="go('settings')">Settings में लॉगिन करें →</button></p>
     </div>
 
     <div class="msg-shell" id="messagesShell">
-      <!-- Screen 1: Messenger-style Inbox (Status Strip + Search + Threads) -->
+      <!-- Inbox: Shayari Status Strip + Search + Threads -->
       <div class="msg-sidebar">
-        <!-- Horizontal Authors & 24h Shayari Status Strip -->
         <div class="status-strip" id="shayariStatusStrip"></div>
-
-        <!-- Clean Search Bar (No bulky dropdown) -->
         <div class="msg-sidebar-head" style="padding:10px 12px">
-          <input id="msgSearchInput" class="msg-search-input" placeholder="🔍 चैट या लेखक खोजें..." oninput="renderMessagesUI()">
+          <input id="msgSearchInput" class="msg-search-input" placeholder="चैट या लेखक खोजें..." oninput="renderMessagesUI()">
         </div>
-
         <div class="msg-thread-list" id="msgConversationsList">
-          <div class="table-empty" style="margin:14px">अभी कोई बातचीत नहीं है। ऊपर किसी भी लेखक पर टैप करके चैट शुरू करें।</div>
+          <div class="table-empty" style="margin:14px">अभी कोई बातचीत नहीं है।</div>
         </div>
       </div>
 
-      <!-- Screen 2: Full-Screen Live Chat with Modern Social Capsule Bar -->
+      <!-- Active Chat: Clean Flat Header + Simple Messages + Simple Bottom Bar -->
       <div class="msg-chat-box">
         <div class="msg-chat-head">
           <button type="button" class="msg-back-btn" onclick="closeMobileChat()" aria-label="Back">←</button>
-          <div class="msg-avatar" id="msgActiveAvatar" style="width:36px;height:36px;font-size:13px">✉</div>
-          <div style="min-width:0">
-            <h3 id="msgActivePartnerName">कोई बातचीत चुनें</h3>
-            <span class="helper" id="msgActivePartnerSub">सुरक्षित लाइव चैट</span>
+          <div class="msg-avatar" id="msgActiveAvatar" style="width:34px;height:34px;font-size:13px">✉</div>
+          <div style="min-width:0;flex:1">
+            <h3 id="msgActivePartnerName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">कोई बातचीत चुनें</h3>
+            <span class="helper" id="msgActivePartnerSub">Live Chat</span>
           </div>
-          <span class="msg-live-pill" id="msgLiveStatusPill" title="सुरक्षा रिकॉर्ड सक्रिय: संदेश डिलीट/एडिट नहीं होते"><span class="status-dot ok"></span> Live 🔒</span>
+          <span class="msg-live-pill" id="msgLiveStatusPill"><span class="status-dot ok"></span> Live</span>
         </div>
 
         <div class="msg-bubble-list" id="msgMessagesContainer">
-          <div class="table-empty" style="margin:auto">यहाँ आपकी लाइव बातचीत दिखाई देगी।</div>
+          <div class="table-empty" style="margin:auto">यहाँ आपकी बातचीत दिखेगी।</div>
         </div>
 
-        <!-- Quick Social Shortcut Chips -->
-        <div class="chat-quick-chips" id="chatQuickChips">
-          <button type="button" class="quick-chip-btn" onclick="triggerChatHashTag()"># लेखक टैग करें</button>
-          <button type="button" class="quick-chip-btn" onclick="insertChatQuickText('नमस्ते! ')">👋 नमस्ते</button>
-          <button type="button" class="quick-chip-btn" onclick="insertChatQuickText('धन्यवाद 🙏 ')">🙏 धन्यवाद</button>
-          <button type="button" class="quick-chip-btn" onclick="insertChatQuickText('आपकी कहानी बहुत पसंद आई! ')">📖 बढ़िया कहानी</button>
-        </div>
-
-        <!-- Modern Social Capsule Input Bar -->
-        <div class="msg-compose-capsule">
-          <div class="capsule-input-wrap">
-            <button type="button" class="capsule-hash-btn" onclick="triggerChatHashTag()" title="लेखक टैग करें" aria-label="Tag Author">#</button>
-            <input id="msgComposeInput" placeholder="संदेश लिखें..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendDirectMessage();}" disabled>
-          </div>
+        <div class="msg-compose">
+          <button type="button" class="capsule-hash-btn" onclick="triggerChatHashTag()" title="लेखक टैग करें" aria-label="Tag Author">#</button>
+          <input id="msgComposeInput" placeholder="संदेश लिखें..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendDirectMessage();}" disabled>
           <button class="msg-send-btn" id="msgSendBtn" onclick="sendDirectMessage()" aria-label="Send" title="Send" disabled>➤</button>
         </div>
       </div>
@@ -2744,17 +2700,23 @@ function setEditorStep(_stepNum) {
 }
 
 function startNewStoryAndGo() {
+  document.body.classList.remove('chat-keyboard-safe');
+  const lockedBox = document.getElementById('writeAuthorLockedBox');
+  const editorPanel = document.getElementById('writeEditorPanel');
+  const freshBtn = document.getElementById('startFreshDraftBtn');
+  if (lockedBox) lockedBox.style.display = 'none';
+  if (editorPanel) editorPanel.style.display = 'block';
+  if (freshBtn) freshBtn.style.display = 'inline-block';
+
+  try {
+    if (typeof resetStoryEditor === 'function') resetStoryEditor(true);
+  } catch (e) {}
+
   if (!currentUser) {
-    toast('कहानी लिखने के लिए पहले Google से लॉगिन करें।');
-    go('write');
-    return;
+    toast('ड्राफ्ट एडिटर खुला है — सेव करने के लिए Settings से लॉगिन करें।');
+  } else if (!currentAuthor) {
+    toast('ड्राफ्ट एडिटर खुला है — पब्लिश के लिए Settings में लेखक ID सेव करें।');
   }
-  if (!currentAuthor) {
-    toast('कहानी लिखने के लिए पहले Creator Profile में अपनी लेखक (Author) ID बनाएँ।');
-    go('profile');
-    return;
-  }
-  resetStoryEditor(true);
   go('write');
 }
 
@@ -3157,23 +3119,9 @@ function renderWriteAccessGate() {
   const unlockBtn = document.getElementById('writeUnlockBtn');
   if (!lockedBox || !editorPanel) return;
 
-  if (!currentUser) {
-    lockedBox.style.display = 'block';
-    editorPanel.style.display = 'none';
-    if (freshBtn) freshBtn.style.display = 'none';
-    if (reasonEl) reasonEl.textContent = 'कहानी लिखने के लिए पहले Google से साइन इन करें और अपनी लेखक (Author) ID बनाएँ।';
-    if (unlockBtn) unlockBtn.textContent = 'Google से Sign in करें →';
-  } else if (!currentAuthor) {
-    lockedBox.style.display = 'block';
-    editorPanel.style.display = 'none';
-    if (freshBtn) freshBtn.style.display = 'none';
-    if (reasonEl) reasonEl.textContent = 'अभी आपका अकाउंट Reader मोड में है। कहानियाँ लिखने और प्रकाशित करने के लिए पहले Creator Profile में अपनी लेखक (Author) ID बनाएँ।';
-    if (unlockBtn) unlockBtn.textContent = 'लेखक ID बनाएँ (Become an Author) →';
-  } else {
-    lockedBox.style.display = 'none';
-    editorPanel.style.display = 'block';
-    if (freshBtn) freshBtn.style.display = 'inline-block';
-  }
+  lockedBox.style.display = 'none';
+  editorPanel.style.display = 'block';
+  if (freshBtn) freshBtn.style.display = 'inline-block';
 }
 
 function renderAuthAndSidebar() {
@@ -3484,7 +3432,7 @@ function renderAuthorProfileForm() {
     if (compName) compName.textContent = displayName;
     if (compAvatar) {
       if (meta.avatar_url) {
-        compAvatar.innerHTML = `<img src="${escapeHtml(meta.avatar_url)}" alt="Avatar">`;
+        compAvatar.innerHTML = `<img src="${escapeHtml(meta.avatar_url)}" alt="Avatar" onerror="this.style.display='none'">`;
       } else {
         compAvatar.textContent = (displayName[0] || 'V').toUpperCase();
       }
@@ -4945,6 +4893,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       refreshMessagesAndNotifications(false);
     }
   }, 10000);
+});
 
 function setCoverPreview(url) {
   const hidden = document.getElementById('storyCoverUrl');
@@ -5003,8 +4952,6 @@ window.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => document.body.classList.remove('chat-keyboard-safe'), 220);
     });
   }
-});
-
 });
 
 // =========================================================================
