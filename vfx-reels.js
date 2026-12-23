@@ -140,11 +140,34 @@
       border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:8px;
       padding:3px 7px;font-size:10px;cursor:pointer;
     }
-    .vfx-chat-reel-btn{
-      display:inline-flex;align-items:center;gap:6px;margin-top:8px;
-      padding:7px 14px;border-radius:10px;border:1px solid var(--accent,#d8b46a);
-      background:linear-gradient(135deg,#2a2112,#d8b46a33);color:var(--accent2,#f0d69a);
-      font-size:12px;font-weight:700;cursor:pointer;
+    .vfx-chat-reel-card{
+      display:flex;flex-direction:column;gap:8px;width:min(240px,100%);
+      padding:12px 13px;border-radius:16px;
+      background:linear-gradient(145deg,#1d1810,#141624 70%);
+      border:1px solid rgba(216,180,106,.55);
+      box-shadow:0 8px 22px rgba(0,0,0,.35);
+      cursor:pointer;text-align:left;color:#f5f3ef;
+      transition:transform .15s ease,border-color .15s ease;
+    }
+    .vfx-chat-reel-card:active{transform:scale(.98)}
+    .vfx-chat-reel-head{
+      display:flex;align-items:center;justify-content:space-between;gap:6px;
+      font-size:11px;color:var(--accent2,#f0d69a);font-weight:700;
+      border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:6px;
+    }
+    .vfx-chat-reel-body{
+      font-family:Georgia,"Noto Serif Devanagari",serif;
+      font-size:14px;line-height:1.55;text-align:center;
+      padding:10px 8px;border-radius:12px;
+      background:rgba(255,255,255,.05);
+      white-space:pre-wrap;word-break:break-word;
+      display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+    }
+    .vfx-chat-reel-cta{
+      display:flex;align-items:center;justify-content:center;gap:6px;
+      padding:7px 10px;border-radius:10px;
+      background:linear-gradient(135deg,#d8b46a,#b88c3e);
+      color:#1a140a;font-size:12px;font-weight:800;
     }
     @media(max-width:520px){
       .vfx-profile-reels-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -283,6 +306,33 @@
 
   // -------------------- 4. CLICKABLE REEL CARDS IN CHAT --------------------
   const REEL_TAG_RE = /\[REEL:([0-9a-fA-F-]{8,64})\]/;
+  const REEL_PARTIAL_RE = /\[REEL:[^\]]*\]?/g;
+
+  function buildChatReelCard(reelId, rawText) {
+    const clean = String(rawText || '').replace(REEL_PARTIAL_RE, '').trim();
+    const authorMatch = clean.match(/रील\s*\(([^)]+)\)/);
+    const authorName = authorMatch ? authorMatch[1].trim() : 'VFX NOVEL';
+    const quoteMatch = clean.match(/[""]([\s\S]+)[""]/);
+    let dialogue = quoteMatch
+      ? quoteMatch[1].trim()
+      : clean.replace(/^🎬\s*VFX NOVEL\s*रील\s*\([^)]*\)\s*:?\s*/i, '').replace(/^["“]|["”]$/g, '').trim();
+    if (!dialogue) dialogue = 'शेयर की गई रील देखें';
+
+    const card = document.createElement('div');
+    card.className = 'vfx-chat-reel-card';
+    card.dataset.chatOpenReel = reelId;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.innerHTML = `
+      <div class="vfx-chat-reel-head">
+        <span>🎬 रील</span>
+        <span style="opacity:.85;font-weight:600">${esc(authorName)}</span>
+      </div>
+      <div class="vfx-chat-reel-body">${esc(dialogue)}</div>
+      <div class="vfx-chat-reel-cta">▶ रील देखें</div>
+    `;
+    return card;
+  }
 
   function enhanceChatReelMessages() {
     if (!document.body) return;
@@ -297,28 +347,46 @@
       const tag = parent.tagName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
       if (parent.closest('#reelsView, #reelModalBack')) continue;
-      if (REEL_TAG_RE.test(val)) matchedNodes.push(node);
+      matchedNodes.push(node);
     }
 
     matchedNodes.forEach(textNode => {
-      const match = textNode.nodeValue.match(REEL_TAG_RE);
-      if (!match) return;
-      const reelId = match[1];
       const parent = textNode.parentElement;
       if (!parent) return;
 
-      textNode.nodeValue = textNode.nodeValue.replace(REEL_TAG_RE, '').trimEnd();
+      // 1) चैट लिस्ट (इनबॉक्स) में बटन/कार्ड नहीं दिखाना — सिर्फ़ साफ़ प्रीव्यू रखें
+      if (parent.closest('.thread, .threadmain, .threads, #chatThreads, #dmThreads')) {
+        textNode.nodeValue = textNode.nodeValue.replace(REEL_PARTIAL_RE, '').trimEnd();
+        return;
+      }
 
-      if (!parent.querySelector(`.vfx-chat-reel-btn[data-chat-open-reel="${reelId}"]`)) {
-        const wrap = document.createElement('div');
-        wrap.style.marginTop = '6px';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'vfx-chat-reel-btn';
-        btn.dataset.chatOpenReel = reelId;
-        btn.textContent = '🎬 रील देखें';
-        wrap.appendChild(btn);
-        parent.appendChild(wrap);
+      // 2) असली चैट बॉक्स के अंदर रील बबल कार्ड बनाएँ
+      const match = textNode.nodeValue.match(REEL_TAG_RE);
+      if (!match) return;
+      const reelId = match[1];
+
+      const msgEl = parent.closest('.msg, .bubble, .chat-msg, .dm-msg, .message') || parent;
+      if (msgEl.dataset.vfxReelCardDone === reelId) return;
+
+      const fullText = msgEl.textContent || textNode.nodeValue;
+      const card = buildChatReelCard(reelId, fullText);
+
+      // यदि मैसेज बबल छोटा है (असली चैट बबल), तो टाइमस्टैम्प बचाकर अंदर रील कार्ड लगाएँ
+      const isSafeMsgBox = msgEl !== document.body && !msgEl.id?.toLowerCase().includes('messages') && msgEl.querySelectorAll('.msg, .bubble, .chat-msg').length === 0;
+      if (isSafeMsgBox) {
+        const timeEl = msgEl.querySelector('small, .time, .msg-time, .meta');
+        msgEl.innerHTML = '';
+        msgEl.appendChild(card);
+        if (timeEl) {
+          timeEl.style.marginTop = '6px';
+          timeEl.style.display = 'block';
+          msgEl.appendChild(timeEl);
+        }
+        msgEl.dataset.vfxReelCardDone = reelId;
+      } else {
+        textNode.nodeValue = '';
+        parent.insertBefore(card, textNode.nextSibling);
+        parent.dataset.vfxReelCardDone = reelId;
       }
     });
   }
