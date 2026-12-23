@@ -140,6 +140,12 @@
       border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:8px;
       padding:3px 7px;font-size:10px;cursor:pointer;
     }
+    .vfx-chat-reel-btn{
+      display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+      padding:7px 14px;border-radius:10px;border:1px solid var(--accent,#d8b46a);
+      background:linear-gradient(135deg,#2a2112,#d8b46a33);color:var(--accent2,#f0d69a);
+      font-size:12px;font-weight:700;cursor:pointer;
+    }
     @media(max-width:520px){
       .vfx-profile-reels-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
     }
@@ -275,7 +281,61 @@
     } catch (e) {}
   }
 
-  // -------------------- 4. CLICKABLE FOLLOWERS & FOLLOWING DRAWERS --------------------
+  // -------------------- 4. CLICKABLE REEL CARDS IN CHAT --------------------
+  const REEL_TAG_RE = /\[REEL:([0-9a-fA-F-]{8,64})\]/;
+
+  function enhanceChatReelMessages(rootEl) {
+    if (!rootEl) return;
+    const candidates = rootEl.querySelectorAll('.msg, .bubble, .chat-msg, .dm-msg, p, div');
+    candidates.forEach(el => {
+      if (el.dataset.vfxReelEnhanced) return;
+      if (el.children.length > 2) return;
+      const txt = el.textContent || '';
+      const match = txt.match(REEL_TAG_RE);
+      if (!match) return;
+
+      const reelId = match[1];
+      el.dataset.vfxReelEnhanced = '1';
+
+      // टेक्स्ट से [REEL:...] टैग हटाएँ और क्लिकेबल बटन जोड़ें
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (REEL_TAG_RE.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(REEL_TAG_RE, '').trimEnd();
+        }
+      }
+
+      if (!el.querySelector('.vfx-chat-reel-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vfx-chat-reel-btn';
+        btn.dataset.chatOpenReel = reelId;
+        btn.textContent = '🎬 रील देखें';
+        el.appendChild(document.createElement('br'));
+        el.appendChild(btn);
+      }
+    });
+  }
+
+  function setupChatReelObserver() {
+    const chatRoot = document.getElementById('page-chat') || document.getElementById('chatMessages') || document.body;
+    enhanceChatReelMessages(chatRoot);
+
+    new MutationObserver(() => {
+      enhanceChatReelMessages(chatRoot);
+    }).observe(chatRoot, { childList: true, subtree: true });
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-chat-open-reel]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openReels({ startReelId: btn.dataset.chatOpenReel });
+    });
+  }
+
+  // -------------------- 5. CLICKABLE FOLLOWERS & FOLLOWING DRAWERS --------------------
   async function enhanceFollowDrawers() {
     if (!rState.user || !rState.sb) return;
     const fDrawer = document.getElementById('followersDrawer');
@@ -310,7 +370,7 @@
     }
   }
 
-  // -------------------- 5. PERMANENT TOTAL STORY VIEWS UNDER PROFILE PHOTO --------------------
+  // -------------------- 6. PERMANENT TOTAL STORY VIEWS UNDER PROFILE PHOTO --------------------
   function ensureAvatarViewWrapper(avatarId, badgeId) {
     const img = document.getElementById(avatarId);
     if (!img) return null;
@@ -351,12 +411,11 @@
     }
   }
 
-  // -------------------- 6. PROFILE REELS UI (OWN CLEAN + PUBLIC TABS) --------------------
+  // -------------------- 7. PROFILE REELS UI (OWN CLEAN + PUBLIC TABS) --------------------
   function ensureOwnProfileReelsUI() {
     const worksGrid = document.getElementById('profileWorksGrid');
     if (!worksGrid || document.getElementById('myProfReelsGrid')) return;
 
-    // अपनी प्रोफ़ाइल से दोहराया गया "लेखक की रचनाएँ" सेक्शन छिपाएँ
     const prevHead = worksGrid.previousElementSibling;
     if (prevHead && prevHead.classList.contains('sectionhead')) {
       prevHead.classList.add('hidden');
@@ -487,7 +546,7 @@
     }
   }
 
-  // -------------------- 7. STUDIO REEL BUTTON --------------------
+  // -------------------- 8. STUDIO REEL BUTTON --------------------
   function ensureStudioReelButton() {
     const newStoryBtn = document.getElementById('newStoryBtn');
     if (!newStoryBtn || document.getElementById('studioNewReelBtn')) return;
@@ -516,7 +575,7 @@
     if (reelBtn) reelBtn.classList.toggle('hidden', !rState.user);
   }
 
-  // -------------------- 8. FULL-SCREEN REELS VIEWER --------------------
+  // -------------------- 9. FULL-SCREEN REELS VIEWER --------------------
   function updateMuteButtonUI() {
     const btn = document.getElementById('reelsMuteBtn');
     if (btn) btn.textContent = audioEngine.muted ? '🔇' : '🔊';
@@ -557,12 +616,10 @@
         const sound = slide.dataset.reelSound || 'none';
         rState.activeSlideSound = sound;
 
-        // असली MP3 साउंड चलाएँ
         if (document.getElementById('reelsView').classList.contains('open')) {
           audioEngine.play(sound);
         }
 
-        // खुद की रील पर अपना व्यूज न जोड़ें (केवल दूसरों के देखने पर बढ़ेगा)
         const isOwnReel = rState.user && String(authorId) === String(rState.user.id);
         if (rid && !isOwnReel && !rState.viewedSet.has(rid)) {
           rState.viewedSet.add(rid);
@@ -603,6 +660,12 @@
       ]);
       if (error) throw error;
       rState.reels = reels || [];
+
+      // अगर चैट से कोई पुरानी रील खोली गई हो जो टॉप 60 में न हो, तो उसे अलग से लाएँ
+      if (opts.startReelId && !rState.reels.some(r => String(r.id) === String(opts.startReelId))) {
+        const { data: singleReel } = await rState.sb.from('story_reels').select('*').eq('id', opts.startReelId).maybeSingle();
+        if (singleReel) rState.reels.unshift(singleReel);
+      }
 
       const followSet = new Set((myFollows || []).map(f => String(f.following_id)));
       const likeCountMap = {};
@@ -666,7 +729,7 @@
     }
   }
 
-  // -------------------- 9. ADD REEL & SHARE MODALS --------------------
+  // -------------------- 10. ADD REEL & SHARE MODALS --------------------
   function showAddReelModal(fromStudio = false) {
     if (!rState.user) return showToast('रील डालने के लिए पहले Google Login करें।');
     audioEngine.stop();
@@ -757,7 +820,7 @@
     `);
   }
 
-  // -------------------- 10. SYNC OBSERVERS & INIT --------------------
+  // -------------------- 11. SYNC OBSERVERS & INIT --------------------
   function setupPageSyncObservers() {
     const profilePage = document.getElementById('page-profile');
     if (profilePage) {
@@ -771,7 +834,6 @@
         }
       }).observe(profilePage, { attributes: true, attributeFilter: ['class'] });
 
-      // फ़ॉलोअर्स / फ़ॉलोइंग बटन पर क्लिक करते ही क्लिकेबल लिस्ट सुनिश्चित करें
       profilePage.querySelectorAll('[data-drawer="followersDrawer"],[data-drawer="followingDrawer"]').forEach(btn => {
         btn.addEventListener('click', () => setTimeout(enhanceFollowDrawers, 60));
       });
@@ -844,6 +906,7 @@
     ensureOwnProfileReelsUI();
     ensurePublicAuthorReelsUI();
     setupPageSyncObservers();
+    setupChatReelObserver();
 
     document.getElementById('reelsBack').onclick = closeReels;
     document.getElementById('addReelBtn').onclick = () => showAddReelModal(false);
@@ -883,7 +946,7 @@
         const reel = rState.reels.find(r => String(r.id) === String(sendTo.dataset.sendReelId));
         if (!reel) return;
         const senderName = rState.profile?.pen_name || rState.profile?.full_name || 'लेखक';
-        const msgText = `🎬 VFX NOVEL रील (${reel.author_name || 'लेखक'}):\n\n"${reel.dialogue_text}"`;
+        const msgText = `🎬 VFX NOVEL रील (${reel.author_name || 'लेखक'}):\n\n"${reel.dialogue_text}"\n[REEL:${reel.id}]`;
         const { error } = await rState.sb.from('direct_messages').insert({
           sender_id: rState.user.id,
           receiver_id: targetId,
