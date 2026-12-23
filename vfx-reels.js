@@ -8,6 +8,13 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 
+  function formatNum(n) {
+    const num = Number(n || 0);
+    if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(num);
+  }
+
   function fallbackAvatar(name = 'VFX') {
     const initials = (String(name || 'VFX').trim().split(/\s+/).map(x => x[0]).slice(0, 2).join('') || 'V').toUpperCase();
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
@@ -27,7 +34,7 @@
     }
   }
 
-  // 1. CSS इंजेक्ट करें
+  // -------------------- 1. CSS --------------------
   const style = document.createElement('style');
   style.textContent = `
     .reel-fab-btn{
@@ -48,42 +55,272 @@
     .reelsview.open{display:flex}
     .reels-top{
       position:absolute;top:0;left:0;right:0;z-index:5;display:flex;
-      justify-content:space-between;align-items:center;
+      justify-content:space-between;align-items:center;gap:8px;
       padding:calc(12px + env(safe-area-inset-top)) 14px 12px;
-      background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent);
+      background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent);
     }
     .reels-track{
       flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;
     }
     .reel-slide{
       height:100dvh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;
-      display:flex;align-items:center;justify-content:center;padding:74px 20px 104px;
+      display:flex;align-items:center;justify-content:center;padding:74px 20px 108px;
       position:relative;
     }
     .reel-bubble{
-      width:min(520px,100%);min-height:250px;border-radius:26px;padding:28px 24px;
+      width:min(520px,100%);min-height:240px;border-radius:26px;padding:28px 24px;
       display:flex;align-items:center;justify-content:center;text-align:center;
       font-family:Georgia,"Noto Serif Devanagari",serif;font-size:21px;line-height:1.75;
       white-space:pre-wrap;box-shadow:0 24px 60px rgba(0,0,0,.45);
-      border:1px solid rgba(255,255,255,.15);word-break:break-word;
+      border:1px solid rgba(255,255,255,.15);word-break:break-word;position:relative;
+    }
+    .reel-sound-tag{
+      position:absolute;top:12px;right:14px;font-size:11px;opacity:.82;
+      background:rgba(0,0,0,.28);padding:3px 9px;border-radius:99px;font-family:Inter,sans-serif;
+    }
+    .reel-pin-tag{
+      position:absolute;top:12px;left:14px;font-size:11px;opacity:.92;
+      background:rgba(0,0,0,.35);padding:3px 9px;border-radius:99px;font-family:Inter,sans-serif;
     }
     .reel-footer{
       position:absolute;bottom:0;left:0;right:0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));
-      background:linear-gradient(to top,rgba(0,0,0,.85),transparent);
+      background:linear-gradient(to top,rgba(0,0,0,.86),transparent);
       display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
     }
     .reel-author{display:flex;align-items:center;gap:10px;min-width:0}
     .reel-author img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--accent,#d8b46a)}
-    .reel-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+    .reel-actions{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+    .reel-view-pill{
+      font-size:11px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:4px 10px;
+    }
     .reel-modalback{
       position:fixed;inset:0;background:#000a;z-index:60;display:none;
       align-items:flex-end;justify-content:center;padding:12px;
     }
     .reel-modalback.open{display:flex}
+    .vfx-avatar-col{
+      display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;
+    }
+    .vfx-avatar-views{
+      font-size:11px;color:var(--accent2,#f0d69a);background:var(--panel2,#1b1e2d);
+      border:1px solid var(--line,#292c3d);border-radius:99px;padding:2px 9px;
+      white-space:nowrap;font-weight:700;
+    }
+    .vfx-profile-tabs{
+      display:flex;gap:8px;margin:10px 0 14px;
+    }
+    .vfx-profile-tab{
+      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      padding:9px 12px;border-radius:12px;border:1px solid var(--line,#292c3d);
+      background:var(--panel,#151724);color:var(--muted,#a5a6b5);font-size:13px;font-weight:700;
+      cursor:pointer;
+    }
+    .vfx-profile-tab.active{
+      background:var(--accent,#d8b46a);color:#1c170e;border-color:var(--accent,#d8b46a);
+    }
+    .vfx-profile-reels-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;
+    }
+    .vfx-reel-mini{
+      border-radius:16px;padding:14px 12px;min-height:170px;display:flex;
+      flex-direction:column;justify-content:space-between;position:relative;
+      cursor:pointer;border:1px solid rgba(255,255,255,.14);overflow:hidden;
+    }
+    .vfx-reel-mini-text{
+      font-family:Georgia,"Noto Serif Devanagari",serif;font-size:13.5px;line-height:1.55;
+      display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
+      white-space:pre-wrap;text-align:center;margin:auto 0;
+    }
+    .vfx-reel-mini-foot{
+      display:flex;align-items:center;justify-content:space-between;gap:6px;
+      font-size:11px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);
+    }
+    .vfx-mini-pinbtn{
+      border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:8px;
+      padding:3px 7px;font-size:10px;cursor:pointer;
+    }
+    @media(max-width:520px){
+      .vfx-profile-reels-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    }
   `;
   document.head.appendChild(style);
 
-  const rState = { sb: null, user: null, profile: null, authors: [], reels: [], myStories: [] };
+  // -------------------- 2. WEB AUDIO SOUND ENGINE --------------------
+  const SOUND_LABELS = {
+    none: 'कोई साउंड नहीं',
+    flute: '🪈 बांसुरी',
+    funny: '😄 फनी',
+    serious: '🎭 सीरियस'
+  };
+
+  const audioEngine = {
+    ctx: null,
+    muted: false,
+    timer: null,
+    nodes: [],
+    currentType: 'none',
+
+    unlock() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    stop() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+      this.nodes.forEach(n => {
+        try { n.stop && n.stop(); } catch (e) {}
+        try { n.disconnect && n.disconnect(); } catch (e) {}
+      });
+      this.nodes = [];
+      this.currentType = 'none';
+    },
+
+    playNote(freq, start, dur, type = 'sine', vol = 0.08, vib = false) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      if (vib) {
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = 5.2;
+        lfoGain.gain.value = 4.5;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        lfo.start(start);
+        lfo.stop(start + dur + 0.05);
+        this.nodes.push(lfo, lfoGain);
+      }
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(vol, start + Math.min(0.12, dur * 0.3));
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.05);
+      this.nodes.push(osc, gain);
+    },
+
+    playFluteLoop() {
+      // मधुर भारतीय पेंटाटोनिक बांसुरी धुन (राग भूपाली अंदाज़)
+      const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0];
+      const run = () => {
+        const ctx = this.ctx;
+        if (!ctx || this.muted) return;
+        const now = ctx.currentTime + 0.05;
+        notes.forEach((f, i) => {
+          this.playNote(f, now + i * 0.55, 0.72, 'sine', 0.065, true);
+        });
+      };
+      run();
+      this.timer = setInterval(run, notes.length * 550 + 400);
+    },
+
+    playFunnyLoop() {
+      // हल्की-फुल्की चुलबुली कॉमेडी धुन
+      const seq = [
+        [392.0, 0.0, 0.16], [523.25, 0.2, 0.16], [659.25, 0.4, 0.18],
+        [587.33, 0.65, 0.14], [783.99, 0.85, 0.22], [659.25, 1.15, 0.16],
+        [523.25, 1.4, 0.22]
+      ];
+      const run = () => {
+        const ctx = this.ctx;
+        if (!ctx || this.muted) return;
+        const now = ctx.currentTime + 0.05;
+        seq.forEach(([f, off, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + off);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.12, now + off + dur);
+          gain.gain.setValueAtTime(0.0001, now + off);
+          gain.gain.linearRampToValueAtTime(0.08, now + off + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + off);
+          osc.stop(now + off + dur + 0.04);
+          this.nodes.push(osc, gain);
+        });
+      };
+      run();
+      this.timer = setInterval(run, 2100);
+    },
+
+    playSeriousLoop() {
+      // गहरा सस्पेंस और सिनेमैटिक बैकग्राउंड
+      const run = () => {
+        const ctx = this.ctx;
+        if (!ctx || this.muted) return;
+        const now = ctx.currentTime + 0.05;
+        this.playNote(110.0, now, 2.8, 'sine', 0.09, false);
+        this.playNote(130.81, now + 0.9, 1.8, 'triangle', 0.045, false);
+        this.playNote(98.0, now + 2.0, 1.5, 'sine', 0.08, false);
+      };
+      run();
+      this.timer = setInterval(run, 3600);
+    },
+
+    play(type) {
+      const target = type || 'none';
+      if (this.muted || target === 'none') {
+        this.stop();
+        return;
+      }
+      if (this.currentType === target && this.timer) return;
+      this.stop();
+      if (!this.unlock()) return;
+      this.currentType = target;
+      if (target === 'flute') this.playFluteLoop();
+      else if (target === 'funny') this.playFunnyLoop();
+      else if (target === 'serious') this.playSeriousLoop();
+    },
+
+    preview(type) {
+      const prevMuted = this.muted;
+      this.muted = false;
+      this.stop();
+      if (!type || type === 'none') {
+        this.muted = prevMuted;
+        return;
+      }
+      this.play(type);
+      clearTimeout(this._previewTimer);
+      this._previewTimer = setTimeout(() => {
+        this.stop();
+        this.muted = prevMuted;
+      }, 2800);
+    }
+  };
+
+  // -------------------- 3. STATE --------------------
+  const rState = {
+    sb: null,
+    user: null,
+    profile: null,
+    authors: [],
+    reels: [],
+    myStories: [],
+    viewedSet: new Set(),
+    observer: null,
+    activeSlideSound: 'none'
+  };
 
   function avatarFor(uid, name) {
     const a = rState.authors.find(x => String(x.user_id) === String(uid));
@@ -98,6 +335,7 @@
   }
 
   function closeReelModal() {
+    audioEngine.stop();
     document.getElementById('reelModalBack').classList.remove('open');
     document.getElementById('reelModalBody').innerHTML = '';
   }
@@ -117,6 +355,7 @@
       rState.profile = null;
       rState.myStories = [];
     }
+    syncStudioReelButton();
   }
 
   async function loadAuthorsList() {
@@ -126,28 +365,264 @@
     } catch (e) {}
   }
 
-  async function openReels() {
+  // -------------------- 4. PERMANENT TOTAL STORY VIEWS UNDER PROFILE PHOTO --------------------
+  function ensureAvatarViewWrapper(avatarId, badgeId) {
+    const img = document.getElementById(avatarId);
+    if (!img) return null;
+    let badge = document.getElementById(badgeId);
+    if (badge) return badge;
+
+    const col = document.createElement('div');
+    col.className = 'vfx-avatar-col';
+    img.parentNode.insertBefore(col, img);
+    col.appendChild(img);
+
+    badge = document.createElement('div');
+    badge.className = 'vfx-avatar-views';
+    badge.id = badgeId;
+    badge.textContent = '👁 0 व्यूज़';
+    col.appendChild(badge);
+    return badge;
+  }
+
+  async function updateTotalStoryViewsFor(authorId, badgeId) {
+    const badge = document.getElementById(badgeId);
+    if (!badge || !rState.sb) return;
+    if (!authorId) {
+      badge.textContent = '👁 0 व्यूज़';
+      return;
+    }
+    try {
+      const { data, error } = await rState.sb
+        .from('stories')
+        .select('views')
+        .eq('author_id', authorId);
+      if (error) throw error;
+      const total = (data || []).reduce((sum, row) => sum + Number(row.views || 0), 0);
+      badge.textContent = `👁 ${formatNum(total)} व्यूज़`;
+      badge.title = `कुल कहानी व्यूज़: ${total.toLocaleString('en-IN')}`;
+    } catch (e) {
+      console.warn('total views error', e);
+    }
+  }
+
+  // -------------------- 5. PROFILE REELS TAB & PINNING --------------------
+  function ensureProfileReelsUI(worksGridId, tabPrefix) {
+    const worksGrid = document.getElementById(worksGridId);
+    if (!worksGrid || document.getElementById(tabPrefix + 'Tabs')) return;
+
+    const tabs = document.createElement('div');
+    tabs.className = 'vfx-profile-tabs';
+    tabs.id = tabPrefix + 'Tabs';
+    tabs.innerHTML = `
+      <button type="button" class="vfx-profile-tab active" data-vfx-ptab="stories" data-prefix="${tabPrefix}">📚 रचनाएँ</button>
+      <button type="button" class="vfx-profile-tab" data-vfx-ptab="reels" data-prefix="${tabPrefix}">🎬 रील्स <span id="${tabPrefix}ReelCount">(0)</span></button>
+    `;
+
+    const reelsGrid = document.createElement('div');
+    reelsGrid.className = 'vfx-profile-reels-grid hidden';
+    reelsGrid.id = tabPrefix + 'ReelsGrid';
+    reelsGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
+
+    worksGrid.parentNode.insertBefore(tabs, worksGrid);
+    worksGrid.parentNode.insertBefore(reelsGrid, worksGrid.nextSibling);
+
+    tabs.onclick = e => {
+      const btn = e.target.closest('[data-vfx-ptab]');
+      if (!btn) return;
+      const mode = btn.dataset.vfxPtab;
+      tabs.querySelectorAll('.vfx-profile-tab').forEach(b => b.classList.toggle('active', b === btn));
+      worksGrid.classList.toggle('hidden', mode !== 'stories');
+      reelsGrid.classList.toggle('hidden', mode !== 'reels');
+    };
+
+    reelsGrid.onclick = async e => {
+      const pinBtn = e.target.closest('[data-mini-pin]');
+      if (pinBtn) {
+        e.stopPropagation();
+        const rid = pinBtn.dataset.miniPin;
+        const currPin = pinBtn.dataset.pinned === '1';
+        await togglePinReel(rid, currPin);
+        if (tabPrefix === 'myProf' && rState.user) loadProfileReels(rState.user.id, 'myProf', true);
+        return;
+      }
+      const card = e.target.closest('[data-open-profile-reel]');
+      if (card) {
+        const authorId = card.dataset.authorId;
+        const startReelId = card.dataset.openProfileReel;
+        openReels({ authorId, startReelId });
+      }
+    };
+  }
+
+  async function loadProfileReels(authorId, tabPrefix, isOwn) {
+    const grid = document.getElementById(tabPrefix + 'ReelsGrid');
+    const countEl = document.getElementById(tabPrefix + 'ReelCount');
+    if (!grid || !rState.sb) return;
+    if (!authorId) {
+      if (countEl) countEl.textContent = '(0)';
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
+      return;
+    }
+    try {
+      const { data, error } = await rState.sb
+        .from('story_reels')
+        .select('*')
+        .eq('author_id', authorId)
+        .order('is_pinned', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const list = data || [];
+      if (countEl) countEl.textContent = `(${list.length})`;
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
+        return;
+      }
+      grid.innerHTML = list.map(r => `
+        <div class="vfx-reel-mini theme${esc(r.theme || 'gold')}" data-open-profile-reel="${esc(r.id)}" data-author-id="${esc(authorId)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;opacity:.9;margin-bottom:6px">
+            <span>${r.is_pinned ? '📌 पिन' : ''}</span>
+            <span>${r.sound_effect && r.sound_effect !== 'none' ? SOUND_LABELS[r.sound_effect]?.split(' ')[0] || '🎵' : ''}</span>
+          </div>
+          <div class="vfx-reel-mini-text">${esc(r.dialogue_text)}</div>
+          <div class="vfx-reel-mini-foot">
+            <span>👁 ${formatNum(r.views_count || 0)}</span>
+            ${isOwn ? `<button type="button" class="vfx-mini-pinbtn" data-mini-pin="${esc(r.id)}" data-pinned="${r.is_pinned ? '1' : '0'}">${r.is_pinned ? 'अनपिन' : '📌 पिन'}</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      console.warn('profile reels error', e);
+    }
+  }
+
+  async function togglePinReel(reelId, currentlyPinned) {
+    if (!rState.user) return showToast('पहले लॉगिन करें।');
+    try {
+      const { error } = await rState.sb
+        .from('story_reels')
+        .update({ is_pinned: !currentlyPinned })
+        .eq('id', reelId)
+        .eq('author_id', rState.user.id);
+      if (error) throw error;
+      showToast(currentlyPinned ? 'रील अनपिन हो गई।' : 'रील प्रोफ़ाइल में सबसे ऊपर पिन हो गई।');
+      return true;
+    } catch (e) {
+      showToast('पिन अपडेट नहीं हुआ: ' + e.message);
+      return false;
+    }
+  }
+
+  // -------------------- 6. STUDIO REEL BUTTON --------------------
+  function ensureStudioReelButton() {
+    const newStoryBtn = document.getElementById('newStoryBtn');
+    if (!newStoryBtn || document.getElementById('studioNewReelBtn')) return;
+
+    const btnWrap = document.createElement('div');
+    btnWrap.className = 'row';
+    btnWrap.style.gap = '8px';
+    newStoryBtn.parentNode.insertBefore(btnWrap, newStoryBtn);
+    btnWrap.appendChild(newStoryBtn);
+
+    const reelBtn = document.createElement('button');
+    reelBtn.type = 'button';
+    reelBtn.className = 'btn';
+    reelBtn.id = 'studioNewReelBtn';
+    reelBtn.textContent = '＋ नई रील';
+    reelBtn.onclick = async () => {
+      await refreshUserData();
+      showAddReelModal(true);
+    };
+    btnWrap.appendChild(reelBtn);
+    syncStudioReelButton();
+  }
+
+  function syncStudioReelButton() {
+    const reelBtn = document.getElementById('studioNewReelBtn');
+    if (reelBtn) reelBtn.classList.toggle('hidden', !rState.user);
+  }
+
+  // -------------------- 7. FULL-SCREEN REELS VIEWER --------------------
+  function updateMuteButtonUI() {
+    const btn = document.getElementById('reelsMuteBtn');
+    if (btn) btn.textContent = audioEngine.muted ? '🔇' : '🔊';
+  }
+
+  async function openReels(opts = {}) {
+    audioEngine.unlock();
     document.getElementById('reelsView').classList.add('open');
     const nav = document.getElementById('bottomNav');
     if (nav) nav.classList.add('hidden');
+    updateMuteButtonUI();
     await refreshUserData();
     if (!rState.authors.length) await loadAuthorsList();
-    await loadReels();
+    await loadReels(opts);
   }
 
   function closeReels() {
+    audioEngine.stop();
+    if (rState.observer) {
+      rState.observer.disconnect();
+      rState.observer = null;
+    }
     document.getElementById('reelsView').classList.remove('open');
     const nav = document.getElementById('bottomNav');
     if (nav) nav.classList.remove('hidden');
   }
 
-  async function loadReels() {
+  function setupSlideObserver() {
+    if (rState.observer) rState.observer.disconnect();
+    const track = document.getElementById('reelsTrack');
+    if (!track) return;
+
+    rState.observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.6) return;
+        const slide = entry.target;
+        const rid = slide.dataset.reelId;
+        const sound = slide.dataset.reelSound || 'none';
+        rState.activeSlideSound = sound;
+
+        // साउंड चलाएँ
+        if (document.getElementById('reelsView').classList.contains('open')) {
+          audioEngine.play(sound);
+        }
+
+        // रील व्यू काउंट बढ़ाएँ (केवल एक बार प्रति सेशन, मोनेटाइजेशन से अलग)
+        if (rid && !rState.viewedSet.has(rid)) {
+          rState.viewedSet.add(rid);
+          rState.sb.rpc('increment_reel_views', { p_reel_id: rid }).then(({ error }) => {
+            if (!error) {
+              const vEl = slide.querySelector('[data-reel-view-count]');
+              if (vEl) {
+                const next = Number(vEl.dataset.rawViews || 0) + 1;
+                vEl.dataset.rawViews = String(next);
+                vEl.textContent = formatNum(next);
+              }
+            }
+          }).catch(() => {});
+        }
+      });
+    }, { root: track, threshold: 0.65 });
+
+    track.querySelectorAll('.reel-slide[data-reel-id]').forEach(s => rState.observer.observe(s));
+  }
+
+  async function loadReels(opts = {}) {
     const track = document.getElementById('reelsTrack');
     track.innerHTML = '<div class="reel-slide"><div class="muted">रील्स लोड हो रही हैं…</div></div>';
+    audioEngine.stop();
     try {
       const uid = rState.user?.id || null;
+      let query = rState.sb.from('story_reels').select('*');
+      if (opts.authorId) {
+        query = query.eq('author_id', opts.authorId).order('is_pinned', { ascending: false }).order('created_at', { ascending: false });
+      } else {
+        query = query.order('created_at', { ascending: false }).limit(60);
+      }
+
       const [{ data: reels, error }, { data: myFollows }, { data: allLikes }] = await Promise.all([
-        rState.sb.from('story_reels').select('*').order('created_at', { ascending: false }).limit(50),
+        query,
         uid ? rState.sb.from('follows').select('following_id').eq('follower_id', uid) : Promise.resolve({ data: [] }),
         rState.sb.from('reel_likes').select('reel_id,user_id')
       ]);
@@ -164,7 +639,7 @@
       });
 
       if (!rState.reels.length) {
-        track.innerHTML = '<div class="reel-slide"><div class="empty">अभी कोई रील नहीं है। ऊपर <b>＋ रील डालें</b> से पहला डायलॉग लिखें!</div></div>';
+        track.innerHTML = '<div class="reel-slide"><div class="empty">अभी कोई रील नहीं है।</div></div>';
         return;
       }
 
@@ -174,10 +649,16 @@
         const isFol = followSet.has(String(r.author_id));
         const isLiked = myLikedSet.has(rid);
         const lCount = likeCountMap[rid] || 0;
+        const vCount = Number(r.views_count || 0);
+        const sound = r.sound_effect || 'none';
         const av = avatarFor(r.author_id, r.author_name);
 
-        return `<div class="reel-slide">
-          <div class="reel-bubble theme${esc(r.theme || 'gold')}">${esc(r.dialogue_text)}</div>
+        return `<div class="reel-slide" data-reel-id="${esc(rid)}" data-reel-sound="${esc(sound)}">
+          <div class="reel-bubble theme${esc(r.theme || 'gold')}">
+            ${r.is_pinned ? '<span class="reel-pin-tag">📌 पिन</span>' : ''}
+            ${sound !== 'none' ? `<span class="reel-sound-tag">${esc(SOUND_LABELS[sound] || sound)}</span>` : ''}
+            <div>${esc(r.dialogue_text)}</div>
+          </div>
           <div class="reel-footer">
             <div class="reel-author">
               <img src="${esc(av)}" alt="" data-open-author="${esc(r.author_id)}" style="cursor:pointer">
@@ -187,38 +668,61 @@
               </div>
             </div>
             <div class="reel-actions">
+              <span class="reel-view-pill">👁 <span data-reel-view-count data-raw-views="${vCount}">${formatNum(vCount)}</span></span>
               <button type="button" class="btn sm ${isLiked ? 'primary' : ''}" data-reel-like="${esc(rid)}">${isLiked ? '♥' : '♡'} <span>${lCount}</span></button>
               <button type="button" class="btn sm" data-reel-share="${esc(rid)}">↗ Share</button>
               ${r.story_id ? `<button type="button" class="btn sm" data-reel-story="${esc(r.story_id)}">📖 कहानी पढ़ें</button>` : ''}
+              ${isMe ? `<button type="button" class="btn sm" data-reel-pin="${esc(rid)}" data-pinned="${r.is_pinned ? '1' : '0'}">${r.is_pinned ? '📌 अनपिन' : '📌 पिन'}</button>` : ''}
               ${isMe ? `<button type="button" class="btn sm danger" data-reel-delete="${esc(rid)}">हटाएँ</button>` : ''}
             </div>
           </div>
         </div>`;
       }).join('');
+
+      setupSlideObserver();
+
+      if (opts.startReelId) {
+        const target = track.querySelector(`.reel-slide[data-reel-id="${opts.startReelId}"]`);
+        if (target) target.scrollIntoView({ behavior: 'instant' });
+      }
     } catch (e) {
       console.error('Reels error:', e);
       track.innerHTML = '<div class="reel-slide"><div class="empty">रील्स लोड नहीं हो सकीं।</div></div>';
     }
   }
 
-  function showAddReelModal() {
+  // -------------------- 8. ADD REEL & SHARE MODALS --------------------
+  function showAddReelModal(fromStudio = false) {
     if (!rState.user) return showToast('रील डालने के लिए पहले Google Login करें।');
+    audioEngine.stop();
     const storyOpts = rState.myStories.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('');
     openReelModal(`
-      <h2>नई रील (डायलॉग / बबल)</h2>
-      <div class="field"><label>डायलॉग या मज़ेदार पंक्तियाँ *</label><textarea id="vfxReelText" maxlength="500" placeholder="अपनी कहानी का कोई दमदार डायलॉग या मज़ेदार बात लिखें…"></textarea></div>
+      <h2>नई रील</h2>
+      <div class="field"><label>डायलॉग या पंक्तियाँ *</label><textarea id="vfxReelText" maxlength="500" placeholder="अपनी कहानी का कोई डायलॉग या पंक्ति लिखें…"></textarea></div>
       <div class="field"><label>थीम</label><select id="vfxReelTheme"><option value="gold">Gold</option><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="rose">Rose</option></select></div>
-      <div class="field"><label>किस कहानी से जोड़ें? (वैकल्पिक)</label><select id="vfxReelStoryId"><option value="">कोई नहीं</option>${storyOpts}</select></div>
+      <div class="field">
+        <label>साउंड इफेक्ट</label>
+        <div class="row" style="gap:8px">
+          <select id="vfxReelSound" style="flex:1">
+            <option value="none">कोई साउंड नहीं</option>
+            <option value="flute">🪈 बांसुरी (Flute)</option>
+            <option value="funny">😄 फनी (Funny)</option>
+            <option value="serious">🎭 सीरियस (Serious)</option>
+          </select>
+          <button type="button" class="btn sm" id="vfxPreviewSoundBtn">▶ सुनें</button>
+        </div>
+      </div>
+      <div class="field"><label>कहानी से जोड़ें (वैकल्पिक)</label><select id="vfxReelStoryId"><option value="">कोई नहीं</option>${storyOpts}</select></div>
       <div class="actions">
-        <button type="button" class="btn primary" id="vfxSaveReelBtn">रील पब्लिश करें</button>
+        <button type="button" class="btn primary" id="vfxSaveReelBtn" data-from-studio="${fromStudio ? '1' : '0'}">पब्लिश करें</button>
         <button type="button" class="btn" id="vfxCloseReelModal">रद्द करें</button>
       </div>
     `);
   }
 
-  async function saveReel() {
+  async function saveReel(fromStudio) {
     const text = (document.getElementById('vfxReelText')?.value || '').trim();
-    if (!text) return showToast('कृपया कोई डायलॉग या पंक्ति लिखें।');
+    if (!text) return showToast('कृपया कुछ लिखें।');
     const btn = document.getElementById('vfxSaveReelBtn');
     if (btn) btn.disabled = true;
     try {
@@ -228,12 +732,21 @@
         author_name: name,
         story_id: document.getElementById('vfxReelStoryId')?.value || null,
         dialogue_text: text,
-        theme: document.getElementById('vfxReelTheme')?.value || 'gold'
+        theme: document.getElementById('vfxReelTheme')?.value || 'gold',
+        sound_effect: document.getElementById('vfxReelSound')?.value || 'none'
       });
       if (error) throw error;
       closeReelModal();
-      await loadReels();
       showToast('आपकी रील लाइव हो गई!');
+      if (document.getElementById('reelsView').classList.contains('open')) {
+        await loadReels();
+      }
+      if (rState.user) {
+        loadProfileReels(rState.user.id, 'myProf', true);
+      }
+      if (fromStudio) {
+        openReels();
+      }
     } catch (e) {
       showToast('रील सेव नहीं हुई: ' + e.message);
       if (btn) btn.disabled = false;
@@ -269,13 +782,55 @@
     `);
   }
 
-  function initReels() {
+  // -------------------- 9. SYNC OBSERVERS & INIT --------------------
+  function setupPageSyncObservers() {
+    // जब प्रोफ़ाइल पेज खुले तो कुल कहानी व्यूज़ और अपनी रील्स अपडेट करें
+    const profilePage = document.getElementById('page-profile');
+    if (profilePage) {
+      new MutationObserver(async () => {
+        if (profilePage.classList.contains('active')) {
+          await refreshUserData();
+          const uid = rState.user?.id || null;
+          updateTotalStoryViewsFor(uid, 'myTotalStoryViews');
+          loadProfileReels(uid, 'myProf', true);
+        }
+      }).observe(profilePage, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // जब किसी अन्य लेखक का प्रोफ़ाइल खुले
+    const pubFollowBtn = document.getElementById('pubAuthorFollowBtn');
+    if (pubFollowBtn) {
+      new MutationObserver(() => {
+        const aid = pubFollowBtn.dataset.authorId;
+        if (aid) {
+          updateTotalStoryViewsFor(aid, 'pubTotalStoryViews');
+          loadProfileReels(aid, 'pubProf', false);
+        }
+      }).observe(pubFollowBtn, { attributes: true, attributeFilter: ['data-author-id'] });
+    }
+
+    // स्टूडियो खुलने पर बटन सिंक करें
+    const studioPage = document.getElementById('page-studio');
+    if (studioPage) {
+      new MutationObserver(async () => {
+        if (studioPage.classList.contains('active')) {
+          await refreshUserData();
+        }
+      }).observe(studioPage, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) audioEngine.stop();
+    });
+  }
+
+  async function initReels() {
     if (!window.supabase?.createClient) return;
     rState.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
     });
 
-    // 2. ऊपर Header में रील आइकन जोड़ें
+    // ऊपर Header में चमकता रील आइकन जोड़ें
     const topActions = document.querySelector('.top-actions');
     if (topActions && !document.getElementById('openReelsBtn')) {
       const btn = document.createElement('button');
@@ -285,17 +840,20 @@
       btn.title = 'Story Reels';
       btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><path d="M3 9h18"></path><path d="M8 3l3 6"></path><path d="M14 3l3 6"></path><polygon points="10 12 16 15.5 10 19 10 12" fill="currentColor" stroke="none"></polygon></svg>`;
       topActions.insertBefore(btn, topActions.firstChild);
-      btn.onclick = openReels;
+      btn.onclick = () => openReels();
     }
 
-    // 3. रील स्क्रीन और मॉडल HTML जोड़ें
+    // रील स्क्रीन और मॉडल HTML
     if (!document.getElementById('reelsView')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = `
         <div class="reelsview" id="reelsView">
           <div class="reels-top">
             <button type="button" class="iconbtn" id="reelsBack" aria-label="वापस">←</button>
-            <button type="button" class="btn primary sm" id="addReelBtn">＋ रील डालें</button>
+            <div class="row" style="gap:8px">
+              <button type="button" class="iconbtn" id="reelsMuteBtn" aria-label="साउंड">🔊</button>
+              <button type="button" class="btn primary sm" id="addReelBtn">＋ नई रील</button>
+            </div>
           </div>
           <div class="reels-track" id="reelsTrack"></div>
         </div>
@@ -304,9 +862,23 @@
       document.body.appendChild(wrap);
     }
 
-    // 4. इवेंट्स जोड़ें
+    // Studio बटन + Profile व्यूज़ बैज + Profile रील्स टैब जोड़ें
+    ensureStudioReelButton();
+    ensureAvatarViewWrapper('profileAvatar', 'myTotalStoryViews');
+    ensureAvatarViewWrapper('pubAuthorAvatar', 'pubTotalStoryViews');
+    ensureProfileReelsUI('profileWorksGrid', 'myProf');
+    ensureProfileReelsUI('pubAuthorWorksGrid', 'pubProf');
+    setupPageSyncObservers();
+
+    // इवेंट्स
     document.getElementById('reelsBack').onclick = closeReels;
-    document.getElementById('addReelBtn').onclick = showAddReelModal;
+    document.getElementById('addReelBtn').onclick = () => showAddReelModal(false);
+    document.getElementById('reelsMuteBtn').onclick = () => {
+      audioEngine.muted = !audioEngine.muted;
+      updateMuteButtonUI();
+      if (audioEngine.muted) audioEngine.stop();
+      else audioEngine.play(rState.activeSlideSound);
+    };
 
     document.getElementById('reelModalBack').onclick = e => {
       if (e.target.id === 'reelModalBack') closeReelModal();
@@ -314,8 +886,15 @@
 
     document.getElementById('reelModalBody').onclick = async e => {
       if (e.target.id === 'vfxCloseReelModal') return closeReelModal();
-      if (e.target.id === 'vfxSaveReelBtn') return saveReel();
-
+      if (e.target.id === 'vfxPreviewSoundBtn') {
+        const s = document.getElementById('vfxReelSound')?.value || 'none';
+        if (s === 'none') return showToast('पहले कोई साउंड इफेक्ट चुनें।');
+        audioEngine.preview(s);
+        return;
+      }
+      if (e.target.id === 'vfxSaveReelBtn') {
+        return saveReel(e.target.dataset.fromStudio === '1');
+      }
       if (e.target.id === 'vfxCopyReelBtn') {
         const reel = rState.reels.find(r => String(r.id) === String(e.target.dataset.reelId));
         if (reel && navigator.clipboard) {
@@ -324,7 +903,6 @@
         }
         return;
       }
-
       const sendTo = e.target.closest('[data-send-reel-to]');
       if (sendTo) {
         const targetId = sendTo.dataset.sendReelTo;
@@ -400,13 +978,43 @@
         return;
       }
 
+      const pBtn = e.target.closest('[data-reel-pin]');
+      if (pBtn) {
+        const rid = pBtn.dataset.reelPin;
+        const currPinned = pBtn.dataset.pinned === '1';
+        const ok = await togglePinReel(rid, currPinned);
+        if (ok) {
+          pBtn.dataset.pinned = currPinned ? '0' : '1';
+          pBtn.textContent = currPinned ? '📌 पिन' : '📌 अनपिन';
+          if (rState.user) loadProfileReels(rState.user.id, 'myProf', true);
+        }
+        return;
+      }
+
       const dBtn = e.target.closest('[data-reel-delete]');
       if (dBtn && confirm('क्या यह रील हटानी है?')) {
         const { error } = await rState.sb.from('story_reels').delete().eq('id', dBtn.dataset.reelDelete).eq('author_id', rState.user.id);
         if (error) return showToast('रील नहीं हटी।');
-        loadReels();
+        await loadReels();
+        if (rState.user) loadProfileReels(rState.user.id, 'myProf', true);
       }
     };
+
+    // शुरुआती लोड
+    await refreshUserData();
+    if (rState.user) {
+      updateTotalStoryViewsFor(rState.user.id, 'myTotalStoryViews');
+      loadProfileReels(rState.user.id, 'myProf', true);
+    }
+    rState.sb.auth.onAuthStateChange(() => {
+      setTimeout(async () => {
+        await refreshUserData();
+        if (rState.user) {
+          updateTotalStoryViewsFor(rState.user.id, 'myTotalStoryViews');
+          loadProfileReels(rState.user.id, 'myProf', true);
+        }
+      }, 200);
+    });
   }
 
   if (document.readyState === 'loading') {
