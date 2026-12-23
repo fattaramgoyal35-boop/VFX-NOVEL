@@ -146,7 +146,7 @@
   `;
   document.head.appendChild(style);
 
-  // -------------------- 2. WEB AUDIO SOUND ENGINE --------------------
+  // -------------------- 2. REAL MP3 AUDIO ENGINE --------------------
   const SOUND_LABELS = {
     none: 'कोई साउंड नहीं',
     flute: '🪈 बांसुरी',
@@ -154,158 +154,68 @@
     serious: '🎭 सीरियस'
   };
 
-  const audioEngine = {
-    ctx: null,
-    muted: false,
-    timer: null,
-    nodes: [],
-    currentType: 'none',
+  const SOUND_FILES = {
+    flute: './flute.mp3',
+    funny: './funny.mp3',
+    serious: './serious.mp3'
+  };
 
-    unlock() {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!this.ctx) this.ctx = new AC();
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-        return this.ctx;
-      } catch (e) {
-        return null;
+  const audioEngine = {
+    player: null,
+    muted: false,
+    currentType: 'none',
+    previewTimer: null,
+
+    ensurePlayer() {
+      if (!this.player) {
+        this.player = new Audio();
+        this.player.loop = true;
+        this.player.volume = 0.6;
+        this.player.preload = 'auto';
       }
+      return this.player;
     },
 
     stop() {
-      if (this.timer) {
-        clearInterval(this.timer);
-        this.timer = null;
+      clearTimeout(this.previewTimer);
+      if (this.player) {
+        try {
+          this.player.pause();
+          this.player.currentTime = 0;
+        } catch (e) {}
       }
-      this.nodes.forEach(n => {
-        try { n.stop && n.stop(); } catch (e) {}
-        try { n.disconnect && n.disconnect(); } catch (e) {}
-      });
-      this.nodes = [];
       this.currentType = 'none';
-    },
-
-    playNote(freq, start, dur, type = 'sine', vol = 0.08, vib = false) {
-      const ctx = this.ctx;
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, start);
-
-      if (vib) {
-        const lfo = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        lfo.frequency.value = 5.2;
-        lfoGain.gain.value = 4.5;
-        lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
-        lfo.start(start);
-        lfo.stop(start + dur + 0.05);
-        this.nodes.push(lfo, lfoGain);
-      }
-
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(vol, start + Math.min(0.12, dur * 0.3));
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + dur + 0.05);
-      this.nodes.push(osc, gain);
-    },
-
-    playFluteLoop() {
-      // मधुर भारतीय पेंटाटोनिक बांसुरी धुन (राग भूपाली अंदाज़)
-      const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0];
-      const run = () => {
-        const ctx = this.ctx;
-        if (!ctx || this.muted) return;
-        const now = ctx.currentTime + 0.05;
-        notes.forEach((f, i) => {
-          this.playNote(f, now + i * 0.55, 0.72, 'sine', 0.065, true);
-        });
-      };
-      run();
-      this.timer = setInterval(run, notes.length * 550 + 400);
-    },
-
-    playFunnyLoop() {
-      // हल्की-फुल्की चुलबुली कॉमेडी धुन
-      const seq = [
-        [392.0, 0.0, 0.16], [523.25, 0.2, 0.16], [659.25, 0.4, 0.18],
-        [587.33, 0.65, 0.14], [783.99, 0.85, 0.22], [659.25, 1.15, 0.16],
-        [523.25, 1.4, 0.22]
-      ];
-      const run = () => {
-        const ctx = this.ctx;
-        if (!ctx || this.muted) return;
-        const now = ctx.currentTime + 0.05;
-        seq.forEach(([f, off, dur]) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, now + off);
-          osc.frequency.exponentialRampToValueAtTime(f * 1.12, now + off + dur);
-          gain.gain.setValueAtTime(0.0001, now + off);
-          gain.gain.linearRampToValueAtTime(0.08, now + off + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + off);
-          osc.stop(now + off + dur + 0.04);
-          this.nodes.push(osc, gain);
-        });
-      };
-      run();
-      this.timer = setInterval(run, 2100);
-    },
-
-    playSeriousLoop() {
-      // गहरा सस्पेंस और सिनेमैटिक बैकग्राउंड
-      const run = () => {
-        const ctx = this.ctx;
-        if (!ctx || this.muted) return;
-        const now = ctx.currentTime + 0.05;
-        this.playNote(110.0, now, 2.8, 'sine', 0.09, false);
-        this.playNote(130.81, now + 0.9, 1.8, 'triangle', 0.045, false);
-        this.playNote(98.0, now + 2.0, 1.5, 'sine', 0.08, false);
-      };
-      run();
-      this.timer = setInterval(run, 3600);
     },
 
     play(type) {
       const target = type || 'none';
-      if (this.muted || target === 'none') {
+      if (this.muted || target === 'none' || !SOUND_FILES[target]) {
         this.stop();
         return;
       }
-      if (this.currentType === target && this.timer) return;
-      this.stop();
-      if (!this.unlock()) return;
+      const p = this.ensurePlayer();
+      if (this.currentType === target && !p.paused) return;
       this.currentType = target;
-      if (target === 'flute') this.playFluteLoop();
-      else if (target === 'funny') this.playFunnyLoop();
-      else if (target === 'serious') this.playSeriousLoop();
+      p.loop = true;
+      p.src = SOUND_FILES[target];
+      p.currentTime = 0;
+      p.play().catch(() => {});
     },
 
     preview(type) {
-      const prevMuted = this.muted;
-      this.muted = false;
-      this.stop();
-      if (!type || type === 'none') {
-        this.muted = prevMuted;
-        return;
+      if (!type || type === 'none' || !SOUND_FILES[type]) {
+        return showToast('पहले कोई साउंड इफेक्ट चुनें।');
       }
-      this.play(type);
-      clearTimeout(this._previewTimer);
-      this._previewTimer = setTimeout(() => {
-        this.stop();
-        this.muted = prevMuted;
-      }, 2800);
+      this.stop();
+      const p = this.ensurePlayer();
+      p.loop = false;
+      p.src = SOUND_FILES[type];
+      p.currentTime = 0;
+      p.play().then(() => {
+        this.previewTimer = setTimeout(() => this.stop(), 5000);
+      }).catch(() => {
+        showToast(`${type}.mp3 फ़ाइल अभी GitHub में अपलोड नहीं है।`);
+      });
     }
   };
 
@@ -365,7 +275,42 @@
     } catch (e) {}
   }
 
-  // -------------------- 4. PERMANENT TOTAL STORY VIEWS UNDER PROFILE PHOTO --------------------
+  // -------------------- 4. CLICKABLE FOLLOWERS & FOLLOWING DRAWERS --------------------
+  async function enhanceFollowDrawers() {
+    if (!rState.user || !rState.sb) return;
+    const fDrawer = document.getElementById('followersDrawer');
+    const fgDrawer = document.getElementById('followingDrawer');
+    if (!fDrawer && !fgDrawer) return;
+    if (!rState.authors.length) await loadAuthorsList();
+
+    try {
+      const uid = rState.user.id;
+      const [{ data: fRows }, { data: fgRows }] = await Promise.all([
+        rState.sb.from('follows').select('follower_id').eq('following_id', uid),
+        rState.sb.from('follows').select('following_id').eq('follower_id', uid)
+      ]);
+      const nameOf = id => {
+        const a = rState.authors.find(x => String(x.user_id) === String(id));
+        return a ? (a.pen_name || a.full_name || 'लेखक') : 'पाठक';
+      };
+      const rowHtml = id => `<div class="row between" style="padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer" data-open-author="${esc(id)}"><span class="authorlink">${esc(nameOf(id))}</span><small class="muted">प्रोफ़ाइल →</small></div>`;
+
+      if (fDrawer) {
+        fDrawer.innerHTML = (fRows && fRows.length)
+          ? fRows.map(r => rowHtml(r.follower_id)).join('')
+          : '<span class="muted">अभी कोई फ़ॉलोअर नहीं।</span>';
+      }
+      if (fgDrawer) {
+        fgDrawer.innerHTML = (fgRows && fgRows.length)
+          ? fgRows.map(r => rowHtml(r.following_id)).join('')
+          : '<span class="muted">आपने अभी किसी को फ़ॉलो नहीं किया।</span>';
+      }
+    } catch (e) {
+      console.warn('follow drawers enhance error', e);
+    }
+  }
+
+  // -------------------- 5. PERMANENT TOTAL STORY VIEWS UNDER PROFILE PHOTO --------------------
   function ensureAvatarViewWrapper(avatarId, badgeId) {
     const img = document.getElementById(avatarId);
     if (!img) return null;
@@ -406,22 +351,62 @@
     }
   }
 
-  // -------------------- 5. PROFILE REELS TAB & PINNING --------------------
-  function ensureProfileReelsUI(worksGridId, tabPrefix) {
-    const worksGrid = document.getElementById(worksGridId);
-    if (!worksGrid || document.getElementById(tabPrefix + 'Tabs')) return;
+  // -------------------- 6. PROFILE REELS UI (OWN CLEAN + PUBLIC TABS) --------------------
+  function ensureOwnProfileReelsUI() {
+    const worksGrid = document.getElementById('profileWorksGrid');
+    if (!worksGrid || document.getElementById('myProfReelsGrid')) return;
+
+    // अपनी प्रोफ़ाइल से दोहराया गया "लेखक की रचनाएँ" सेक्शन छिपाएँ
+    const prevHead = worksGrid.previousElementSibling;
+    if (prevHead && prevHead.classList.contains('sectionhead')) {
+      prevHead.classList.add('hidden');
+    }
+    worksGrid.classList.add('hidden');
+
+    const head = document.createElement('div');
+    head.className = 'sectionhead';
+    head.innerHTML = '<h2>🎬 मेरी रील्स</h2><span class="pill" id="myProfReelCount">0 रील्स</span>';
+
+    const reelsGrid = document.createElement('div');
+    reelsGrid.className = 'vfx-profile-reels-grid';
+    reelsGrid.id = 'myProfReelsGrid';
+    reelsGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
+
+    worksGrid.parentNode.insertBefore(head, worksGrid);
+    worksGrid.parentNode.insertBefore(reelsGrid, worksGrid);
+
+    reelsGrid.onclick = async e => {
+      const pinBtn = e.target.closest('[data-mini-pin]');
+      if (pinBtn) {
+        e.stopPropagation();
+        const rid = pinBtn.dataset.miniPin;
+        const currPin = pinBtn.dataset.pinned === '1';
+        await togglePinReel(rid, currPin);
+        if (rState.user) loadProfileReels(rState.user.id, 'myProf', true);
+        return;
+      }
+      const card = e.target.closest('[data-open-profile-reel]');
+      if (card) {
+        openReels({ authorId: card.dataset.authorId, startReelId: card.dataset.openProfileReel });
+      }
+    };
+  }
+
+  function ensurePublicAuthorReelsUI() {
+    const worksGrid = document.getElementById('pubAuthorWorksGrid');
+    if (!worksGrid || document.getElementById('pubProfTabs')) return;
 
     const tabs = document.createElement('div');
     tabs.className = 'vfx-profile-tabs';
-    tabs.id = tabPrefix + 'Tabs';
+    tabs.id = 'pubProfTabs';
     tabs.innerHTML = `
-      <button type="button" class="vfx-profile-tab active" data-vfx-ptab="stories" data-prefix="${tabPrefix}">📚 रचनाएँ</button>
-      <button type="button" class="vfx-profile-tab" data-vfx-ptab="reels" data-prefix="${tabPrefix}">🎬 रील्स <span id="${tabPrefix}ReelCount">(0)</span></button>
+      <button type="button" class="vfx-profile-tab active" data-vfx-ptab="stories">📚 रचनाएँ</button>
+      <button type="button" class="vfx-profile-tab" data-vfx-ptab="reels">🎬 रील्स <span id="pubProfReelCount">(0)</span></button>
     `;
 
     const reelsGrid = document.createElement('div');
     reelsGrid.className = 'vfx-profile-reels-grid hidden';
-    reelsGrid.id = tabPrefix + 'ReelsGrid';
+    reelsGrid.id = 'pubProfReelsGrid';
     reelsGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
 
     worksGrid.parentNode.insertBefore(tabs, worksGrid);
@@ -436,21 +421,10 @@
       reelsGrid.classList.toggle('hidden', mode !== 'reels');
     };
 
-    reelsGrid.onclick = async e => {
-      const pinBtn = e.target.closest('[data-mini-pin]');
-      if (pinBtn) {
-        e.stopPropagation();
-        const rid = pinBtn.dataset.miniPin;
-        const currPin = pinBtn.dataset.pinned === '1';
-        await togglePinReel(rid, currPin);
-        if (tabPrefix === 'myProf' && rState.user) loadProfileReels(rState.user.id, 'myProf', true);
-        return;
-      }
+    reelsGrid.onclick = e => {
       const card = e.target.closest('[data-open-profile-reel]');
       if (card) {
-        const authorId = card.dataset.authorId;
-        const startReelId = card.dataset.openProfileReel;
-        openReels({ authorId, startReelId });
+        openReels({ authorId: card.dataset.authorId, startReelId: card.dataset.openProfileReel });
       }
     };
   }
@@ -460,7 +434,7 @@
     const countEl = document.getElementById(tabPrefix + 'ReelCount');
     if (!grid || !rState.sb) return;
     if (!authorId) {
-      if (countEl) countEl.textContent = '(0)';
+      if (countEl) countEl.textContent = isOwn ? '0 रील्स' : '(0)';
       grid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
       return;
     }
@@ -473,7 +447,7 @@
         .order('created_at', { ascending: false });
       if (error) throw error;
       const list = data || [];
-      if (countEl) countEl.textContent = `(${list.length})`;
+      if (countEl) countEl.textContent = isOwn ? `${list.length} रील्स` : `(${list.length})`;
       if (!list.length) {
         grid.innerHTML = '<div class="empty" style="grid-column:1/-1">अभी कोई रील नहीं।</div>';
         return;
@@ -513,7 +487,7 @@
     }
   }
 
-  // -------------------- 6. STUDIO REEL BUTTON --------------------
+  // -------------------- 7. STUDIO REEL BUTTON --------------------
   function ensureStudioReelButton() {
     const newStoryBtn = document.getElementById('newStoryBtn');
     if (!newStoryBtn || document.getElementById('studioNewReelBtn')) return;
@@ -542,14 +516,13 @@
     if (reelBtn) reelBtn.classList.toggle('hidden', !rState.user);
   }
 
-  // -------------------- 7. FULL-SCREEN REELS VIEWER --------------------
+  // -------------------- 8. FULL-SCREEN REELS VIEWER --------------------
   function updateMuteButtonUI() {
     const btn = document.getElementById('reelsMuteBtn');
     if (btn) btn.textContent = audioEngine.muted ? '🔇' : '🔊';
   }
 
   async function openReels(opts = {}) {
-    audioEngine.unlock();
     document.getElementById('reelsView').classList.add('open');
     const nav = document.getElementById('bottomNav');
     if (nav) nav.classList.add('hidden');
@@ -580,16 +553,18 @@
         if (!entry.isIntersecting || entry.intersectionRatio < 0.6) return;
         const slide = entry.target;
         const rid = slide.dataset.reelId;
+        const authorId = slide.dataset.reelAuthor;
         const sound = slide.dataset.reelSound || 'none';
         rState.activeSlideSound = sound;
 
-        // साउंड चलाएँ
+        // असली MP3 साउंड चलाएँ
         if (document.getElementById('reelsView').classList.contains('open')) {
           audioEngine.play(sound);
         }
 
-        // रील व्यू काउंट बढ़ाएँ (केवल एक बार प्रति सेशन, मोनेटाइजेशन से अलग)
-        if (rid && !rState.viewedSet.has(rid)) {
+        // खुद की रील पर अपना व्यूज न जोड़ें (केवल दूसरों के देखने पर बढ़ेगा)
+        const isOwnReel = rState.user && String(authorId) === String(rState.user.id);
+        if (rid && !isOwnReel && !rState.viewedSet.has(rid)) {
           rState.viewedSet.add(rid);
           rState.sb.rpc('increment_reel_views', { p_reel_id: rid }).then(({ error }) => {
             if (!error) {
@@ -653,7 +628,7 @@
         const sound = r.sound_effect || 'none';
         const av = avatarFor(r.author_id, r.author_name);
 
-        return `<div class="reel-slide" data-reel-id="${esc(rid)}" data-reel-sound="${esc(sound)}">
+        return `<div class="reel-slide" data-reel-id="${esc(rid)}" data-reel-author="${esc(r.author_id)}" data-reel-sound="${esc(sound)}">
           <div class="reel-bubble theme${esc(r.theme || 'gold')}">
             ${r.is_pinned ? '<span class="reel-pin-tag">📌 पिन</span>' : ''}
             ${sound !== 'none' ? `<span class="reel-sound-tag">${esc(SOUND_LABELS[sound] || sound)}</span>` : ''}
@@ -691,7 +666,7 @@
     }
   }
 
-  // -------------------- 8. ADD REEL & SHARE MODALS --------------------
+  // -------------------- 9. ADD REEL & SHARE MODALS --------------------
   function showAddReelModal(fromStudio = false) {
     if (!rState.user) return showToast('रील डालने के लिए पहले Google Login करें।');
     audioEngine.stop();
@@ -782,9 +757,8 @@
     `);
   }
 
-  // -------------------- 9. SYNC OBSERVERS & INIT --------------------
+  // -------------------- 10. SYNC OBSERVERS & INIT --------------------
   function setupPageSyncObservers() {
-    // जब प्रोफ़ाइल पेज खुले तो कुल कहानी व्यूज़ और अपनी रील्स अपडेट करें
     const profilePage = document.getElementById('page-profile');
     if (profilePage) {
       new MutationObserver(async () => {
@@ -793,11 +767,16 @@
           const uid = rState.user?.id || null;
           updateTotalStoryViewsFor(uid, 'myTotalStoryViews');
           loadProfileReels(uid, 'myProf', true);
+          enhanceFollowDrawers();
         }
       }).observe(profilePage, { attributes: true, attributeFilter: ['class'] });
+
+      // फ़ॉलोअर्स / फ़ॉलोइंग बटन पर क्लिक करते ही क्लिकेबल लिस्ट सुनिश्चित करें
+      profilePage.querySelectorAll('[data-drawer="followersDrawer"],[data-drawer="followingDrawer"]').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(enhanceFollowDrawers, 60));
+      });
     }
 
-    // जब किसी अन्य लेखक का प्रोफ़ाइल खुले
     const pubFollowBtn = document.getElementById('pubAuthorFollowBtn');
     if (pubFollowBtn) {
       new MutationObserver(() => {
@@ -809,7 +788,6 @@
       }).observe(pubFollowBtn, { attributes: true, attributeFilter: ['data-author-id'] });
     }
 
-    // स्टूडियो खुलने पर बटन सिंक करें
     const studioPage = document.getElementById('page-studio');
     if (studioPage) {
       new MutationObserver(async () => {
@@ -830,7 +808,6 @@
       auth: { persistSession: true, autoRefreshToken: true }
     });
 
-    // ऊपर Header में चमकता रील आइकन जोड़ें
     const topActions = document.querySelector('.top-actions');
     if (topActions && !document.getElementById('openReelsBtn')) {
       const btn = document.createElement('button');
@@ -843,7 +820,6 @@
       btn.onclick = () => openReels();
     }
 
-    // रील स्क्रीन और मॉडल HTML
     if (!document.getElementById('reelsView')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = `
@@ -862,15 +838,13 @@
       document.body.appendChild(wrap);
     }
 
-    // Studio बटन + Profile व्यूज़ बैज + Profile रील्स टैब जोड़ें
     ensureStudioReelButton();
     ensureAvatarViewWrapper('profileAvatar', 'myTotalStoryViews');
     ensureAvatarViewWrapper('pubAuthorAvatar', 'pubTotalStoryViews');
-    ensureProfileReelsUI('profileWorksGrid', 'myProf');
-    ensureProfileReelsUI('pubAuthorWorksGrid', 'pubProf');
+    ensureOwnProfileReelsUI();
+    ensurePublicAuthorReelsUI();
     setupPageSyncObservers();
 
-    // इवेंट्स
     document.getElementById('reelsBack').onclick = closeReels;
     document.getElementById('addReelBtn').onclick = () => showAddReelModal(false);
     document.getElementById('reelsMuteBtn').onclick = () => {
@@ -888,7 +862,6 @@
       if (e.target.id === 'vfxCloseReelModal') return closeReelModal();
       if (e.target.id === 'vfxPreviewSoundBtn') {
         const s = document.getElementById('vfxReelSound')?.value || 'none';
-        if (s === 'none') return showToast('पहले कोई साउंड इफेक्ट चुनें।');
         audioEngine.preview(s);
         return;
       }
@@ -1000,11 +973,11 @@
       }
     };
 
-    // शुरुआती लोड
     await refreshUserData();
     if (rState.user) {
       updateTotalStoryViewsFor(rState.user.id, 'myTotalStoryViews');
       loadProfileReels(rState.user.id, 'myProf', true);
+      enhanceFollowDrawers();
     }
     rState.sb.auth.onAuthStateChange(() => {
       setTimeout(async () => {
@@ -1012,6 +985,7 @@
         if (rState.user) {
           updateTotalStoryViewsFor(rState.user.id, 'myTotalStoryViews');
           loadProfileReels(rState.user.id, 'myProf', true);
+          enhanceFollowDrawers();
         }
       }, 200);
     });
