@@ -284,47 +284,52 @@
   // -------------------- 4. CLICKABLE REEL CARDS IN CHAT --------------------
   const REEL_TAG_RE = /\[REEL:([0-9a-fA-F-]{8,64})\]/;
 
-  function enhanceChatReelMessages(rootEl) {
-    if (!rootEl) return;
-    const candidates = rootEl.querySelectorAll('.msg, .bubble, .chat-msg, .dm-msg, p, div');
-    candidates.forEach(el => {
-      if (el.dataset.vfxReelEnhanced) return;
-      if (el.children.length > 2) return;
-      const txt = el.textContent || '';
-      const match = txt.match(REEL_TAG_RE);
+  function enhanceChatReelMessages() {
+    if (!document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const matchedNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue;
+      if (!val || !val.includes('[REEL:')) continue;
+      const parent = node.parentElement;
+      if (!parent) continue;
+      const tag = parent.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') continue;
+      if (parent.closest('#reelsView, #reelModalBack')) continue;
+      if (REEL_TAG_RE.test(val)) matchedNodes.push(node);
+    }
+
+    matchedNodes.forEach(textNode => {
+      const match = textNode.nodeValue.match(REEL_TAG_RE);
       if (!match) return;
-
       const reelId = match[1];
-      el.dataset.vfxReelEnhanced = '1';
+      const parent = textNode.parentElement;
+      if (!parent) return;
 
-      // टेक्स्ट से [REEL:...] टैग हटाएँ और क्लिकेबल बटन जोड़ें
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        if (REEL_TAG_RE.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(REEL_TAG_RE, '').trimEnd();
-        }
-      }
+      textNode.nodeValue = textNode.nodeValue.replace(REEL_TAG_RE, '').trimEnd();
 
-      if (!el.querySelector('.vfx-chat-reel-btn')) {
+      if (!parent.querySelector(`.vfx-chat-reel-btn[data-chat-open-reel="${reelId}"]`)) {
+        const wrap = document.createElement('div');
+        wrap.style.marginTop = '6px';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'vfx-chat-reel-btn';
         btn.dataset.chatOpenReel = reelId;
         btn.textContent = '🎬 रील देखें';
-        el.appendChild(document.createElement('br'));
-        el.appendChild(btn);
+        wrap.appendChild(btn);
+        parent.appendChild(wrap);
       }
     });
   }
 
   function setupChatReelObserver() {
-    const chatRoot = document.getElementById('page-chat') || document.getElementById('chatMessages') || document.body;
-    enhanceChatReelMessages(chatRoot);
-
+    enhanceChatReelMessages();
+    let timer = null;
     new MutationObserver(() => {
-      enhanceChatReelMessages(chatRoot);
-    }).observe(chatRoot, { childList: true, subtree: true });
+      clearTimeout(timer);
+      timer = setTimeout(enhanceChatReelMessages, 80);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
     document.addEventListener('click', e => {
       const btn = e.target.closest('[data-chat-open-reel]');
