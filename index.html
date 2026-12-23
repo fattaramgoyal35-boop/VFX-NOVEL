@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d0e17;--panel:#151724;--panel2:#1b1e2d;--text:#f3f2f7;--muted:#a5a6b5;--line:#292c3d;--accent:#d8b46a;--accent2:#f0d69a;--danger:#e77e87;--good:#7cc9a0;--shadow:0 18px 55px #0005;--nav:rgba(18,20,32,.94)}
 :root[data-theme="paper"]{color-scheme:light;--bg:#f5f1e8;--panel:#fffdf8;--panel2:#f0eadf;--text:#29251f;--muted:#766e62;--line:#e4dccf;--accent:#9b7134;--accent2:#74501e;--danger:#b94d55;--good:#31845d;--shadow:0 16px 45px #49391a14;--nav:rgba(255,253,248,.94)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--accent2)}.app{max-width:1100px;margin:auto;padding:0 16px}.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}.brand{font-weight:900;letter-spacing:1.7px;color:var(--accent);font-size:19px}.brand small{display:block;font-size:9px;letter-spacing:4px;color:var(--muted);font-weight:600}.top-actions{display:flex;gap:8px}.iconbtn,.btn,.tab,.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 13px}.iconbtn{width:42px;height:42px;padding:0}.btn.primary{background:var(--accent);color:#1c170e;border-color:var(--accent);font-weight:800}.btn.ghost{background:transparent}.btn.danger{color:var(--danger)}.btn:disabled{opacity:.45;cursor:not-allowed}.page{display:none;padding:22px 0 30px}.page.active{display:block}.hero{padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,var(--panel),var(--panel2));margin:20px 0}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:800}.hero h1{font-size:clamp(25px,5vw,40px);margin:9px 0}.muted{color:var(--muted)}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.book{overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:16px;cursor:pointer;transition:.2s}.book:hover{transform:translateY(-2px)}.cover{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--panel2);display:block}.bookinfo{padding:11px}.bookinfo strong{display:block;line-height:1.35}.bookinfo small{color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.sectionhead h2{font-size:19px;margin:0}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field textarea,.field select,.search{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:12px 13px;outline:none}.field textarea{min-height:110px;resize:vertical}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--accent)}.searchrow{display:grid;grid-template-columns:1fr 155px;gap:9px}.card{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:16px;margin:12px 0}.empty{text-align:center;padding:34px 14px;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}.pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;background:var(--nav);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.navinner{width:min(620px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.navitem{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:7px 2px;font-size:10px}.navitem span{display:block;font-size:19px;margin-bottom:2px}.navitem.active{color:var(--accent);background:var(--panel2)}.navitem.write{color:var(--accent);font-weight:900}.reader{max-width:760px;margin:auto}.readerbar{position:sticky;top:66px;background:var(--bg);padding:10px 0;z-index:5}.progress{height:3px;background:var(--line);border-radius:5px;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--accent)}.readbody{font-family:Georgia,"Noto Serif Devanagari",serif;line-height:1.95;white-space:pre-wrap;font-size:19px;padding:18px 4px;min-height:55vh}.readbody.sepia{background:#efe2c5;color:#453526;padding:22px;border-radius:14px}.readbody.light{background:#fff;color:#222;padding:22px;border-radius:14px}.readbody.dark{background:#11131c;color:#e8e6ed;padding:22px;border-radius:14px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.actions .btn{font-size:12px;padding:9px 11px}.avatar{width:58px;height:58px;border-radius:50%;background:var(--panel2);object-fit:cover;border:1px solid var(--line)}.avatar-large{width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:var(--panel2)}.avatar-preview-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.verified{color:#58a9ef;font-size:13px}.statusstrip{display:flex;gap:10px;overflow:auto;padding:5px 0 12px}.statusbubble{flex:0 0 78px;text-align:center;cursor:pointer}.statusring{width:58px;height:58px;margin:auto;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);background:var(--panel2);font-weight:800}.statusbubble small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;color:var(--muted)}.themegold{background:linear-gradient(140deg,#4b351b,#d7aa50);color:#fff}.thememidnight{background:linear-gradient(140deg,#101b38,#3c4779);color:#fff}.themepaper{background:linear-gradient(140deg,#f8eedb,#c9b18c);color:#463724}.themerose{background:linear-gradient(140deg,#54283d,#d77d9a);color:#fff}.statuscard{min-height:180px;border-radius:18px;padding:22px;display:grid;place-items:center;text-align:center;font-size:21px;white-space:pre-wrap}.thread{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.thread .avatar{width:42px;height:42px}.threadmain{min-width:0;flex:1}.threadmain strong,.threadmain small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.threadmain small{color:var(--muted);margin-top:3px}.chatview{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}.chatview.open{display:flex}.chathead{height:60px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg)}.chatmessages{flex:1;overflow:auto;padding:14px;overscroll-behavior:contain}.msg{max-width:78%;padding:9px 12px;margin:8px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.msg.mine{margin-left:auto;text-align:right;color:var(--accent2)}.msg small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.chatcompose{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}.chatcompose input{flex:1;min-width:0;border:0;background:var(--panel);border-radius:12px;padding:12px;color:var(--text)}.modalback{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modalback.open{display:flex}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}.modal h2{margin:0 0 12px}.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:90;display:none;max-width:90%;font-size:13px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:13px;border-radius:13px;text-align:center}.stat b{display:block;font-size:20px}.stat small{color:var(--muted)}.drawer{display:none;padding:12px;background:var(--panel2);border-radius:12px;margin-top:10px}.drawer.open{display:block}.wordcount{font-size:11px;color:var(--muted);text-align:right}.hidden{display:none!important}.footlink{font-size:12px;color:var(--muted);text-decoration:none}.toast.show{display:block}.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(min-width:700px){.app{padding:0 24px}.page{padding-top:28px}.grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}.hero{padding:34px}}@media(max-width:520px){#storyGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#storyGrid .book{border-radius:12px}#storyGrid .bookinfo{padding:7px}#storyGrid .bookinfo strong{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#storyGrid .bookinfo small{font-size:10px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media(max-width:440px){.searchrow{grid-template-columns:1fr 118px}.top{height:58px}.readerbar{top:58px}.hero{padding:18px}.card{padding:13px}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--accent2)}.app{max-width:1100px;margin:auto;padding:0 16px}.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}.brand{font-weight:900;letter-spacing:1.7px;color:var(--accent);font-size:19px}.brand small{display:block;font-size:9px;letter-spacing:4px;color:var(--muted);font-weight:600}.top-actions{display:flex;gap:8px}.iconbtn,.btn,.tab,.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 13px}.iconbtn{width:42px;height:42px;padding:0}.btn.primary{background:var(--accent);color:#1c170e;border-color:var(--accent);font-weight:800}.btn.ghost{background:transparent}.btn.danger{color:var(--danger)}.btn.sm{padding:7px 11px;font-size:12px;border-radius:10px}.btn:disabled{opacity:.45;cursor:not-allowed}.tab{padding:7px 13px;font-size:12px;border-radius:99px;color:var(--muted)}.tab.active{background:var(--accent);color:#1c170e;border-color:var(--accent);font-weight:800}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}.page{display:none;padding:22px 0 30px}.page.active{display:block}.hero{padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,var(--panel),var(--panel2));margin:20px 0}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:800}.hero h1{font-size:clamp(25px,5vw,40px);margin:9px 0}.muted{color:var(--muted)}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.book{overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:16px;cursor:pointer;transition:.2s}.book:hover{transform:translateY(-2px)}.cover{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--panel2);display:block}.bookinfo{padding:11px}.bookinfo strong{display:block;line-height:1.35}.bookinfo small{color:var(--muted)}.authorlink{color:var(--accent2);cursor:pointer;text-decoration:none;font-weight:600}.authorlink:hover{text-decoration:underline}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.sectionhead h2{font-size:19px;margin:0}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field textarea,.field select,.search{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:12px 13px;outline:none}.field textarea{min-height:110px;resize:vertical}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--accent)}.searchrow{display:grid;grid-template-columns:1fr 155px;gap:9px}.card{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:16px;margin:12px 0}.empty{text-align:center;padding:34px 14px;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}.pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}.pill.good{color:var(--good);border-color:var(--good)}.pill.draft{color:var(--accent);border-color:var(--accent)}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;background:var(--nav);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.navinner{width:min(620px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.navitem{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:7px 2px;font-size:10px}.navitem span{display:block;font-size:19px;margin-bottom:2px}.navitem.active{color:var(--accent);background:var(--panel2)}.navitem.write{color:var(--accent);font-weight:900}.reader{max-width:760px;margin:auto}.readerbar{position:sticky;top:66px;background:var(--bg);padding:10px 0;z-index:5}.progress{height:3px;background:var(--line);border-radius:5px;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--accent)}.readbody{font-family:Georgia,"Noto Serif Devanagari",serif;line-height:1.95;white-space:pre-wrap;font-size:19px;padding:18px 4px;min-height:55vh}.readbody.sepia{background:#efe2c5;color:#453526;padding:22px;border-radius:14px}.readbody.light{background:#fff;color:#222;padding:22px;border-radius:14px}.readbody.dark{background:#11131c;color:#e8e6ed;padding:22px;border-radius:14px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.actions .btn{font-size:12px;padding:9px 11px}.avatar{width:58px;height:58px;border-radius:50%;background:var(--panel2);object-fit:cover;border:1px solid var(--line)}.avatar-large{width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:var(--panel2)}.avatar-preview-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.verified{color:#58a9ef;font-size:13px}.statusstrip{display:flex;gap:10px;overflow:auto;padding:5px 0 12px}.statusbubble{flex:0 0 78px;text-align:center;cursor:pointer}.statusring{width:58px;height:58px;margin:auto;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);background:var(--panel2);font-weight:800}.statusbubble small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;color:var(--muted)}.themegold{background:linear-gradient(140deg,#4b351b,#d7aa50);color:#fff}.thememidnight{background:linear-gradient(140deg,#101b38,#3c4779);color:#fff}.themepaper{background:linear-gradient(140deg,#f8eedb,#c9b18c);color:#463724}.themerose{background:linear-gradient(140deg,#54283d,#d77d9a);color:#fff}.statuscard{min-height:180px;border-radius:18px;padding:22px;display:grid;place-items:center;text-align:center;font-size:21px;white-space:pre-wrap}.thread{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.thread .avatar{width:42px;height:42px}.threadmain{min-width:0;flex:1}.threadmain strong,.threadmain small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.threadmain small{color:var(--muted);margin-top:3px}.chatview{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}.chatview.open{display:flex}.chathead{height:60px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg)}.chatmessages{flex:1;overflow:auto;padding:14px;overscroll-behavior:contain}.msg{max-width:78%;padding:9px 12px;margin:8px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.msg.mine{margin-left:auto;text-align:right;color:var(--accent2)}.msg small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.chatcompose{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}.chatcompose input{flex:1;min-width:0;border:0;background:var(--panel);border-radius:12px;padding:12px;color:var(--text)}.chapterview{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}.chapterview.open{display:flex}.cwhead{min-height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg)}.cwbody{flex:1;display:flex;flex-direction:column;overflow:auto;padding:14px 16px;max-width:780px;width:100%;margin:0 auto}.cwtitle{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font-size:20px;font-weight:700;padding:10px 2px;outline:none;margin-bottom:12px}.cwtitle:focus{border-bottom-color:var(--accent)}.cwtext{flex:1;width:100%;min-height:55vh;border:0;background:transparent;color:var(--text);font-family:Georgia,"Noto Serif Devanagari",serif;font-size:17.5px;line-height:1.95;outline:none;resize:none}.cwfoot{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}.modalback{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}.modalback.open{display:flex}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}.modal h2{margin:0 0 12px}.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:90;display:none;max-width:90%;font-size:13px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:13px;border-radius:13px;text-align:center;border:0;color:var(--text)}.stat b{display:block;font-size:20px}.stat small{color:var(--muted)}.drawer{display:none;padding:12px;background:var(--panel2);border-radius:12px;margin-top:10px}.drawer.open{display:block}.wordcount{font-size:11px;color:var(--muted);text-align:right}.hidden{display:none!important}.footlink{font-size:12px;color:var(--muted);text-decoration:none}.toast.show{display:block}.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(min-width:700px){.app{padding:0 24px}.page{padding-top:28px}.grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}.hero{padding:34px}}@media(max-width:520px){.compact-books{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.compact-books .book{border-radius:12px}.compact-books .bookinfo{padding:7px}.compact-books .bookinfo strong{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.compact-books .bookinfo small{font-size:10px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media(max-width:440px){.searchrow{grid-template-columns:1fr 118px}.top{height:58px}.readerbar{top:58px}.hero{padding:18px}.card{padding:13px}}
 </style>
 </head>
 <body>
@@ -27,32 +27,68 @@
   <div class="hero"><div class="eyebrow">A WORLD OF STORIES</div><h1>हर कहानी की अपनी दुनिया।</h1><p class="muted">नई रचनाएँ खोजें, पढ़ें और अपने पसंदीदा लेखकों से जुड़ें।</p></div>
   <div class="searchrow"><input class="search" id="searchInput" placeholder="कहानी या लेखक खोजें…"><select class="search" id="genreFilter"><option value="">सभी विधाएँ</option><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>अन्य</option></select></div>
   <div class="sectionhead"><h2>लोकप्रिय रचनाएँ</h2><span class="pill" id="storyCount">0 रचनाएँ</span></div>
-  <div class="grid" id="storyGrid"><div class="empty">रचनाएँ लोड हो रही हैं…</div></div>
+  <div class="grid compact-books" id="storyGrid"><div class="empty">रचनाएँ लोड हो रही हैं…</div></div>
   <div class="sectionhead"><h2>लेखक</h2><span class="muted">समुदाय</span></div><div id="authorGrid" class="grid"></div>
 </section>
+
 <section class="page" id="page-studio">
   <div class="sectionhead"><h2>लेखक स्टूडियो</h2><button class="btn primary hidden" id="newStoryBtn">＋ नई रचना</button></div>
   <div class="card"><div class="row between"><div><b>आपकी रचनाएँ</b><div class="muted" style="font-size:12px">ड्राफ्ट और प्रकाशित रचनाएँ</div></div><span class="pill" id="myStoryCount">0</span></div></div>
+  <div class="tabs" id="studioTabs">
+    <button type="button" class="tab active" data-studio-filter="all">सभी</button>
+    <button type="button" class="tab" data-studio-filter="published">प्रकाशित</button>
+    <button type="button" class="tab" data-studio-filter="draft">ड्राफ्ट</button>
+  </div>
   <div id="myStories"></div>
 </section>
+
 <section class="page" id="page-write">
-  <div class="sectionhead"><h2 id="editorHeading">नई रचना</h2><span class="pill">लेखन कक्ष</span></div>
+  <div class="sectionhead"><h2 id="editorHeading">नई रचना</h2><span class="pill" id="editorStatusPill">लेखन कक्ष</span></div>
+  <div class="tabs" id="writeStepTabs">
+    <button type="button" class="tab active" data-write-step="info">1. कहानी की जानकारी</button>
+    <button type="button" class="tab" data-write-step="chapters">2. भाग (Chapters) <span id="chapterTabCount"></span></button>
+  </div>
+
+  <!-- Step 1: Story Setup -->
   <form id="storyForm">
     <input type="hidden" id="storyId">
-    <div class="field"><label>रचना का शीर्षक *</label><input id="storyTitle" required maxlength="120" placeholder="अपनी कहानी का नाम लिखें"></div>
-    <div class="field"><label>लेखक नाम</label><input id="penName" maxlength="60" placeholder="लेखक नाम"></div>
-    <div class="row wrap">
-      <div class="field" style="flex:1;min-width:130px"><label>Genre 1</label><select id="genre1"><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>अन्य</option></select></div>
-      
-      <div class="field" style="flex:1;min-width:130px"><label>भाषा</label><select id="storyLanguage"><option>हिंदी</option><option>English</option><option>अन्य</option></select></div>
+    <div id="writeStepInfo">
+      <div class="field"><label>रचना का शीर्षक *</label><input id="storyTitle" required maxlength="120" placeholder="अपनी कहानी का नाम लिखें"></div>
+      <div class="field"><label>लेखक नाम</label><input id="penName" maxlength="60" placeholder="लेखक नाम"></div>
+      <div class="row wrap">
+        <div class="field" style="flex:1;min-width:130px"><label>विधा (Genre)</label><select id="genre1"><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>अन्य</option></select></div>
+        <div class="field" style="flex:1;min-width:130px"><label>भाषा</label><select id="storyLanguage"><option>हिंदी</option><option>English</option><option>अन्य</option></select></div>
+      </div>
+      <div class="field"><label>कवर फ़ोटो</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="hidden" style="width:112px;aspect-ratio:3/4;object-fit:cover;border-radius:12px" alt="कवर प्रीव्यू"><input id="coverUrl" type="url" placeholder="या कवर URL डालें"></div>
+      <div class="field"><label>सिनॉप्सिस</label><textarea id="synopsis" maxlength="1800" placeholder="अपनी रचना के बारे में लिखें…"></textarea></div>
+      <div class="actions">
+        <button class="btn" type="button" id="saveDraftBtn">ड्राफ्ट सेव करें</button>
+        <button class="btn primary" type="button" id="nextToChaptersBtn">आगे बढ़ें: भाग लिखें →</button>
+      </div>
     </div>
-    <div class="field"><label>कवर फ़ोटो</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="hidden" style="width:112px;aspect-ratio:3/4;object-fit:cover;border-radius:12px" alt="कवर प्रीव्यू"><input id="coverUrl" type="url" placeholder="या कवर URL डालें"></div>
-    <div class="field"><label>सिनॉप्सिस</label><textarea id="synopsis" maxlength="1800" placeholder="अपनी रचना के बारे में लिखें…"></textarea></div>
-    <div class="row wrap"><button class="btn" type="button" id="addChapterBtn">＋ भाग जोड़ें</button><span class="muted" id="chapterSummary">कोई भाग नहीं</span></div><p class="muted" style="font-size:11px">VFX NOVEL पर सभी प्रकाशित भाग अभी पाठकों के लिए निःशुल्क हैं।</p>
-    <div id="chapterEditor"></div>
-    <div class="actions"><button class="btn" type="button" id="saveDraftBtn">ड्राफ्ट में सेव करें</button><button class="btn primary" type="button" id="publishBtn">पब्लिश करें</button></div>
+
+    <!-- Step 2: Chapters List & Publishing -->
+    <div id="writeStepChapters" class="hidden">
+      <div class="card">
+        <div class="row between wrap">
+          <div style="min-width:0">
+            <b id="step2StoryTitle">नई रचना</b>
+            <div class="muted" style="font-size:12px" id="chapterSummary">0 भाग</div>
+          </div>
+          <button class="btn primary sm" type="button" id="addChapterBtn">＋ नया भाग लिखें</button>
+        </div>
+      </div>
+      <p class="muted" style="font-size:11px;margin:4px 0 10px">हर भाग को अलग-अलग ड्राफ्ट या पब्लिश कर सकते हैं। लिखते समय हर 5 सेकंड में ऑटो-सेव होगा।</p>
+      <div id="chapterListWrap"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="backToInfoBtn">← कहानी जानकारी</button>
+        <button class="btn" type="button" id="keepStoryDraftBtn">कहानी ड्राफ्ट रखें</button>
+        <button class="btn primary" type="button" id="publishBtn">पूरी कहानी पब्लिश करें</button>
+      </div>
+    </div>
   </form>
 </section>
+
 <section class="page" id="page-chat">
   <div class="sectionhead"><h2>संदेश</h2><span class="pill">समुदाय</span></div>
   <div class="sectionhead"><h3 style="font-size:15px;margin:0">आज के विचार</h3><button class="btn" id="addStatusBtn">＋ स्टेटस</button></div>
@@ -61,6 +97,7 @@
   <div class="sectionhead"><h3 style="font-size:15px;margin:0">बातचीत</h3></div>
   <div id="threadList"></div>
 </section>
+
 <section class="page" id="page-profile">
   <div class="sectionhead"><h2>प्रोफ़ाइल</h2><button class="btn" id="editProfileBtn">संपादित करें</button></div>
   <div class="card"><div class="row"><img class="avatar" id="profileAvatar" alt="अवतार" data-fallback="avatar"><div style="min-width:0"><b id="profileName">अतिथि लेखक</b> <span class="verified hidden" id="verifiedTick">✓</span><div class="muted" id="profileHandle">@guest</div><div class="muted" id="profileBio" style="font-size:12px;margin-top:4px">अपनी लेखकीय पहचान बनाएँ।</div></div></div>
@@ -69,10 +106,38 @@
   <div class="grid">
     <button class="card" data-goto="studio">📚<br><b>मेरी रचनाएँ</b></button>
     <button class="card" data-goto="earnings">₹<br><b>मोनेटाइजेशन</b></button>
-    
   </div>
-  <p><a class="footlink" href="./privacy.html">Privacy Policy</a></p>
+  <div class="sectionhead"><h2>लेखक की रचनाएँ</h2><span class="pill" id="profileWorksCount">0 रचनाएँ</span></div>
+  <div class="grid compact-books" id="profileWorksGrid"><div class="empty">अभी कोई रचना नहीं।</div></div>
+  <p style="margin-top:20px"><a class="footlink" href="./privacy.html">Privacy Policy</a></p>
 </section>
+
+<!-- Public Author Profile Page (Opens when tapping an author's name on any story or author card) -->
+<section class="page" id="page-author">
+  <div class="sectionhead"><button class="btn sm" id="closeAuthorPage">← वापस</button><span class="pill">लेखक प्रोफ़ाइल</span></div>
+  <div class="card">
+    <div class="row">
+      <img class="avatar" id="pubAuthorAvatar" alt="लेखक" data-fallback="avatar">
+      <div style="min-width:0;flex:1">
+        <b id="pubAuthorName">लेखक</b>
+        <div class="muted" id="pubAuthorHandle">@author</div>
+        <div class="muted" id="pubAuthorBio" style="font-size:12px;margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="statgrid" style="margin-top:14px">
+      <div class="stat"><b id="pubAuthorWorksStat">0</b><small>रचनाएँ</small></div>
+      <div class="stat"><b id="pubAuthorFollowersStat">0</b><small>फ़ॉलोअर्स</small></div>
+      <div class="stat"><b id="pubAuthorFollowingStat">0</b><small>फ़ॉलोइंग</small></div>
+    </div>
+    <div class="actions" id="pubAuthorActions" style="margin-top:14px">
+      <button class="btn primary" id="pubAuthorFollowBtn">＋ Follow</button>
+      <button class="btn" id="pubAuthorMsgBtn">✉ संदेश भेजें</button>
+    </div>
+  </div>
+  <div class="sectionhead"><h2>प्रकाशित रचनाएँ</h2><span class="pill" id="pubAuthorWorksCount">0 रचनाएँ</span></div>
+  <div class="grid compact-books" id="pubAuthorWorksGrid"><div class="empty">रचनाएँ लोड हो रही हैं…</div></div>
+</section>
+
 <section class="page" id="page-settings">
   <div class="sectionhead"><h2>सेटिंग्स</h2></div>
   <div class="card"><div class="row between"><div><b id="loginState">लॉगिन नहीं है</b><div class="muted" id="loginEmail" style="font-size:12px">Google से जुड़ें</div></div><button class="btn primary" id="loginBtn">Google Login</button></div></div>
@@ -83,19 +148,46 @@
   <div class="card"><h3>कनेक्शन</h3><button class="btn" id="connectionBtn">सर्वर कनेक्शन टेस्ट</button><span class="muted" id="connectionResult" style="font-size:12px"></span></div>
   <button class="btn danger" id="logoutBtn">Logout</button>
 </section>
+
 <section class="page" id="page-earnings">
   <div class="sectionhead"><h2>लेखक मोनेटाइजेशन</h2></div>
   <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 28 दिनों में <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>पिछले 28 दिनों के व्यूज़</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
 </section>
 
 <section class="page" id="page-notifications"><div class="sectionhead"><h2>सूचनाएँ</h2><button class="btn" id="markAllRead">सभी पढ़ें</button></div><div id="notificationList"></div></section>
+
 <section class="page" id="page-reader"><div class="reader"><div class="readerbar"><div class="row between"><button class="btn" id="closeReader">← वापस</button><div class="row"><button class="btn" id="fontDown">A−</button><button class="btn" id="fontUp">A+</button></div></div><div class="progress"><i id="readingProgress"></i></div></div><div id="readerMeta" class="card"></div><div class="actions"><button class="btn" id="readerLike">♡ Like</button><button class="btn" id="readerFollow">＋ Follow</button><button class="btn" id="readerShare">↗ Share</button><button class="btn" id="readerComments">Comments</button><select class="btn" id="readerTheme"><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="light">Light</option></select></div><div id="readerContent" class="readbody dark"></div><div class="row between"><button class="btn" id="prevChapter">पिछला भाग</button><button class="btn primary" id="nextChapter">अगला भाग</button></div><div id="commentsPanel" class="card hidden"><h3>टिप्पणियाँ</h3><div class="field"><textarea id="commentInput" placeholder="अपनी प्रतिक्रिया लिखें…"></textarea></div><button class="btn primary" id="sendComment">टिप्पणी भेजें</button><div id="commentsList"></div></div></div></section>
 </main>
 </div>
+
 <nav class="bottomnav" id="bottomNav"><div class="navinner">
 <button class="navitem active" data-page="read"><span>⌂</span>Read</button><button class="navitem" data-page="studio"><span>▤</span>Studio</button><button class="navitem write" data-page="write"><span>＋</span>Write</button><button class="navitem" data-page="chat"><span>✉</span>Chat</button><button class="navitem" data-page="profile"><span>◉</span>Profile</button>
 </div></nav>
+
 <div class="chatview" id="chatView"><header class="chathead"><button class="iconbtn" id="chatBack">←</button><img class="avatar" id="chatAvatar" alt="" data-fallback="avatar"><div style="min-width:0"><b id="chatName">लेखक</b><div class="muted" id="chatSub" style="font-size:11px">संदेश</div></div></header><div class="chatmessages" id="chatMessages"></div><form class="chatcompose" id="chatForm"><input id="chatText" placeholder="संदेश लिखें…" autocomplete="off"><button class="btn primary">भेजें</button></form></div>
+
+<!-- Full-Screen Distraction-Free Chapter Writer -->
+<div class="chapterview" id="chapterView">
+  <header class="cwhead">
+    <div class="row">
+      <button type="button" class="iconbtn" id="cwBack" aria-label="वापस">←</button>
+      <div>
+        <b id="cwHeaderLabel" style="font-size:14px">भाग लिखें</b>
+        <div class="muted" id="cwAutoSaveStatus" style="font-size:11px">ऑटो-सेव तैयार</div>
+      </div>
+    </div>
+    <span class="pill" id="cwWordCount">0 शब्द</span>
+  </header>
+  <div class="cwbody">
+    <input id="cwTitle" class="cwtitle" maxlength="120" placeholder="भाग का शीर्षक लिखें (जैसे: भाग 1 — नई शुरुआत)">
+    <textarea id="cwContent" class="cwtext" placeholder="यहाँ अपनी कहानी लिखना शुरू करें…"></textarea>
+  </div>
+  <footer class="cwfoot">
+    <button type="button" class="btn" id="cwSaveDraftBtn">ड्राफ्ट सेव करें</button>
+    <button type="button" class="btn primary" id="cwPublishBtn">भाग पब्लिश करें</button>
+  </footer>
+</div>
+
 <div class="modalback" id="modalBack"><div class="modal" id="modalBody"></div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -104,64 +196,1171 @@ const SUPABASE_URL='https://tdexmxocxygkghygtfct.supabase.co';
 const SUPABASE_KEY='sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD';
 const VAPID_PUBLIC_KEY='BDcnGD3J1HzcV_wdUeep5DsEti0ilCVheHMy0sS3HO26Qx63n5HyeKfKIMNcqwoF-kS3G-vlYhnSF086BnBxje0';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state={sb:null,user:null,profile:null,hasAuthorRow:false,lastTrackedChapterId:null,stories:[],mine:[],authors:[],currentStory:null,chapters:[],chapterIndex:0,editingChapters:[],chatUser:null,chatChannel:null,refresh:null,toastTimer:null,readerFont:19,readerTheme:'dark',coverObjectUrl:null};
+const state={
+  sb:null,user:null,profile:null,hasAuthorRow:false,lastTrackedChapterId:null,
+  stories:[],mine:[],authors:[],currentStory:null,chapters:[],chapterIndex:0,
+  editingChapters:[],activeChapterKey:null,writeStep:'info',studioFilter:'all',
+  autoSaveTimer:null,viewingAuthorId:null,prevPage:'read',currentPage:'read',
+  chatUser:null,chatChannel:null,refresh:null,toastTimer:null,
+  readerFont:19,readerTheme:'dark',coverObjectUrl:null
+};
+
 function safe(fn,label='UI'){try{return fn()}catch(e){console.error(label,e);return null}}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-function fallbackAvatar(name='VFX'){const initials=(name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'V').toUpperCase();return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="60" fill="#292c3d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="42" fill="#d8b46a">${initials}</text></svg>`)}
+function fallbackAvatar(name='VFX'){const initials=(String(name||'VFX').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'V').toUpperCase();return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="60" fill="#292c3d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="42" fill="#d8b46a">${initials}</text></svg>`)}
 function fallbackCover(title='VFX NOVEL'){return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#171a2a"/><stop offset="1" stop-color="#57452b"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="44%" fill="#d8b46a" text-anchor="middle" font-size="28" font-family="Arial">VFX NOVEL</text><text x="50%" y="55%" fill="#fff" text-anchor="middle" font-size="30">${esc(title).slice(0,24)}</text></svg>`)}
-function showPage(page){if(page==='write'&&!state.user){toast('रचना लिखने के लिए पहले Google Login करें।');page='settings'}safe(()=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('bottomNav').classList.toggle('hidden',page==='reader');if(page==='studio'){loadMine();updateAuthorAccess();}if(page==='chat')loadChatHome();if(page==='profile')renderProfile();if(page==='earnings')loadEarnings();},'navigation')}
+function wordCount(s){return (String(s||'').trim().match(/\S+/g)||[]).length}
+function currentUser(){return state.user?.id||null}
+function getDefaultPenName(){return (state.profile?.pen_name||state.profile?.full_name||state.user?.user_metadata?.full_name||'').trim()}
+
+function showPage(page){
+  if(page==='write'&&!state.user){toast('रचना लिखने के लिए पहले Google Login करें।');page='settings'}
+  safe(()=>{
+    if(state.currentPage!==page&&state.currentPage!=='author'&&state.currentPage!=='reader'){state.prevPage=state.currentPage}
+    state.currentPage=page;
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
+    document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+    $('bottomNav').classList.toggle('hidden',page==='reader'||page==='author');
+    if(page==='studio'){loadMine();updateAuthorAccess();}
+    if(page==='write'){
+      if(!$('storyId').value&&!$('penName').value.trim()){$('penName').value=getDefaultPenName()}
+    }
+    if(page==='chat')loadChatHome();
+    if(page==='profile'){renderProfile();loadProfileStats();}
+    if(page==='earnings')loadEarnings();
+    window.scrollTo({top:0,behavior:'smooth'});
+  },'navigation');
+}
+
 function modal(html){$('modalBody').innerHTML=html;$('modalBack').classList.add('open')}
 function closeModal(){$('modalBack').classList.remove('open');$('modalBody').innerHTML=''}
-function currentUser(){return state.user?.id||null}
-async function db(table,method,query){if(!state.sb)throw Error('Supabase client उपलब्ध नहीं');let q=state.sb.from(table);return await query(q)}
-async function loadStories(){try{const {data,error}=await state.sb.from('stories').select('*').eq('status','published').or('is_hidden.is.null,is_hidden.eq.false').order('published_at',{ascending:false}).limit(60);if(error)throw error;state.stories=data||[];renderStories()}catch(e){console.error(e);$('storyGrid').innerHTML='<div class="empty">रचनाएँ लोड नहीं हो सकीं। Supabase schema/RLS जाँचें।</div>'}}
-function renderStories(){safe(()=>{const term=$('searchInput').value.toLowerCase(),genre=$('genreFilter').value;const rows=state.stories.filter(s=>(!genre||s.genre===genre)&&(!term||`${s.title} ${s.pen_name} ${s.synopsis}`.toLowerCase().includes(term)));$('storyCount').textContent=rows.length+' रचनाएँ';$('storyGrid').innerHTML=rows.length?rows.map(s=>`<article class="book" data-story="${esc(s.id)}"><img class="cover" src="${esc(s.cover_url||fallbackCover(s.title))}" alt="${esc(s.title)}" data-fallback="cover"><div class="bookinfo"><strong>${esc(s.title)}</strong><small>${esc(s.pen_name||'अनाम लेखक')} · ${esc(s.genre||'अन्य')}</small></div></article>`).join(''):'<div class="empty">अभी इस फ़िल्टर में कोई रचना नहीं है।</div>';},'renderStories')}
-async function loadAuthors(){try{const {data,error}=await state.sb.rpc('list_public_authors');if(error)throw error;state.authors=data||[];$('authorGrid').innerHTML=state.authors.slice(0,12).map(a=>`<div class="card row" data-author="${esc(a.user_id)}"><img class="avatar" src="${esc(a.avatar_url||fallbackAvatar(a.pen_name))}" data-fallback="avatar" alt=""><div><b>${esc(a.pen_name||a.full_name||'लेखक')}</b><div class="muted" style="font-size:11px">@${esc(a.username||'author')}</div></div></div>`).join('')||'<div class="empty">लेखक सूची उपलब्ध नहीं।</div>'}catch(e){console.warn('authors',e)}}
-async function openStory(id){try{const story=state.stories.find(s=>String(s.id)===String(id));if(!story)return;state.currentStory=story;state.lastTrackedChapterId=null;const {data,error}=await state.sb.from('chapters').select('*').eq('story_id',id).eq('status','published').order('chapter_number');if(error)throw error;state.chapters=data||[];if(!state.chapters.length){toast('इस रचना में अभी प्रकाशित भाग नहीं हैं।');return}state.chapterIndex=0;renderReader();showPage('reader');loadReaderSocial()}catch(e){console.error(e);toast('रचना खोलने में समस्या हुई।')}}
-function renderReader(){safe(()=>{const s=state.currentStory,c=state.chapters[state.chapterIndex];if(c&&state.lastTrackedChapterId!==c.id){state.lastTrackedChapterId=c.id;state.sb.rpc('increment_chapter_views',{p_story_id:s.id,p_chapter_id:c.id}).then(r=>{if(r.error)return state.sb.rpc('increment_story_views',{p_story_id:s.id})}).catch(()=>state.sb.rpc('increment_story_views',{p_story_id:s.id}).catch(()=>{}))}$('readerMeta').innerHTML=`<div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2><div class="muted">लेखक: #${esc(s.pen_name||'लेखक')} · भाग ${state.chapterIndex+1}/${state.chapters.length}</div><p class="muted">${esc(s.synopsis||'')}</p>`;$('readerContent').textContent=c.content||'';$('readerContent').style.fontSize=state.readerFont+'px';$('readerContent').className='readbody '+state.readerTheme;$('readerMeta').dataset.chapter=c.id;$('prevChapter').disabled=state.chapterIndex===0;$('nextChapter').disabled=state.chapterIndex>=state.chapters.length-1;$('readingProgress').style.width=((state.chapterIndex+1)/state.chapters.length*100)+'%';},'reader')}
-async function loadReaderSocial(){const s=state.currentStory;if(!s)return;const uid=currentUser();if(!uid)return;try{const [{data:l},{data:f}]=await Promise.all([state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid).maybeSingle(),state.sb.from('follows').select('id').eq('follower_id',uid).eq('following_id',s.author_id).maybeSingle()]);$('readerLike').textContent=l?'♥ Liked':'♡ Like';$('readerFollow').textContent=f?'✓ Following':'＋ Follow'}catch(e){console.warn(e)}}
-async function loadComments(){const s=state.currentStory;try{const {data,error}=await state.sb.from('story_comments').select('*').eq('story_id',s.id).order('created_at',{ascending:true}).limit(100);if(error)throw error;$('commentsList').innerHTML=(data||[]).map(c=>`<div class="card"><b>#${esc(c.author_name||'पाठक')}</b><p>${esc(c.content)}</p>${c.parent_id?'<small class="muted">उत्तर</small>':''}<button class="btn" data-reply="${esc(c.id)}">Reply</button></div>`).join('')||'<p class="muted">अभी कोई टिप्पणी नहीं।</p>'}catch(e){toast('टिप्पणियाँ लोड नहीं हुईं।')}}
-async function toggleLike(){const uid=currentUser(),s=state.currentStory;if(!uid)return toast('पहले लॉगिन करें।');try{const {data}=await state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid).maybeSingle();const res=data?await state.sb.from('story_likes').delete().eq('id',data.id):await state.sb.from('story_likes').insert({story_id:s.id,user_id:uid});if(res.error)throw res.error;loadReaderSocial()}catch(e){toast('Like अपडेट नहीं हुआ।')}}
-async function toggleFollow(){const uid=currentUser(),s=state.currentStory;if(!uid)return toast('पहले लॉगिन करें।');if(uid===s.author_id)return toast('आप स्वयं को फ़ॉलो नहीं कर सकते।');try{const {data}=await state.sb.from('follows').select('id').eq('follower_id',uid).eq('following_id',s.author_id).maybeSingle();const res=data?await state.sb.from('follows').delete().eq('id',data.id):await state.sb.from('follows').insert({follower_id:uid,following_id:s.author_id});if(res.error)throw res.error;loadReaderSocial()}catch(e){toast('Follow अपडेट नहीं हुआ।')}}
-function newChapter(ch={}){const id='ch_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);state.editingChapters.push({...ch,_key:id});renderChapterEditor()}
-function renderChapterEditor(){safe(()=>{$('chapterSummary').textContent=state.editingChapters.length+' भाग';$('chapterEditor').innerHTML=state.editingChapters.map((c,i)=>`<div class="card" data-chapter-card="${c._key}"><div class="row between"><b>भाग ${i+1}</b><button type="button" class="btn danger" data-remove-chapter="${c._key}">हटाएँ</button></div><div class="field"><label>भाग का शीर्षक</label><input data-ch-title="${c._key}" value="${esc(c.title||'')}" placeholder="भाग का नाम"></div><div class="field"><label>भाग की सामग्री</label><textarea data-ch-content="${c._key}" rows="8" placeholder="यहाँ लिखें…">${esc(c.content||'')}</textarea><div class="wordcount" data-wordcount="${c._key}">${wordCount(c.content||'')} शब्द</div></div></div>`).join('')},'chapter editor')}
-function wordCount(s){return (s.trim().match(/\S+/g)||[]).length}
-function collectChapters(){return state.editingChapters.map(c=>({...c,title:document.querySelector(`[data-ch-title="${c._key}"]`)?.value||'',content:document.querySelector(`[data-ch-content="${c._key}"]`)?.value||''}))}
-function resetEditor(){ $('storyForm').reset();$('storyId').value='';$('chapterEditor').innerHTML='';$('coverPreview').classList.add('hidden');state.editingChapters=[];state.coverObjectUrl&&URL.revokeObjectURL(state.coverObjectUrl);state.coverObjectUrl=null;$('editorHeading').textContent='नई रचना';$('chapterSummary').textContent='कोई भाग नहीं'}
-async function editStory(id){try{const {data,error}=await state.sb.from('stories').select('*').eq('id',id).single();if(error)throw error;const {data:chs,error:ce}=await state.sb.from('chapters').select('*').eq('story_id',id).order('chapter_number');if(ce)throw ce;resetEditor();$('storyId').value=data.id;$('storyTitle').value=data.title||'';$('penName').value=data.pen_name||'';$('genre1').value=data.genre||'अन्य';$('storyLanguage').value=data.language||'हिंदी';$('coverUrl').value=data.cover_url||'';$('synopsis').value=data.synopsis||'';state.editingChapters=(chs||[]).map(c=>({...c,_key:'ch_'+c.id}));renderChapterEditor();$('editorHeading').textContent='रचना संपादित करें';showPage('write')}catch(e){toast('रचना नहीं खुली।')}}
-async function uploadCover(file){if(!file)return $('coverUrl').value.trim();if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('केवल JPG, PNG या WebP फ़ाइल स्वीकार है।');if(file.size>5*1024*1024)throw Error('कवर 5 MB से छोटा होना चाहिए।');if(!state.user)throw Error('कवर अपलोड के लिए लॉगिन करें।');const path=`${state.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;let bucket='book-covers';let {error}=await state.sb.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});if(error){bucket='story-covers';const retry=await state.sb.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});if(retry.error)throw error;}const {data}=state.sb.storage.from(bucket).getPublicUrl(path);return data.publicUrl}
-async function saveStory(publish){const uid=currentUser();if(!uid)return toast('रचना सेव करने के लिए Google Login करें।');const title=$('storyTitle').value.trim();if(!title)return toast('शीर्षक लिखें।');const chs=collectChapters();if(publish&&!chs.some(c=>c.title.trim()&&c.content.trim()))return toast('पब्लिश करने से पहले कम-से-कम एक भाग जोड़ें।');try{const file=$('coverFile').files[0],cover=await uploadCover(file);const payload={author_id:uid,title,pen_name:$('penName').value.trim()||state.profile?.pen_name||'लेखक',genre:$('genre1').value,language:$('storyLanguage').value,synopsis:$('synopsis').value.trim(),cover_url:cover||$('coverUrl').value.trim()||null,status:publish?'published':'draft',is_free:true,is_premium:false,price_paise:0,updated_at:new Date().toISOString()};if(publish)payload.published_at=new Date().toISOString();let storyId=$('storyId').value;let res;if(storyId)res=await state.sb.from('stories').update(payload).eq('id',storyId).eq('author_id',uid).select('id').single();else res=await state.sb.from('stories').insert(payload).select('id').single();if(res.error)throw res.error;storyId=res.data.id;const keepIds=chs.filter(c=>c.id).map(c=>c.id);const {data:oldChapters,error:oldErr}=await state.sb.from('chapters').select('id').eq('story_id',storyId);if(oldErr)throw oldErr;const removed=(oldChapters||[]).filter(x=>!keepIds.includes(x.id)).map(x=>x.id);if(removed.length){const {error:delErr}=await state.sb.from('chapters').delete().in('id',removed);if(delErr)throw delErr;}for(let i=0;i<chs.length;i++){const c=chs[i];if(!c.title.trim()&&!c.content.trim())continue;const cp={story_id:storyId,user_id:uid,chapter_number:i+1,title:c.title.trim()||`भाग ${i+1}`,content:c.content,word_count:wordCount(c.content),status:publish?'published':'draft',is_free_preview:true,updated_at:new Date().toISOString()};let cr;if(c.id)cr=await state.sb.from('chapters').update(cp).eq('id',c.id).eq('user_id',uid);else cr=await state.sb.from('chapters').insert(cp);if(cr.error)throw cr.error;}toast(publish?'रचना प्रकाशित हो गई।':'ड्राफ्ट सेव हो गया।');resetEditor();await loadMine();await loadStories();showPage('studio')}catch(e){console.error(e);toast(e.message||'सेव नहीं हुआ। RLS/schema जाँचें।')}}
-async function loadMine(){if(!state.user){$('myStories').innerHTML='<div class="empty">अपनी रचनाएँ देखने के लिए लॉगिन करें।</div>';return}try{const {data,error}=await state.sb.from('stories').select('*').eq('author_id',state.user.id).order('updated_at',{ascending:false});if(error)throw error;state.mine=data||[];$('myStoryCount').textContent=state.mine.length;$('myStories').innerHTML=state.mine.map(s=>`<div class="card row between"><div style="min-width:0"><b>${esc(s.title)}</b><div class="muted" style="font-size:11px">${esc(s.status)} · ${Number(s.views||0)} views</div></div><div class="row"><button class="btn" data-edit-story="${esc(s.id)}">Edit</button><button class="btn danger" data-delete-story="${esc(s.id)}">×</button></div></div>`).join('')||'<div class="empty">अभी कोई रचना नहीं। नई रचना लिखें।</div>'}catch(e){$('myStories').innerHTML='<div class="empty">रचनाएँ लोड नहीं हुईं।</div>'}}
-async function deleteStory(id){if(!confirm('क्या यह रचना और उसके भाग हटाने हैं?'))return;try{const {error}=await state.sb.from('stories').delete().eq('id',id).eq('author_id',state.user.id);if(error)throw error;toast('रचना हटाई गई।');loadMine()}catch(e){toast('हटाया नहीं जा सका।')}}
-async function saveProfile(){if(!state.user)return toast('पहले लॉगिन करें।');const typedUsername=$('settingsUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');const username=typedUsername||`${(state.user.email||'author').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,18)||'author'}_${state.user.id.slice(0,6)}`;const payload={user_id:state.user.id,pen_name:$('settingsPen').value.trim()||'लेखक',username,full_name:$('settingsFullName').value.trim(),primary_language:$('settingsLanguage').value,bio:$('settingsBio').value.trim(),agreed_terms:$('termsCheck').checked,updated_at:new Date().toISOString()};try{const {error}=await state.sb.from('authors').upsert(payload,{onConflict:'user_id'});if(error)throw error;state.profile={...state.profile,...payload};state.hasAuthorRow=true;await state.sb.from('profiles').upsert({id:state.user.id,avatar_url:state.profile.avatar_url||null,full_name:payload.full_name,pen_name:payload.pen_name,username:payload.username,account_type:'author',is_author:true},{onConflict:'id'});renderProfile();toast('प्रोफ़ाइल सेव हो गई।')}catch(e){toast('प्रोफ़ाइल सेव नहीं हुई: '+e.message)}}
-async function loadProfile(){if(!state.user){state.profile=null;state.hasAuthorRow=false;renderProfile();return}try{const [{data,error},{data:profileData,error:profileError}]=await Promise.all([state.sb.from('authors').select('*').eq('user_id',state.user.id).maybeSingle(),state.sb.from('profiles').select('*').eq('id',state.user.id).maybeSingle()]);if(error)throw error;if(profileError)console.warn('reader profile',profileError);state.hasAuthorRow=!!data;state.profile={...(profileData||{}),...(data||{}),user_id:state.user.id,pen_name:data?.pen_name||profileData?.pen_name||state.user.user_metadata?.full_name||'लेखक',full_name:data?.full_name||profileData?.full_name||state.user.user_metadata?.full_name||'',bio:data?.bio||profileData?.bio||'',avatar_url:data?.avatar_url??profileData?.avatar_url??state.user.user_metadata?.avatar_url??null};if(data&&!data.avatar_url&&profileData?.avatar_url){await state.sb.from('authors').update({avatar_url:profileData.avatar_url}).eq('user_id',state.user.id);state.profile.avatar_url=profileData.avatar_url}$('settingsPen').value=state.profile.pen_name||'';$('settingsUsername').value=state.profile.username||'';$('settingsFullName').value=state.profile.full_name||'';$('settingsLanguage').value=state.profile.primary_language||'हिंदी';$('settingsBio').value=state.profile.bio||'';$('termsCheck').checked=!!state.profile.agreed_terms;renderProfile()}catch(e){console.warn('profile',e)}}
-async function renderProfile(){safe(()=>{const p=state.profile||{},u=state.user,name=p.pen_name||p.full_name||u?.user_metadata?.full_name||'अतिथि लेखक';$('profileName').textContent=name;$('profileHandle').textContent='@'+(p.username||'guest');$('profileBio').textContent=p.bio||'अपनी लेखकीय पहचान बनाएँ।';const av=p.avatar_url!==undefined?(p.avatar_url||fallbackAvatar(name)):(u?.user_metadata?.avatar_url||fallbackAvatar(name));$('profileAvatar').src=av;$('settingsAvatarPreview').src=av;$('loginState').textContent=u?'लॉगिन है':'लॉगिन नहीं है';$('loginEmail').textContent=u?.email||'Google से जुड़ें';$('loginBtn').textContent=u?'लॉगिन है':'Google Login';$('verifiedTick').classList.add('hidden')},'profile')}
-async function ensureAuthorRecord(){if(!state.user||state.hasAuthorRow)return;try{const raw=(state.profile?.pen_name||state.user.user_metadata?.full_name||'लेखक').trim();const base=(state.user.email||'author').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'')||'author';const payload={user_id:state.user.id,pen_name:raw,username:state.profile?.username||`${base}_${state.user.id.slice(0,6)}`,full_name:state.profile?.full_name||state.user.user_metadata?.full_name||null,bio:state.profile?.bio||'',avatar_url:state.profile?.avatar_url||null,primary_language:state.profile?.primary_language||'हिंदी',agreed_terms:!!state.profile?.agreed_terms,monetization_status:'not_applied',updated_at:new Date().toISOString()};const {error}=await state.sb.from('authors').upsert(payload,{onConflict:'user_id'});if(error)throw error;state.hasAuthorRow=true;state.profile={...(state.profile||{}),...payload};await state.sb.from('profiles').upsert({id:state.user.id,avatar_url:payload.avatar_url,full_name:payload.full_name,pen_name:payload.pen_name,username:payload.username,account_type:'author',is_author:true},{onConflict:'id'});await loadProfile()}catch(e){console.warn('author profile creation',e);toast('लेखक प्रोफ़ाइल नहीं बन सकी: '+e.message)}} function updateAuthorAccess(){$('newStoryBtn').classList.toggle('hidden',!state.user);}
-function storagePathFromPublicUrl(url,bucket){try{const marker=`/storage/v1/object/public/${bucket}/`;const i=url.indexOf(marker);return i>=0?decodeURIComponent(url.slice(i+marker.length)):null}catch{return null}}
-async function uploadAvatar(){if(!state.user)return toast('पहले Google Login करें।');const file=$('avatarFile').files?.[0];if(!file)return toast('पहले फ़ोटो चुनें।');if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('केवल JPG, PNG या WebP फ़ोटो चुनें।');if(file.size>3*1024*1024)return toast('फ़ोटो 3 MB से छोटी रखें।');try{const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=`${state.user.id}/avatar`; const {error:upErr}=await state.sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(upErr)throw upErr;const {data}=state.sb.storage.from('avatars').getPublicUrl(path);const url=data.publicUrl;const {error:pErr}=await state.sb.from('profiles').upsert({id:state.user.id,avatar_url:url,full_name:state.profile?.full_name||state.user.user_metadata?.full_name||null,pen_name:state.profile?.pen_name||null,username:state.profile?.username||null,updated_at:new Date().toISOString()},{onConflict:'id'});if(pErr)throw pErr;if(state.hasAuthorRow){const {error:aErr}=await state.sb.from('authors').update({avatar_url:url,updated_at:new Date().toISOString()}).eq('user_id',state.user.id);if(aErr)throw aErr}state.profile={...state.profile,avatar_url:url};$('avatarFile').value='';renderProfile();await loadAuthors();toast('प्रोफ़ाइल फ़ोटो अपडेट हो गई।')}catch(e){console.error(e);toast('फ़ोटो अपलोड नहीं हुई: '+e.message)}}
-async function removeAvatar(){if(!state.user)return toast('पहले Google Login करें।');try{const {error:pErr}=await state.sb.from('profiles').update({avatar_url:'',updated_at:new Date().toISOString()}).eq('id',state.user.id);if(pErr)throw pErr;if(state.hasAuthorRow){const {error}=await state.sb.from('authors').update({avatar_url:'',updated_at:new Date().toISOString()}).eq('user_id',state.user.id);if(error)throw error}state.profile={...state.profile,avatar_url:''};renderProfile();await loadAuthors();toast('प्रोफ़ाइल फ़ोटो हटा दी गई।')}catch(e){toast('फ़ोटो नहीं हटाई गई: '+e.message)}}
+
+// -------------------- READ / LIBRARY --------------------
+async function loadStories(){
+  try{
+    const {data,error}=await state.sb.from('stories').select('*').eq('status','published').or('is_hidden.is.null,is_hidden.eq.false').order('published_at',{ascending:false}).limit(60);
+    if(error)throw error;
+    state.stories=data||[];
+    renderStories();
+  }catch(e){
+    console.error(e);
+    $('storyGrid').innerHTML='<div class="empty">रचनाएँ लोड नहीं हो सकीं। Supabase schema/RLS जाँचें।</div>';
+  }
+}
+
+function renderBookCardHtml(s,showStatus=false){
+  const statusTag=showStatus?` · ${esc(s.status==='published'?'प्रकाशित':'ड्राफ्ट')}`:'';
+  return `<article class="book" data-story="${esc(s.id)}">
+    <img class="cover" src="${esc(s.cover_url||fallbackCover(s.title))}" alt="${esc(s.title)}" data-fallback="cover">
+    <div class="bookinfo">
+      <strong>${esc(s.title)}</strong>
+      <small><span class="authorlink" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'अनाम लेखक')}</span>${statusTag}</small>
+    </div>
+  </article>`;
+}
+
+function renderStories(){
+  safe(()=>{
+    const term=$('searchInput').value.toLowerCase(),genre=$('genreFilter').value;
+    const rows=state.stories.filter(s=>(!genre||s.genre===genre)&&(!term||`${s.title} ${s.pen_name} ${s.synopsis}`.toLowerCase().includes(term)));
+    $('storyCount').textContent=rows.length+' रचनाएँ';
+    $('storyGrid').innerHTML=rows.length?rows.map(s=>renderBookCardHtml(s,false)).join(''):'<div class="empty">अभी इस फ़िल्टर में कोई रचना नहीं है।</div>';
+  },'renderStories');
+}
+
+async function loadAuthors(){
+  try{
+    const {data,error}=await state.sb.rpc('list_public_authors');
+    if(error)throw error;
+    state.authors=data||[];
+    $('authorGrid').innerHTML=state.authors.slice(0,12).map(a=>`<div class="card row" style="cursor:pointer" data-open-author="${esc(a.user_id)}"><img class="avatar" src="${esc(a.avatar_url||fallbackAvatar(a.pen_name))}" data-fallback="avatar" alt=""><div><b>${esc(a.pen_name||a.full_name||'लेखक')}</b><div class="muted" style="font-size:11px">@${esc(a.username||'author')}</div></div></div>`).join('')||'<div class="empty">लेखक सूची उपलब्ध नहीं।</div>';
+  }catch(e){console.warn('authors',e)}
+}
+
+// -------------------- PUBLIC AUTHOR PROFILE --------------------
+async function openAuthorProfile(authorId){
+  if(!authorId)return;
+  if(state.user&&String(authorId)===String(state.user.id)){
+    showPage('profile');
+    return;
+  }
+  state.viewingAuthorId=authorId;
+  showPage('author');
+  $('pubAuthorWorksGrid').innerHTML='<div class="empty">रचनाएँ लोड हो रही हैं…</div>';
+  try{
+    const cached=state.authors.find(a=>String(a.user_id)===String(authorId));
+    const [{data:authorRow},{data:storiesData},{count:followersCount},{count:followingCount},{data:isFollowingRow}]=await Promise.all([
+      state.sb.from('authors').select('*').eq('user_id',authorId).maybeSingle(),
+      state.sb.from('stories').select('*').eq('author_id',authorId).eq('status','published').or('is_hidden.is.null,is_hidden.eq.false').order('published_at',{ascending:false}),
+      state.sb.from('follows').select('id',{count:'exact',head:true}).eq('following_id',authorId),
+      state.sb.from('follows').select('id',{count:'exact',head:true}).eq('follower_id',authorId),
+      state.user?state.sb.from('follows').select('id').eq('follower_id',state.user.id).eq('following_id',authorId).maybeSingle():Promise.resolve({data:null})
+    ]);
+    const info=authorRow||cached||{};
+    const name=info.pen_name||info.full_name||'लेखक';
+    const storiesList=storiesData||[];
+    $('pubAuthorName').textContent=name;
+    $('pubAuthorHandle').textContent='@'+(info.username||'author');
+    $('pubAuthorBio').textContent=info.bio||'VFX NOVEL लेखक';
+    $('pubAuthorAvatar').src=info.avatar_url||fallbackAvatar(name);
+    $('pubAuthorWorksStat').textContent=String(storiesList.length);
+    $('pubAuthorFollowersStat').textContent=String(followersCount||0);
+    $('pubAuthorFollowingStat').textContent=String(followingCount||0);
+    $('pubAuthorWorksCount').textContent=storiesList.length+' रचनाएँ';
+    $('pubAuthorFollowBtn').textContent=isFollowingRow?'✓ Following':'＋ Follow';
+    $('pubAuthorFollowBtn').dataset.authorId=authorId;
+    $('pubAuthorMsgBtn').dataset.authorId=authorId;
+    $('pubAuthorMsgBtn').dataset.authorName=name;
+    $('pubAuthorWorksGrid').innerHTML=storiesList.length
+      ?storiesList.map(s=>renderBookCardHtml(s,false)).join('')
+      :'<div class="empty">इस लेखक की अभी कोई प्रकाशित रचना नहीं है।</div>';
+  }catch(e){
+    console.error(e);
+    toast('लेखक प्रोफ़ाइल लोड नहीं हो सकी।');
+  }
+}
+
+async function togglePublicAuthorFollow(){
+  const uid=currentUser(),aid=state.viewingAuthorId;
+  if(!uid)return toast('पहले लॉगिन करें।');
+  if(!aid||uid===aid)return;
+  try{
+    const {data}=await state.sb.from('follows').select('id').eq('follower_id',uid).eq('following_id',aid).maybeSingle();
+    const res=data
+      ?await state.sb.from('follows').delete().eq('id',data.id)
+      :await state.sb.from('follows').insert({follower_id:uid,following_id:aid});
+    if(res.error)throw res.error;
+    openAuthorProfile(aid);
+    loadProfileStats();
+  }catch(e){toast('Follow अपडेट नहीं हुआ।')}
+}
+
+// -------------------- READER --------------------
+async function openStory(id){
+  try{
+    let story=state.stories.find(s=>String(s.id)===String(id))||state.mine.find(s=>String(s.id)===String(id));
+    if(!story){
+      const {data:sRow}=await state.sb.from('stories').select('*').eq('id',id).maybeSingle();
+      story=sRow;
+    }
+    if(!story)return;
+    state.currentStory=story;
+    state.lastTrackedChapterId=null;
+    const {data,error}=await state.sb.from('chapters').select('*').eq('story_id',id).eq('status','published').order('chapter_number');
+    if(error)throw error;
+    state.chapters=data||[];
+    if(!state.chapters.length){toast('इस रचना में अभी प्रकाशित भाग नहीं हैं।');return}
+    state.chapterIndex=0;
+    renderReader();
+    showPage('reader');
+    loadReaderSocial();
+  }catch(e){console.error(e);toast('रचना खोलने में समस्या हुई।')}
+}
+
+function renderReader(){
+  safe(()=>{
+    const s=state.currentStory,c=state.chapters[state.chapterIndex];
+    if(c&&state.lastTrackedChapterId!==c.id){
+      state.lastTrackedChapterId=c.id;
+      state.sb.rpc('increment_chapter_views',{p_story_id:s.id,p_chapter_id:c.id}).then(r=>{
+        if(r.error)return state.sb.rpc('increment_story_views',{p_story_id:s.id});
+      }).catch(()=>state.sb.rpc('increment_story_views',{p_story_id:s.id}).catch(()=>{}));
+    }
+    $('readerMeta').innerHTML=`<div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2><div class="muted">लेखक: <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'लेखक')}</button> · भाग ${state.chapterIndex+1}/${state.chapters.length}</div><p class="muted">${esc(s.synopsis||'')}</p>`;
+    $('readerContent').textContent=c.content||'';
+    $('readerContent').style.fontSize=state.readerFont+'px';
+    $('readerContent').className='readbody '+state.readerTheme;
+    $('readerMeta').dataset.chapter=c.id;
+    $('prevChapter').disabled=state.chapterIndex===0;
+    $('nextChapter').disabled=state.chapterIndex>=state.chapters.length-1;
+    $('readingProgress').style.width=((state.chapterIndex+1)/state.chapters.length*100)+'%';
+  },'reader');
+}
+
+async function loadReaderSocial(){
+  const s=state.currentStory;if(!s)return;
+  const uid=currentUser();if(!uid)return;
+  try{
+    const [{data:l},{data:f}]=await Promise.all([
+      state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid).maybeSingle(),
+      state.sb.from('follows').select('id').eq('follower_id',uid).eq('following_id',s.author_id).maybeSingle()
+    ]);
+    $('readerLike').textContent=l?'♥ Liked':'♡ Like';
+    $('readerFollow').textContent=f?'✓ Following':'＋ Follow';
+  }catch(e){console.warn(e)}
+}
+
+async function loadComments(){
+  const s=state.currentStory;
+  try{
+    const {data,error}=await state.sb.from('story_comments').select('*').eq('story_id',s.id).order('created_at',{ascending:true}).limit(100);
+    if(error)throw error;
+    $('commentsList').innerHTML=(data||[]).map(c=>`<div class="card"><b>#${esc(c.author_name||'पाठक')}</b><p>${esc(c.content)}</p>${c.parent_id?'<small class="muted">उत्तर</small>':''}<button class="btn sm" data-reply="${esc(c.id)}">Reply</button></div>`).join('')||'<p class="muted">अभी कोई टिप्पणी नहीं।</p>';
+  }catch(e){toast('टिप्पणियाँ लोड नहीं हुईं।')}
+}
+
+async function toggleLike(){
+  const uid=currentUser(),s=state.currentStory;
+  if(!uid)return toast('पहले लॉगिन करें।');
+  try{
+    const {data}=await state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid).maybeSingle();
+    const res=data?await state.sb.from('story_likes').delete().eq('id',data.id):await state.sb.from('story_likes').insert({story_id:s.id,user_id:uid});
+    if(res.error)throw res.error;
+    loadReaderSocial();
+  }catch(e){toast('Like अपडेट नहीं हुआ।')}
+}
+
+async function toggleFollow(){
+  const uid=currentUser(),s=state.currentStory;
+  if(!uid)return toast('पहले लॉगिन करें।');
+  if(uid===s.author_id)return toast('आप स्वयं को फ़ॉलो नहीं कर सकते।');
+  try{
+    const {data}=await state.sb.from('follows').select('id').eq('follower_id',uid).eq('following_id',s.author_id).maybeSingle();
+    const res=data?await state.sb.from('follows').delete().eq('id',data.id):await state.sb.from('follows').insert({follower_id:uid,following_id:s.author_id});
+    if(res.error)throw res.error;
+    loadReaderSocial();
+  }catch(e){toast('Follow अपडेट नहीं हुआ।')}
+}
+
+// -------------------- 2-STEP WRITER STUDIO & FULL-SCREEN CHAPTER WRITER --------------------
+function setWriteStep(step){
+  state.writeStep=step==='chapters'?'chapters':'info';
+  $('writeStepInfo').classList.toggle('hidden',state.writeStep!=='info');
+  $('writeStepChapters').classList.toggle('hidden',state.writeStep!=='chapters');
+  document.querySelectorAll('[data-write-step]').forEach(b=>b.classList.toggle('active',b.dataset.writeStep===state.writeStep));
+  if(state.writeStep==='chapters'){
+    $('step2StoryTitle').textContent=$('storyTitle').value.trim()||'नई रचना';
+    renderChapterList();
+  }
+}
+
+function resetEditor(){
+  $('storyForm').reset();
+  $('storyId').value='';
+  $('penName').value=getDefaultPenName();
+  $('coverPreview').classList.add('hidden');
+  state.editingChapters=[];
+  state.activeChapterKey=null;
+  state.coverObjectUrl&&URL.revokeObjectURL(state.coverObjectUrl);
+  state.coverObjectUrl=null;
+  $('editorHeading').textContent='नई रचना';
+  $('editorStatusPill').textContent='लेखन कक्ष';
+  setWriteStep('info');
+  renderChapterList();
+}
+
+function renderChapterList(){
+  safe(()=>{
+    const count=state.editingChapters.length;
+    $('chapterSummary').textContent=count?`${count} भाग`:'अभी कोई भाग नहीं जोड़ा गया';
+    $('chapterTabCount').textContent=count?`(${count})`:'';
+    if(!count){
+      $('chapterListWrap').innerHTML='<div class="empty">अभी कोई भाग नहीं है। ऊपर <b>＋ नया भाग लिखें</b> दबाकर पहला अध्याय लिखें।</div>';
+      return;
+    }
+    $('chapterListWrap').innerHTML=state.editingChapters.map((c,i)=>{
+      const st=c.status==='published'?'published':'draft';
+      const stLabel=st==='published'?'प्रकाशित':'ड्राफ्ट';
+      const wc=wordCount(c.content||'');
+      return `<div class="card row between wrap" data-ch-row="${esc(c._key)}">
+        <div style="min-width:0;flex:1">
+          <b>भाग ${i+1}: ${esc(c.title||'बिना शीर्षक')}</b>
+          <div class="muted" style="font-size:11px;margin-top:3px">${wc} शब्द · <span class="pill ${st==='published'?'good':'draft'}" style="padding:1px 7px;font-size:10px">${stLabel}</span></div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn sm primary" data-open-cw="${esc(c._key)}">लिखें / एडिट</button>
+          <button type="button" class="btn sm danger" data-remove-chapter="${esc(c._key)}">×</button>
+        </div>
+      </div>`;
+    }).join('');
+  },'renderChapterList');
+}
+
+function autoSaveStorageKey(storyId,chKey){
+  return `vfx_autosave_${storyId||'new'}_${chKey||'ch'}`;
+}
+
+function saveLocalChapterAutoSave(){
+  if(!state.activeChapterKey)return;
+  const storyId=$('storyId').value||'new';
+  const key=autoSaveStorageKey(storyId,state.activeChapterKey);
+  try{
+    localStorage.setItem(key,JSON.stringify({
+      title:$('cwTitle').value,
+      content:$('cwContent').value,
+      ts:Date.now()
+    }));
+    const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    $('cwAutoSaveStatus').textContent=`ऑटो-सेव · ${now}`;
+  }catch(e){}
+}
+
+function clearLocalChapterAutoSave(storyId,chKey){
+  try{localStorage.removeItem(autoSaveStorageKey(storyId||'new',chKey))}catch(e){}
+}
+
+function openChapterWriter(chKey){
+  let ch=state.editingChapters.find(c=>c._key===chKey);
+  if(!ch){
+    const num=state.editingChapters.length+1;
+    ch={_key:'ch_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),title:`भाग ${num}`,content:'',status:'draft'};
+    state.editingChapters.push(ch);
+  }
+  state.activeChapterKey=ch._key;
+  const idx=state.editingChapters.findIndex(c=>c._key===ch._key)+1;
+  $('cwHeaderLabel').textContent=`भाग ${idx}`;
+
+  let titleVal=ch.title||'';
+  let contentVal=ch.content||'';
+  const storyId=$('storyId').value||'new';
+  try{
+    const raw=localStorage.getItem(autoSaveStorageKey(storyId,ch._key));
+    if(raw){
+      const saved=JSON.parse(raw);
+      if(saved&&(saved.content!==contentVal||saved.title!==titleVal)&&(saved.content||'').trim().length>(contentVal||'').trim().length){
+        titleVal=saved.title??titleVal;
+        contentVal=saved.content??contentVal;
+        toast('अधूरा लिखा हुआ ऑटो-सेव से वापस आ गया।');
+      }
+    }
+  }catch(e){}
+
+  $('cwTitle').value=titleVal;
+  $('cwContent').value=contentVal;
+  $('cwWordCount').textContent=wordCount(contentVal)+' शब्द';
+  $('cwAutoSaveStatus').textContent=ch.status==='published'?'प्रकाशित भाग':'ड्राफ्ट भाग';
+  $('chapterView').classList.add('open');
+  $('bottomNav').classList.add('hidden');
+  clearInterval(state.autoSaveTimer);
+  state.autoSaveTimer=setInterval(saveLocalChapterAutoSave,5000);
+}
+
+function closeChapterWriter(){
+  if(state.activeChapterKey){
+    const ch=state.editingChapters.find(c=>c._key===state.activeChapterKey);
+    if(ch){
+      ch.title=$('cwTitle').value.trim()||ch.title;
+      ch.content=$('cwContent').value;
+    }
+    saveLocalChapterAutoSave();
+  }
+  clearInterval(state.autoSaveTimer);
+  state.autoSaveTimer=null;
+  state.activeChapterKey=null;
+  $('chapterView').classList.remove('open');
+  $('bottomNav').classList.remove('hidden');
+  renderChapterList();
+}
+
+async function uploadCover(file){
+  if(!file)return $('coverUrl').value.trim();
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('केवल JPG, PNG या WebP फ़ाइल स्वीकार है।');
+  if(file.size>5*1024*1024)throw Error('कवर 5 MB से छोटा होना चाहिए।');
+  if(!state.user)throw Error('कवर अपलोड के लिए लॉगिन करें।');
+  const path=`${state.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+  let bucket='book-covers';
+  let {error}=await state.sb.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});
+  if(error){
+    bucket='story-covers';
+    const retry=await state.sb.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});
+    if(retry.error)throw error;
+  }
+  const {data}=state.sb.storage.from(bucket).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+async function ensureStoryMetadataSaved(forceStatus=null){
+  const uid=currentUser();
+  if(!uid)throw Error('रचना सेव करने के लिए Google Login करें।');
+  const title=$('storyTitle').value.trim();
+  if(!title)throw Error('पहले कहानी का शीर्षक लिखें।');
+  const file=$('coverFile').files[0];
+  const cover=await uploadCover(file);
+  if(cover){$('coverUrl').value=cover;$('coverFile').value=''}
+  let storyId=$('storyId').value;
+  const existing=state.mine.find(s=>String(s.id)===String(storyId));
+  const targetStatus=forceStatus||(existing?.status==='published'?'published':'draft');
+  const payload={
+    author_id:uid,
+    title,
+    pen_name:$('penName').value.trim()||getDefaultPenName()||'लेखक',
+    genre:$('genre1').value,
+    language:$('storyLanguage').value,
+    synopsis:$('synopsis').value.trim(),
+    cover_url:cover||$('coverUrl').value.trim()||null,
+    status:targetStatus,
+    is_free:true,
+    is_premium:false,
+    price_paise:0,
+    updated_at:new Date().toISOString()
+  };
+  if(targetStatus==='published'&&!existing?.published_at)payload.published_at=new Date().toISOString();
+  let res;
+  if(storyId)res=await state.sb.from('stories').update(payload).eq('id',storyId).eq('author_id',uid).select('id,status').single();
+  else res=await state.sb.from('stories').insert(payload).select('id,status').single();
+  if(res.error)throw res.error;
+  $('storyId').value=res.data.id;
+  $('editorStatusPill').textContent=res.data.status==='published'?'प्रकाशित':'ड्राफ्ट';
+  return res.data.id;
+}
+
+async function saveSingleChapter(publishChapter){
+  const uid=currentUser();
+  if(!uid)return toast('पहले Google Login करें।');
+  const chKey=state.activeChapterKey;
+  const ch=state.editingChapters.find(c=>c._key===chKey);
+  if(!ch)return;
+  const title=$('cwTitle').value.trim();
+  const content=$('cwContent').value.trim();
+  if(!content)return toast('कृपया भाग की सामग्री लिखें।');
+
+  $('cwSaveDraftBtn').disabled=true;
+  $('cwPublishBtn').disabled=true;
+  try{
+    const storyId=await ensureStoryMetadataSaved(publishChapter?'published':null);
+    const idx=state.editingChapters.findIndex(c=>c._key===chKey);
+    const cp={
+      story_id:storyId,
+      user_id:uid,
+      chapter_number:idx+1,
+      title:title||`भाग ${idx+1}`,
+      content,
+      word_count:wordCount(content),
+      status:publishChapter?'published':'draft',
+      is_free_preview:true,
+      updated_at:new Date().toISOString()
+    };
+    let cr;
+    if(ch.id){
+      cr=await state.sb.from('chapters').update(cp).eq('id',ch.id).eq('user_id',uid).select('id').single();
+    }else{
+      cr=await state.sb.from('chapters').insert(cp).select('id').single();
+    }
+    if(cr.error)throw cr.error;
+    ch.id=cr.data.id;
+    ch.title=cp.title;
+    ch.content=cp.content;
+    ch.status=cp.status;
+    clearLocalChapterAutoSave(storyId,chKey);
+    clearLocalChapterAutoSave('new',chKey);
+    $('cwAutoSaveStatus').textContent=publishChapter?'प्रकाशित हो गया ✓':'ड्राफ्ट सेव हो गया ✓';
+    toast(publishChapter?'भाग प्रकाशित हो गया।':'भाग ड्राफ्ट में सेव हो गया।');
+    await loadMine();
+    if(publishChapter)loadStories();
+    closeChapterWriter();
+  }catch(e){
+    console.error(e);
+    toast(e.message||'भाग सेव नहीं हुआ।');
+  }finally{
+    $('cwSaveDraftBtn').disabled=false;
+    $('cwPublishBtn').disabled=false;
+  }
+}
+
+async function removeChapterByKey(chKey){
+  const ch=state.editingChapters.find(c=>c._key===chKey);
+  if(!ch)return;
+  if(!confirm(`क्या "${ch.title||'यह भाग'}" हटाना है?`))return;
+  try{
+    if(ch.id&&state.user){
+      const {error}=await state.sb.from('chapters').delete().eq('id',ch.id).eq('user_id',state.user.id);
+      if(error)throw error;
+    }
+    clearLocalChapterAutoSave($('storyId').value||'new',chKey);
+    state.editingChapters=state.editingChapters.filter(c=>c._key!==chKey);
+    renderChapterList();
+    toast('भाग हटा दिया गया।');
+  }catch(e){toast('भाग नहीं हटाया जा सका।')}
+}
+
+async function saveWholeStory(publishAll){
+  const uid=currentUser();
+  if(!uid)return toast('पहले Google Login करें।');
+  if(publishAll&&!state.editingChapters.some(c=>(c.content||'').trim())){
+    return toast('पब्लिश करने से पहले कम-से-कम एक भाग लिखें।');
+  }
+  try{
+    const storyId=await ensureStoryMetadataSaved(publishAll?'published':'draft');
+    for(let i=0;i<state.editingChapters.length;i++){
+      const c=state.editingChapters[i];
+      if(!(c.title||'').trim()&&!(c.content||'').trim())continue;
+      const cp={
+        story_id:storyId,
+        user_id:uid,
+        chapter_number:i+1,
+        title:(c.title||'').trim()||`भाग ${i+1}`,
+        content:c.content||'',
+        word_count:wordCount(c.content||''),
+        status:publishAll?'published':(c.status||'draft'),
+        is_free_preview:true,
+        updated_at:new Date().toISOString()
+      };
+      if(c.id){
+        const {error}=await state.sb.from('chapters').update(cp).eq('id',c.id).eq('user_id',uid);
+        if(error)throw error;
+      }else{
+        const {data,error}=await state.sb.from('chapters').insert(cp).select('id').single();
+        if(error)throw error;
+        c.id=data.id;
+      }
+      c.status=cp.status;
+      clearLocalChapterAutoSave(storyId,c._key);
+    }
+    toast(publishAll?'पूरी कहानी प्रकाशित हो गई।':'कहानी ड्राफ्ट में सेव हो गई।');
+    await loadMine();
+    await loadStories();
+    showPage('studio');
+  }catch(e){
+    console.error(e);
+    toast(e.message||'सेव नहीं हुआ।');
+  }
+}
+
+async function editStory(id,targetStep='info'){
+  try{
+    const {data,error}=await state.sb.from('stories').select('*').eq('id',id).single();
+    if(error)throw error;
+    const {data:chs,error:ce}=await state.sb.from('chapters').select('*').eq('story_id',id).order('chapter_number');
+    if(ce)throw ce;
+    resetEditor();
+    $('storyId').value=data.id;
+    $('storyTitle').value=data.title||'';
+    $('penName').value=data.pen_name||getDefaultPenName();
+    $('genre1').value=data.genre||'अन्य';
+    $('storyLanguage').value=data.language||'हिंदी';
+    $('coverUrl').value=data.cover_url||'';
+    if(data.cover_url){$('coverPreview').src=data.cover_url;$('coverPreview').classList.remove('hidden')}
+    $('synopsis').value=data.synopsis||'';
+    $('editorHeading').textContent=data.title||'रचना संपादित करें';
+    $('editorStatusPill').textContent=data.status==='published'?'प्रकाशित':'ड्राफ्ट';
+    state.editingChapters=(chs||[]).map(c=>({...c,_key:'ch_'+c.id}));
+    renderChapterList();
+    showPage('write');
+    setWriteStep(targetStep);
+  }catch(e){toast('रचना नहीं खुली।')}
+}
+
+// -------------------- STUDIO LIST --------------------
+async function loadMine(){
+  if(!state.user){
+    $('myStories').innerHTML='<div class="empty">अपनी रचनाएँ देखने के लिए लॉगिन करें।</div>';
+    return;
+  }
+  try{
+    const {data,error}=await state.sb.from('stories').select('*').eq('author_id',state.user.id).order('updated_at',{ascending:false});
+    if(error)throw error;
+    state.mine=data||[];
+    renderStudioStories();
+    renderOwnProfileWorks();
+  }catch(e){
+    $('myStories').innerHTML='<div class="empty">रचनाएँ लोड नहीं हुईं।</div>';
+  }
+}
+
+function renderStudioStories(){
+  safe(()=>{
+    const f=state.studioFilter;
+    const list=state.mine.filter(s=>f==='all'||(f==='published'?s.status==='published':s.status!=='published'));
+    $('myStoryCount').textContent=String(state.mine.length);
+    $('myStories').innerHTML=list.length?list.map(s=>{
+      const isPub=s.status==='published';
+      return `<div class="card">
+        <div class="row between wrap" style="margin-bottom:10px">
+          <div style="min-width:0;flex:1">
+            <b>${esc(s.title)}</b>
+            <div class="muted" style="font-size:11px;margin-top:3px"><span class="pill ${isPub?'good':'draft'}" style="padding:1px 7px;font-size:10px">${isPub?'प्रकाशित':'ड्राफ्ट'}</span> · ${Number(s.views||0)} views</div>
+          </div>
+          <button class="btn sm danger" data-delete-story="${esc(s.id)}" aria-label="हटाएँ">×</button>
+        </div>
+        <div class="row wrap">
+          <button class="btn sm primary" data-manage-chapters="${esc(s.id)}">＋ भाग लिखें</button>
+          <button class="btn sm" data-edit-story="${esc(s.id)}">जानकारी एडिट</button>
+        </div>
+      </div>`;
+    }).join(''):'<div class="empty">इस श्रेणी में अभी कोई रचना नहीं।</div>';
+  },'renderStudioStories');
+}
+
+function renderOwnProfileWorks(){
+  safe(()=>{
+    const grid=$('profileWorksGrid'),cnt=$('profileWorksCount');
+    if(!grid)return;
+    const list=state.mine||[];
+    if(cnt)cnt.textContent=list.length+' रचनाएँ';
+    grid.innerHTML=list.length
+      ?list.map(s=>renderBookCardHtml(s,true)).join('')
+      :'<div class="empty">अभी कोई रचना नहीं। + Write से लिखना शुरू करें।</div>';
+  },'renderOwnProfileWorks');
+}
+
+async function deleteStory(id){
+  if(!confirm('क्या यह रचना और उसके भाग हटाने हैं?'))return;
+  try{
+    const {error}=await state.sb.from('stories').delete().eq('id',id).eq('author_id',state.user.id);
+    if(error)throw error;
+    toast('रचना हटाई गई।');
+    await loadMine();
+    await loadStories();
+  }catch(e){toast('हटाया नहीं जा सका।')}
+}
+
+// -------------------- PROFILE & AVATAR --------------------
+async function saveProfile(){
+  if(!state.user)return toast('पहले लॉगिन करें।');
+  const typedUsername=$('settingsUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  const username=typedUsername||`${(state.user.email||'author').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,18)||'author'}_${state.user.id.slice(0,6)}`;
+  const payload={user_id:state.user.id,pen_name:$('settingsPen').value.trim()||'लेखक',username,full_name:$('settingsFullName').value.trim(),primary_language:$('settingsLanguage').value,bio:$('settingsBio').value.trim(),agreed_terms:$('termsCheck').checked,updated_at:new Date().toISOString()};
+  try{
+    const {error}=await state.sb.from('authors').upsert(payload,{onConflict:'user_id'});
+    if(error)throw error;
+    state.profile={...state.profile,...payload};
+    state.hasAuthorRow=true;
+    await state.sb.from('profiles').upsert({id:state.user.id,avatar_url:state.profile.avatar_url||null,full_name:payload.full_name,pen_name:payload.pen_name,username:payload.username,account_type:'author',is_author:true},{onConflict:'id'});
+    renderProfile();
+    toast('प्रोफ़ाइल सेव हो गई।');
+  }catch(e){toast('प्रोफ़ाइल सेव नहीं हुई: '+e.message)}
+}
+
+async function loadProfile(){
+  if(!state.user){state.profile=null;state.hasAuthorRow=false;renderProfile();return}
+  try{
+    const [{data,error},{data:profileData,error:profileError}]=await Promise.all([
+      state.sb.from('authors').select('*').eq('user_id',state.user.id).maybeSingle(),
+      state.sb.from('profiles').select('*').eq('id',state.user.id).maybeSingle()
+    ]);
+    if(error)throw error;
+    if(profileError)console.warn('reader profile',profileError);
+    state.hasAuthorRow=!!data;
+    state.profile={...(profileData||{}),...(data||{}),user_id:state.user.id,pen_name:data?.pen_name||profileData?.pen_name||state.user.user_metadata?.full_name||'लेखक',full_name:data?.full_name||profileData?.full_name||state.user.user_metadata?.full_name||'',bio:data?.bio||profileData?.bio||'',avatar_url:data?.avatar_url??profileData?.avatar_url??state.user.user_metadata?.avatar_url??null};
+    if(data&&!data.avatar_url&&profileData?.avatar_url){
+      await state.sb.from('authors').update({avatar_url:profileData.avatar_url}).eq('user_id',state.user.id);
+      state.profile.avatar_url=profileData.avatar_url;
+    }
+    $('settingsPen').value=state.profile.pen_name||'';
+    $('settingsUsername').value=state.profile.username||'';
+    $('settingsFullName').value=state.profile.full_name||'';
+    $('settingsLanguage').value=state.profile.primary_language||'हिंदी';
+    $('settingsBio').value=state.profile.bio||'';
+    $('termsCheck').checked=!!state.profile.agreed_terms;
+    if(!$('storyId').value&&!$('penName').value.trim())$('penName').value=getDefaultPenName();
+    renderProfile();
+  }catch(e){console.warn('profile',e)}
+}
+
+async function renderProfile(){
+  safe(()=>{
+    const p=state.profile||{},u=state.user,name=p.pen_name||p.full_name||u?.user_metadata?.full_name||'अतिथि लेखक';
+    $('profileName').textContent=name;
+    $('profileHandle').textContent='@'+(p.username||'guest');
+    $('profileBio').textContent=p.bio||'अपनी लेखकीय पहचान बनाएँ।';
+    const av=p.avatar_url!==undefined?(p.avatar_url||fallbackAvatar(name)):(u?.user_metadata?.avatar_url||fallbackAvatar(name));
+    $('profileAvatar').src=av;
+    $('settingsAvatarPreview').src=av;
+    $('loginState').textContent=u?'लॉगिन है':'लॉगिन नहीं है';
+    $('loginEmail').textContent=u?.email||'Google से जुड़ें';
+    $('loginBtn').textContent=u?'लॉगिन है':'Google Login';
+    $('verifiedTick').classList.add('hidden');
+    renderOwnProfileWorks();
+  },'profile');
+}
+
+async function ensureAuthorRecord(){
+  if(!state.user||state.hasAuthorRow)return;
+  try{
+    const raw=(state.profile?.pen_name||state.user.user_metadata?.full_name||'लेखक').trim();
+    const base=(state.user.email||'author').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'')||'author';
+    const payload={user_id:state.user.id,pen_name:raw,username:state.profile?.username||`${base}_${state.user.id.slice(0,6)}`,full_name:state.profile?.full_name||state.user.user_metadata?.full_name||null,bio:state.profile?.bio||'',avatar_url:state.profile?.avatar_url||null,primary_language:state.profile?.primary_language||'हिंदी',agreed_terms:!!state.profile?.agreed_terms,monetization_status:'not_applied',updated_at:new Date().toISOString()};
+    const {error}=await state.sb.from('authors').upsert(payload,{onConflict:'user_id'});
+    if(error)throw error;
+    state.hasAuthorRow=true;
+    state.profile={...(state.profile||{}),...payload};
+    await state.sb.from('profiles').upsert({id:state.user.id,avatar_url:payload.avatar_url,full_name:payload.full_name,pen_name:payload.pen_name,username:payload.username,account_type:'author',is_author:true},{onConflict:'id'});
+    await loadProfile();
+  }catch(e){console.warn('author profile creation',e)}
+}
+
+function updateAuthorAccess(){$('newStoryBtn').classList.toggle('hidden',!state.user)}
+
+async function uploadAvatar(){
+  if(!state.user)return toast('पहले Google Login करें।');
+  const file=$('avatarFile').files?.[0];
+  if(!file)return toast('पहले फ़ोटो चुनें।');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('केवल JPG, PNG या WebP फ़ोटो चुनें।');
+  if(file.size>3*1024*1024)return toast('फ़ोटो 3 MB से छोटी रखें।');
+  try{
+    const path=`${state.user.id}/avatar`;
+    const {error:upErr}=await state.sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+    if(upErr)throw upErr;
+    const {data}=state.sb.storage.from('avatars').getPublicUrl(path);
+    const url=data.publicUrl+'?t='+Date.now();
+    const {error:pErr}=await state.sb.from('profiles').upsert({id:state.user.id,avatar_url:url,full_name:state.profile?.full_name||state.user.user_metadata?.full_name||null,pen_name:state.profile?.pen_name||null,username:state.profile?.username||null,updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(pErr)throw pErr;
+    if(state.hasAuthorRow){
+      const {error:aErr}=await state.sb.from('authors').update({avatar_url:url,updated_at:new Date().toISOString()}).eq('user_id',state.user.id);
+      if(aErr)throw aErr;
+    }
+    state.profile={...state.profile,avatar_url:url};
+    $('avatarFile').value='';
+    renderProfile();
+    await loadAuthors();
+    toast('प्रोफ़ाइल फ़ोटो अपडेट हो गई।');
+  }catch(e){console.error(e);toast('फ़ोटो अपलोड नहीं हुई: '+e.message)}
+}
+
+async function removeAvatar(){
+  if(!state.user)return toast('पहले Google Login करें।');
+  try{
+    const {error:pErr}=await state.sb.from('profiles').update({avatar_url:'',updated_at:new Date().toISOString()}).eq('id',state.user.id);
+    if(pErr)throw pErr;
+    if(state.hasAuthorRow){
+      const {error}=await state.sb.from('authors').update({avatar_url:'',updated_at:new Date().toISOString()}).eq('user_id',state.user.id);
+      if(error)throw error;
+    }
+    state.profile={...state.profile,avatar_url:''};
+    renderProfile();
+    await loadAuthors();
+    toast('प्रोफ़ाइल फ़ोटो हटा दी गई।');
+  }catch(e){toast('फ़ोटो नहीं हटाई गई: '+e.message)}
+}
+
 function avatarFor(uid,name){const a=state.authors.find(x=>String(x.user_id)===String(uid));return a?.avatar_url||fallbackAvatar(name)}
-async function loadProfileStats(){if(!state.user)return;try{const uid=state.user.id;const [{data:wRows},{data:fRows},{data:fgRows}]=await Promise.all([state.sb.from('stories').select('id,title,status').eq('author_id',uid).order('updated_at',{ascending:false}),state.sb.from('follows').select('follower_id').eq('following_id',uid),state.sb.from('follows').select('following_id').eq('follower_id',uid)]);const w=wRows||[],f=fRows||[],fg=fgRows||[];$('statWorks').textContent=w.length;$('statFollowers').textContent=f.length;$('statFollowing').textContent=fg.length;if($('worksDrawer'))$('worksDrawer').innerHTML=w.length?w.map(s=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(s.title)}</span><small class="muted">${esc(s.status)}</small></div>`).join(''):'<span class="muted">अभी कोई रचना नहीं।</span>';const nameOf=id=>{const a=state.authors.find(x=>String(x.user_id)===String(id));return a?(a.pen_name||a.full_name||'लेखक'):'पाठक'};if($('followersDrawer'))$('followersDrawer').innerHTML=f.length?f.map(r=>`<div style="padding:5px 0">${esc(nameOf(r.follower_id))}</div>`).join(''):'<span class="muted">अभी कोई फ़ॉलोअर नहीं।</span>';if($('followingDrawer'))$('followingDrawer').innerHTML=fg.length?fg.map(r=>`<div style="padding:5px 0">${esc(nameOf(r.following_id))}</div>`).join(''):'<span class="muted">आपने अभी किसी को फ़ॉलो नहीं किया।</span>'}catch(e){console.warn(e)}}
-async function loadEarnings(){if(!state.user){$('viewsValue').textContent='0 / 2,000';$('followersValue').textContent='0 / 100';$('monetizationStatus').textContent='लॉगिन आवश्यक';$('applyMonetizationBtn').disabled=true;if($('monetizationHint'))$('monetizationHint').textContent='पहले Google Login करें।';return}try{const uid=state.user.id;const since=new Date(Date.now()-28*864e5).toISOString();const [{count:followers},{count:views}]=await Promise.all([state.sb.from('follows').select('id',{count:'exact',head:true}).eq('following_id',uid),state.sb.from('story_views').select('id',{count:'exact',head:true}).eq('author_id',uid).gte('viewed_at',since)]);const v=Number(views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';$('viewsValue').textContent=v+' / 2,000';$('followersValue').textContent=f+' / 100';$('monetizationStatus').textContent=st;const eligible=v>=2000&&f>=100&&['not_applied','rejected'].includes(st);$('applyMonetizationBtn').disabled=!eligible;if($('monetizationHint'))$('monetizationHint').textContent=st==='pending'?'आपका आवेदन समीक्षा में है।':['approved','active'].includes(st)?'आपका मोनेटाइजेशन सक्रिय है।':eligible?'आप आवेदन के लिए पात्र हैं।':`पात्रता के लिए ${Math.max(0,2000-v)} व्यूज़ और ${Math.max(0,100-f)} फ़ॉलोअर्स और चाहिए।`}catch(e){toast('मोनेटाइजेशन की जानकारी उपलब्ध नहीं।');console.warn(e)}}
-async function applyMonetization(){if(!state.user)return toast('पहले लॉगिन करें।');if(!state.hasAuthorRow)return toast('पहले लेखक प्रोफ़ाइल सेव करें।');if(!['not_applied','rejected'].includes(state.profile?.monetization_status||'not_applied'))return toast('आपका आवेदन पहले से दर्ज है।');try{const {error}=await state.sb.from('authors').update({monetization_status:'pending',monetization_applied_at:new Date().toISOString()}).eq('user_id',state.user.id);if(error)throw error;state.profile.monetization_status='pending';$('monetizationStatus').textContent='pending';$('applyMonetizationBtn').disabled=true;if($('monetizationHint'))$('monetizationHint').textContent='आपका आवेदन समीक्षा में है।';toast('मोनेटाइजेशन आवेदन भेज दिया गया है।')}catch(e){toast('आवेदन नहीं भेजा: '+e.message)}}
-async function loadNotifications(){if(!state.user)return;try{const {data,error}=await state.sb.from('notifications').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(50);if(error)throw error;const unread=(data||[]).filter(n=>!n.is_read).length;$('notifBadge').textContent=unread?unread:'';$('notificationList').innerHTML=(data||[]).map(n=>`<div class="card"><b>${esc(n.actor_name||'VFX NOVEL')}</b><p>${esc(n.message||n.type)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?` <button class="btn" data-read-notif="${esc(n.id)}">पढ़ें</button>`:''}</div>`).join('')||'<div class="empty">कोई सूचना नहीं।</div>'}catch(e){console.warn(e)}}
-async function markAllRead(){if(!state.user)return;try{const {error}=await state.sb.from('notifications').update({is_read:true}).eq('user_id',state.user.id).eq('is_read',false);if(error)throw error;loadNotifications()}catch(e){toast('अपडेट नहीं हुआ।')}}
-async function loadStatuses(){try{const {data,error}=await state.sb.from('author_statuses').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30);if(error)throw error;$('statusStrip').innerHTML=(data||[]).map(s=>`<div class="statusbubble" data-view-status="${esc(s.id)}"><div class="statusring">${esc((s.author_name||'?')[0])}</div><small>${esc(s.author_name)}</small></div>`).join('')||'<span class="muted">अभी कोई स्टेटस नहीं।</span>'}catch(e){$('statusStrip').innerHTML='<span class="muted">स्टेटस उपलब्ध नहीं।</span>'}}
-function statusModal(){if(!state.user)return toast('स्टेटस लगाने के लिए लॉगिन करें।');modal(`<h2>नया स्टेटस</h2><div class="field"><label>शायरी / विचार</label><textarea id="statusText" maxlength="300" placeholder="अपने शब्द लिखें…"></textarea></div><div class="field"><label>थीम</label><select id="statusTheme"><option value="gold">Gold</option><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="rose">Rose</option></select></div><div class="actions"><button class="btn primary" id="saveStatus">स्टेटस लगाएँ</button><button class="btn" id="cancelModal">रद्द करें</button></div>`)}
-async function saveStatus(){const text=$('statusText').value.trim();if(!text)return toast('कुछ लिखें।');try{const {error}=await state.sb.from('author_statuses').insert({user_id:state.user.id,author_name:state.profile?.pen_name||'लेखक',shayari_text:text,theme:$('statusTheme').value});if(error)throw error;closeModal();loadStatuses();toast('स्टेटस 24 घंटे के लिए लगा दिया गया।')}catch(e){toast('स्टेटस नहीं लगा: '+e.message)}}
-async function viewStatus(id){try{const {data,error}=await state.sb.from('author_statuses').select('*').eq('id',id).single();if(error)throw error;const mine=data.user_id===currentUser();modal(`<div class="statuscard theme${esc(data.theme||'gold')}"><div><small>${esc(data.author_name)}</small><p>${esc(data.shayari_text)}</p><small>24 घंटे में समाप्त</small></div></div><div class="actions">${mine?`<button class="btn danger" id="deleteStatus" data-id="${esc(id)}">स्टेटस हटाएँ</button>`:`<button class="btn primary" id="replyStatus" data-id="${esc(data.user_id)}" data-name="${esc(data.author_name)}">चैट में जवाब दें</button>`}<button class="btn" id="cancelModal">बंद करें</button></div>`)}catch(e){toast('स्टेटस नहीं खुला।')}}
-async function deleteStatus(id){try{const {error}=await state.sb.from('author_statuses').delete().eq('id',id).eq('user_id',state.user.id);if(error)throw error;closeModal();loadStatuses()}catch(e){toast('स्टेटस नहीं हटाया।')}}
-async function loadChatHome(){await loadStatuses();if(!state.user){$('threadList').innerHTML='<div class="empty">चैट के लिए लॉगिन करें।</div>';return}try{const uid=state.user.id;const {data,error}=await state.sb.from('direct_messages').select('*').or(`sender_id.eq.${uid},receiver_id.eq.${uid}`).order('created_at',{ascending:false}).limit(100);if(error)throw error;const map=new Map();(data||[]).forEach(m=>{const other=m.sender_id===uid?m.receiver_id:m.sender_id;if(!map.has(other))map.set(other,{id:other,name:m.sender_id===uid?m.receiver_name:m.sender_name,msg:m})});$('threadList').innerHTML=[...map.values()].map(t=>`<div class="thread" data-open-chat="${esc(t.id)}" data-chat-name="${esc(t.name||'लेखक')}"><img class="avatar" src="${esc(avatarFor(t.id,t.name))}" alt=""><div class="threadmain"><strong>${esc(t.name||'लेखक')}</strong><small>${esc(t.msg.content)}</small></div><small class="muted">${new Date(t.msg.created_at).toLocaleDateString()}</small></div>`).join('')||'<div class="empty">अभी कोई बातचीत नहीं। किसी लेखक की प्रोफ़ाइल से बातचीत शुरू करें।</div>'}catch(e){$('threadList').innerHTML='<div class="empty">चैट लोड नहीं हुई।</div>'}}
-async function openChat(uid,name){if(!state.user)return toast('पहले लॉगिन करें।');state.chatUser={id:uid,name};$('chatName').textContent=name;$('chatAvatar').src=avatarFor(uid,name);$('chatView').classList.add('open');$('bottomNav').classList.add('hidden');await loadMessages();if(state.chatChannel)state.sb.removeChannel(state.chatChannel);state.chatChannel=state.sb.channel('dm-'+[state.user.id,uid].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},payload=>{const m=payload.new;if((m.sender_id===uid&&m.receiver_id===state.user.id)||(m.sender_id===state.user.id&&m.receiver_id===uid))loadMessages()}).subscribe();clearInterval(state.refresh);state.refresh=setInterval(loadMessages,10000)}
-async function loadMessages(){if(!state.chatUser||!state.user)return;try{const uid=state.user.id,other=state.chatUser.id;const {data,error}=await state.sb.from('direct_messages').select('*').or(`and(sender_id.eq.${uid},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${uid})`).order('created_at',{ascending:true}).limit(200);if(error)throw error;$('chatMessages').innerHTML=(data||[]).map(m=>`<div class="msg ${m.sender_id===uid?'mine':''}">${esc(m.content)}<small>${new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} ${m.sender_id===uid?(m.is_read?'✓✓':'✓'):''}</small></div>`).join('');$('chatMessages').scrollTop=$('chatMessages').scrollHeight;await state.sb.from('direct_messages').update({is_read:true}).eq('sender_id',other).eq('receiver_id',uid).eq('is_read',false)}catch(e){console.warn('messages',e)}}
-async function sendMessage(text){const t=text.trim(),uid=currentUser();if(!t||!uid||!state.chatUser)return;try{const {error}=await state.sb.from('direct_messages').insert({sender_id:uid,receiver_id:state.chatUser.id,sender_name:state.profile?.pen_name||'लेखक',receiver_name:state.chatUser.name,content:t,is_read:false});if(error)throw error;$('chatText').value='';loadMessages()}catch(e){toast('संदेश नहीं भेजा: '+e.message)}}
-async function searchAuthors(term){if(!term.trim())return loadChatHome();try{const {data,error}=await state.sb.rpc('list_public_authors');if(error)throw error;const rows=(data||[]).filter(a=>(a.pen_name||a.full_name||'').toLowerCase().includes(term.toLowerCase())|| (a.username||'').toLowerCase().includes(term.toLowerCase()));$('threadList').innerHTML=rows.map(a=>`<div class="thread" data-open-chat="${esc(a.user_id)}" data-chat-name="${esc(a.pen_name||a.full_name||'लेखक')}"><img class="avatar" src="${esc(a.avatar_url||fallbackAvatar(a.pen_name))}"><div class="threadmain"><strong>${esc(a.pen_name||a.full_name)}</strong><small>@${esc(a.username||'')}</small></div><button class="btn">Message</button></div>`).join('')||'<div class="empty">कोई लेखक नहीं मिला।</div>'}catch(e){console.warn(e)}}
+
+async function loadProfileStats(){
+  if(!state.user)return;
+  try{
+    const uid=state.user.id;
+    const [{data:wRows},{data:fRows},{data:fgRows}]=await Promise.all([
+      state.sb.from('stories').select('id,title,status').eq('author_id',uid).order('updated_at',{ascending:false}),
+      state.sb.from('follows').select('follower_id').eq('following_id',uid),
+      state.sb.from('follows').select('following_id').eq('follower_id',uid)
+    ]);
+    const w=wRows||[],f=fRows||[],fg=fgRows||[];
+    $('statWorks').textContent=w.length;
+    $('statFollowers').textContent=f.length;
+    $('statFollowing').textContent=fg.length;
+    if($('worksDrawer'))$('worksDrawer').innerHTML=w.length?w.map(s=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(s.title)}</span><small class="muted">${esc(s.status)}</small></div>`).join(''):'<span class="muted">अभी कोई रचना नहीं।</span>';
+    const nameOf=id=>{const a=state.authors.find(x=>String(x.user_id)===String(id));return a?(a.pen_name||a.full_name||'लेखक'):'पाठक'};
+    if($('followersDrawer'))$('followersDrawer').innerHTML=f.length?f.map(r=>`<div style="padding:5px 0">${esc(nameOf(r.follower_id))}</div>`).join(''):'<span class="muted">अभी कोई फ़ॉलोअर नहीं।</span>';
+    if($('followingDrawer'))$('followingDrawer').innerHTML=fg.length?fg.map(r=>`<div style="padding:5px 0">${esc(nameOf(r.following_id))}</div>`).join(''):'<span class="muted">आपने अभी किसी को फ़ॉलो नहीं किया।</span>';
+  }catch(e){console.warn(e)}
+}
+
+// -------------------- MONETIZATION --------------------
+async function loadEarnings(){
+  if(!state.user){
+    $('viewsValue').textContent='0 / 2,000';
+    $('followersValue').textContent='0 / 100';
+    $('monetizationStatus').textContent='लॉगिन आवश्यक';
+    $('applyMonetizationBtn').disabled=true;
+    if($('monetizationHint'))$('monetizationHint').textContent='पहले Google Login करें।';
+    return;
+  }
+  try{
+    const uid=state.user.id;
+    const since=new Date(Date.now()-28*864e5).toISOString();
+    const [{count:followers},{count:views}]=await Promise.all([
+      state.sb.from('follows').select('id',{count:'exact',head:true}).eq('following_id',uid),
+      state.sb.from('story_views').select('id',{count:'exact',head:true}).eq('author_id',uid).gte('viewed_at',since)
+    ]);
+    const v=Number(views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
+    $('viewsValue').textContent=v+' / 2,000';
+    $('followersValue').textContent=f+' / 100';
+    $('monetizationStatus').textContent=st;
+    const eligible=v>=2000&&f>=100&&['not_applied','rejected'].includes(st);
+    $('applyMonetizationBtn').disabled=!eligible;
+    if($('monetizationHint'))$('monetizationHint').textContent=st==='pending'?'आपका आवेदन समीक्षा में है।':['approved','active'].includes(st)?'आपका मोनेटाइजेशन सक्रिय है।':eligible?'आप आवेदन के लिए पात्र हैं।':`पात्रता के लिए ${Math.max(0,2000-v)} व्यूज़ और ${Math.max(0,100-f)} फ़ॉलोअर्स और चाहिए।`;
+  }catch(e){toast('मोनेटाइजेशन की जानकारी उपलब्ध नहीं।');console.warn(e)}
+}
+
+async function applyMonetization(){
+  if(!state.user)return toast('पहले लॉगिन करें।');
+  if(!state.hasAuthorRow)return toast('पहले लेखक प्रोफ़ाइल सेव करें।');
+  if(!['not_applied','rejected'].includes(state.profile?.monetization_status||'not_applied'))return toast('आपका आवेदन पहले से दर्ज है।');
+  try{
+    const {error}=await state.sb.from('authors').update({monetization_status:'pending',monetization_applied_at:new Date().toISOString()}).eq('user_id',state.user.id);
+    if(error)throw error;
+    state.profile.monetization_status='pending';
+    $('monetizationStatus').textContent='pending';
+    $('applyMonetizationBtn').disabled=true;
+    if($('monetizationHint'))$('monetizationHint').textContent='आपका आवेदन समीक्षा में है।';
+    toast('मोनेटाइजेशन आवेदन भेज दिया गया है।');
+  }catch(e){toast('आवेदन नहीं भेजा: '+e.message)}
+}
+
+// -------------------- NOTIFICATIONS, STATUSES & CHAT --------------------
+async function loadNotifications(){
+  if(!state.user)return;
+  try{
+    const {data,error}=await state.sb.from('notifications').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(50);
+    if(error)throw error;
+    const unread=(data||[]).filter(n=>!n.is_read).length;
+    $('notifBadge').textContent=unread?unread:'';
+    $('notificationList').innerHTML=(data||[]).map(n=>`<div class="card"><b>${esc(n.actor_name||'VFX NOVEL')}</b><p>${esc(n.message||n.type)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?` <button class="btn sm" data-read-notif="${esc(n.id)}">पढ़ें</button>`:''}</div>`).join('')||'<div class="empty">कोई सूचना नहीं।</div>';
+  }catch(e){console.warn(e)}
+}
+
+async function markAllRead(){
+  if(!state.user)return;
+  try{
+    const {error}=await state.sb.from('notifications').update({is_read:true}).eq('user_id',state.user.id).eq('is_read',false);
+    if(error)throw error;
+    loadNotifications();
+  }catch(e){toast('अपडेट नहीं हुआ।')}
+}
+
+async function loadStatuses(){
+  try{
+    const {data,error}=await state.sb.from('author_statuses').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30);
+    if(error)throw error;
+    $('statusStrip').innerHTML=(data||[]).map(s=>`<div class="statusbubble" data-view-status="${esc(s.id)}"><div class="statusring">${esc((s.author_name||'?')[0])}</div><small>${esc(s.author_name)}</small></div>`).join('')||'<span class="muted">अभी कोई स्टेटस नहीं।</span>';
+  }catch(e){$('statusStrip').innerHTML='<span class="muted">स्टेटस उपलब्ध नहीं।</span>'}
+}
+
+function statusModal(){
+  if(!state.user)return toast('स्टेटस लगाने के लिए लॉगिन करें।');
+  modal(`<h2>नया स्टेटस</h2><div class="field"><label>शायरी / विचार</label><textarea id="statusText" maxlength="300" placeholder="अपने शब्द लिखें…"></textarea></div><div class="field"><label>थीम</label><select id="statusTheme"><option value="gold">Gold</option><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="rose">Rose</option></select></div><div class="actions"><button class="btn primary" id="saveStatus">स्टेटस लगाएँ</button><button class="btn" id="cancelModal">रद्द करें</button></div>`);
+}
+
+async function saveStatus(){
+  const text=$('statusText').value.trim();
+  if(!text)return toast('कुछ लिखें।');
+  try{
+    const {error}=await state.sb.from('author_statuses').insert({user_id:state.user.id,author_name:state.profile?.pen_name||'लेखक',shayari_text:text,theme:$('statusTheme').value});
+    if(error)throw error;
+    closeModal();
+    loadStatuses();
+    toast('स्टेटस 24 घंटे के लिए लगा दिया गया।');
+  }catch(e){toast('स्टेटस नहीं लगा: '+e.message)}
+}
+
+async function viewStatus(id){
+  try{
+    const {data,error}=await state.sb.from('author_statuses').select('*').eq('id',id).single();
+    if(error)throw error;
+    const mine=data.user_id===currentUser();
+    modal(`<div class="statuscard theme${esc(data.theme||'gold')}"><div><small>${esc(data.author_name)}</small><p>${esc(data.shayari_text)}</p><small>24 घंटे में समाप्त</small></div></div><div class="actions">${mine?`<button class="btn danger" id="deleteStatus" data-id="${esc(id)}">स्टेटस हटाएँ</button>`:`<button class="btn primary" id="replyStatus" data-id="${esc(data.user_id)}" data-name="${esc(data.author_name)}">चैट में जवाब दें</button>`}<button class="btn" id="cancelModal">बंद करें</button></div>`);
+  }catch(e){toast('स्टेटस नहीं खुला।')}
+}
+
+async function deleteStatus(id){
+  try{
+    const {error}=await state.sb.from('author_statuses').delete().eq('id',id).eq('user_id',state.user.id);
+    if(error)throw error;
+    closeModal();
+    loadStatuses();
+  }catch(e){toast('स्टेटस नहीं हटाया।')}
+}
+
+async function loadChatHome(){
+  await loadStatuses();
+  if(!state.user){$('threadList').innerHTML='<div class="empty">चैट के लिए लॉगिन करें।</div>';return}
+  try{
+    const uid=state.user.id;
+    const {data,error}=await state.sb.from('direct_messages').select('*').or(`sender_id.eq.${uid},receiver_id.eq.${uid}`).order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;
+    const map=new Map();
+    (data||[]).forEach(m=>{
+      const other=m.sender_id===uid?m.receiver_id:m.sender_id;
+      if(!map.has(other))map.set(other,{id:other,name:m.sender_id===uid?m.receiver_name:m.sender_name,msg:m});
+    });
+    $('threadList').innerHTML=[...map.values()].map(t=>`<div class="thread" data-open-chat="${esc(t.id)}" data-chat-name="${esc(t.name||'लेखक')}"><img class="avatar" src="${esc(avatarFor(t.id,t.name))}" alt=""><div class="threadmain"><strong>${esc(t.name||'लेखक')}</strong><small>${esc(t.msg.content)}</small></div><small class="muted">${new Date(t.msg.created_at).toLocaleDateString()}</small></div>`).join('')||'<div class="empty">अभी कोई बातचीत नहीं। किसी लेखक की प्रोफ़ाइल से बातचीत शुरू करें।</div>';
+  }catch(e){$('threadList').innerHTML='<div class="empty">चैट लोड नहीं हुई।</div>'}
+}
+
+async function openChat(uid,name){
+  if(!state.user)return toast('पहले लॉगिन करें।');
+  state.chatUser={id:uid,name};
+  $('chatName').textContent=name;
+  $('chatAvatar').src=avatarFor(uid,name);
+  $('chatView').classList.add('open');
+  $('bottomNav').classList.add('hidden');
+  await loadMessages();
+  if(state.chatChannel)state.sb.removeChannel(state.chatChannel);
+  state.chatChannel=state.sb.channel('dm-'+[state.user.id,uid].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},payload=>{
+    const m=payload.new;
+    if((m.sender_id===uid&&m.receiver_id===state.user.id)||(m.sender_id===state.user.id&&m.receiver_id===uid))loadMessages();
+  }).subscribe();
+  clearInterval(state.refresh);
+  state.refresh=setInterval(loadMessages,10000);
+}
+
+async function loadMessages(){
+  if(!state.chatUser||!state.user)return;
+  try{
+    const uid=state.user.id,other=state.chatUser.id;
+    const {data,error}=await state.sb.from('direct_messages').select('*').or(`and(sender_id.eq.${uid},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${uid})`).order('created_at',{ascending:true}).limit(200);
+    if(error)throw error;
+    $('chatMessages').innerHTML=(data||[]).map(m=>`<div class="msg ${m.sender_id===uid?'mine':''}">${esc(m.content)}<small>${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} ${m.sender_id===uid?(m.is_read?'✓✓':'✓'):''}</small></div>`).join('');
+    $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+    await state.sb.from('direct_messages').update({is_read:true}).eq('sender_id',other).eq('receiver_id',uid).eq('is_read',false);
+  }catch(e){console.warn('messages',e)}
+}
+
+async function sendMessage(text){
+  const t=text.trim(),uid=currentUser();
+  if(!t||!uid||!state.chatUser)return;
+  try{
+    const {error}=await state.sb.from('direct_messages').insert({sender_id:uid,receiver_id:state.chatUser.id,sender_name:state.profile?.pen_name||'लेखक',receiver_name:state.chatUser.name,content:t,is_read:false});
+    if(error)throw error;
+    $('chatText').value='';
+    loadMessages();
+  }catch(e){toast('संदेश नहीं भेजा: '+e.message)}
+}
+
+async function searchAuthors(term){
+  if(!term.trim())return loadChatHome();
+  try{
+    const {data,error}=await state.sb.rpc('list_public_authors');
+    if(error)throw error;
+    const rows=(data||[]).filter(a=>(a.pen_name||a.full_name||'').toLowerCase().includes(term.toLowerCase())||(a.username||'').toLowerCase().includes(term.toLowerCase()));
+    $('threadList').innerHTML=rows.map(a=>`<div class="thread" data-open-chat="${esc(a.user_id)}" data-chat-name="${esc(a.pen_name||a.full_name||'लेखक')}"><img class="avatar" src="${esc(a.avatar_url||fallbackAvatar(a.pen_name))}"><div class="threadmain"><strong>${esc(a.pen_name||a.full_name)}</strong><small>@${esc(a.username||'')}</small></div><button class="btn sm">Message</button></div>`).join('')||'<div class="empty">कोई लेखक नहीं मिला।</div>';
+  }catch(e){console.warn(e)}
+}
+
+// -------------------- PUSH & AUTH --------------------
 function bytesFromBase64Url(s){const pad='='.repeat((4-s.length%4)%4);const b=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
-async function enablePush(){if(!state.user)return toast('Push के लिए लॉगिन करें।');if(!('serviceWorker'in navigator)||!('PushManager'in window))return toast('यह ब्राउज़र Web Push सपोर्ट नहीं करता।');try{const reg=await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const permission=await Notification.requestPermission();if(permission!=='granted')return toast('Notification अनुमति नहीं मिली।');const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytesFromBase64Url(VAPID_PUBLIC_KEY)});const j=sub.toJSON();const {error}=await state.sb.from('push_subscriptions').upsert({user_id:state.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});if(error)throw error;toast('Web Push चालू हो गया।')}catch(e){console.error(e);toast('Push सेटअप विफल: '+e.message+' — sw.js और RLS जाँचें।')}}
-async function login(){try{const {error}=await state.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{access_type:'offline',prompt:'consent'}}});if(error)throw error}catch(e){toast('Google Login नहीं हुआ: '+e.message)}}
-async function onAuth(session){state.user=session?.user||null;await loadProfile();await ensureAuthorRecord();renderProfile();loadProfileStats();loadNotifications();loadMine();updateAuthorAccess()}
-function bind(){document.addEventListener('error',e=>{const img=e.target;if(img&&img.tagName==='IMG'&&img.dataset.fallback&&!img.dataset.fallbackDone){img.dataset.fallbackDone='1';img.src=img.dataset.fallback==='cover'?fallbackCover(img.alt):fallbackAvatar(img.alt)}},true);document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));$('settingsBtn').onclick=()=>showPage('settings');$('notifBtn').onclick=()=>{showPage('notifications');loadNotifications()};$('loginBtn').onclick=login;$('logoutBtn').onclick=async()=>{await state.sb.auth.signOut();toast('Logout हो गया।');showPage('read')};$('saveProfileBtn').onclick=saveProfile;$('uploadAvatarBtn').onclick=uploadAvatar;$('removeAvatarBtn').onclick=removeAvatar;$('connectionBtn').onclick=async()=>{try{const {error}=await state.sb.from('stories').select('id').limit(1);$('connectionResult').textContent=error?' · '+error.message:' · कनेक्शन ठीक है'}catch(e){$('connectionResult').textContent=' · '+e.message}};$('pushBtn').onclick=enablePush;$('newStoryBtn').onclick=()=>{resetEditor();showPage('write')};$('addChapterBtn').onclick=()=>newChapter();$('saveDraftBtn').onclick=()=>saveStory(false);$('publishBtn').onclick=()=>saveStory(true);$('storyForm').onsubmit=e=>e.preventDefault();$('coverFile').onchange=e=>{const f=e.target.files[0];if(!f)return;state.coverObjectUrl=URL.createObjectURL(f);$('coverPreview').src=state.coverObjectUrl;$('coverPreview').classList.remove('hidden')};$('storyGrid').onclick=e=>{const el=e.target.closest('[data-story]');if(el)openStory(el.dataset.story)};$('authorGrid').onclick=e=>{const el=e.target.closest('[data-author]');if(el&&el.dataset.author!==currentUser())openChat(el.dataset.author,el.querySelector('b').textContent)};$('myStories').onclick=e=>{const edit=e.target.closest('[data-edit-story]'),del=e.target.closest('[data-delete-story]');if(edit)editStory(edit.dataset.editStory);if(del)deleteStory(del.dataset.deleteStory)};$('chapterEditor').oninput=e=>{const key=e.target.dataset.chContent;if(key){const el=document.querySelector(`[data-wordcount="${key}"]`);if(el)el.textContent=wordCount(e.target.value)+' शब्द'}};$('chapterEditor').onclick=e=>{const b=e.target.closest('[data-remove-chapter]');if(b){state.editingChapters=state.editingChapters.filter(c=>c._key!==b.dataset.removeChapter);renderChapterEditor()}};$('searchInput').oninput=renderStories;$('genreFilter').onchange=renderStories;$('editProfileBtn').onclick=()=>showPage('settings');document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.theme;localStorage.setItem('vfx-theme',b.dataset.theme)});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showPage(b.dataset.goto));document.querySelectorAll('[data-drawer]').forEach(b=>b.onclick=()=>$(b.dataset.drawer).classList.toggle('open'));$('readerLike').onclick=toggleLike;$('readerFollow').onclick=toggleFollow;$('readerShare').onclick=()=>navigator.share?navigator.share({title:state.currentStory.title,url:location.href}):navigator.clipboard.writeText(location.href).then(()=>toast('लिंक कॉपी हुआ।'));$('readerComments').onclick=()=>{$('commentsPanel').classList.toggle('hidden');loadComments()};$('commentsList').onclick=e=>{const b=e.target.closest('[data-reply]');if(b){const id=b.dataset.reply;$('commentInput').value='';$('commentInput').focus();$('sendComment').dataset.parent=id;toast('अपना उत्तर लिखें।')}};$('sendComment').onclick=async()=>{const content=$('commentInput').value.trim(),parent=$('sendComment').dataset.parent;if(!currentUser())return toast('लॉगिन करें।');if(!content)return;try{const payload={story_id:state.currentStory.id,user_id:state.user.id,content,author_name:state.profile?.pen_name||'पाठक'};if(parent)payload.parent_id=parent;const {error}=await state.sb.from('story_comments').insert(payload);if(error)throw error;delete $('sendComment').dataset.parent;$('commentInput').value='';await loadComments()}catch(e){toast('टिप्पणी नहीं भेजी: '+e.message)}};$('closeReader').onclick=()=>showPage('read');$('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader()}};$('nextChapter').onclick=()=>{if(state.chapterIndex<state.chapters.length-1){state.chapterIndex++;renderReader()}};$('fontDown').onclick=()=>{state.readerFont=Math.max(14,state.readerFont-1);renderReader()};$('fontUp').onclick=()=>{state.readerFont=Math.min(30,state.readerFont+1);renderReader()};$('readerTheme').onchange=e=>{state.readerTheme=e.target.value;renderReader()};$('addStatusBtn').onclick=statusModal;$('statusStrip').onclick=e=>{const el=e.target.closest('[data-view-status]');if(el)viewStatus(el.dataset.viewStatus)};$('chatSearch').oninput=e=>searchAuthors(e.target.value);$('threadList').onclick=e=>{const el=e.target.closest('[data-open-chat]');if(el)openChat(el.dataset.openChat,el.dataset.chatName)};$('chatBack').onclick=()=>{ $('chatView').classList.remove('open');$('bottomNav').classList.remove('hidden');clearInterval(state.refresh);if(state.chatChannel)state.sb.removeChannel(state.chatChannel);state.chatUser=null};$('chatForm').onsubmit=e=>{e.preventDefault();sendMessage($('chatText').value)};$('markAllRead').onclick=markAllRead;$('notificationList').onclick=async e=>{const b=e.target.closest('[data-read-notif]');if(b){await state.sb.from('notifications').update({is_read:true}).eq('id',b.dataset.readNotif).eq('user_id',state.user.id);loadNotifications()}};$('applyMonetizationBtn').onclick=applyMonetization;$('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};$('modalBody').onclick=e=>{if(e.target.id==='cancelModal')closeModal();if(e.target.id==='saveStatus')saveStatus();if(e.target.id==='deleteStatus')deleteStatus(e.target.dataset.id);if(e.target.id==='replyStatus'){const id=e.target.dataset.id,name=e.target.dataset.name;closeModal();openChat(id,name)}};window.addEventListener('scroll',()=>{if($('page-reader').classList.contains('active')){const el=$('readerContent'),rect=el.getBoundingClientRect(),total=el.scrollHeight;const pct=Math.min(100,Math.max(0,(window.scrollY+innerHeight-el.offsetTop)/total*100));$('readingProgress').style.width=pct+'%'}},{passive:true});if(window.visualViewport){const fit=()=>{const v=visualViewport;$('chatView').style.height=v.height+'px';$('chatView').style.top=v.offsetTop+'px'};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}}
-async function init(){try{if(!window.supabase?.createClient){toast('Supabase SDK लोड नहीं हुई।');return}state.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{headers:{'x-client-info':'vfx-novel-web'}}});bind();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('service worker',e));const theme=localStorage.getItem('vfx-theme');if(theme)document.documentElement.dataset.theme=theme;const {data:{session}}=await state.sb.auth.getSession();await onAuth(session);state.sb.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>onAuth(s),0)});await Promise.all([loadStories(),loadAuthors(),loadStatuses()]);}catch(e){console.error('init',e);toast('ऐप शुरू करने में समस्या: '+e.message)}}
+async function enablePush(){
+  if(!state.user)return toast('Push के लिए लॉगिन करें।');
+  if(!('serviceWorker'in navigator)||!('PushManager'in window))return toast('यह ब्राउज़र Web Push सपोर्ट नहीं करता।');
+  try{
+    const reg=await navigator.serviceWorker.register('./sw.js');
+    await navigator.serviceWorker.ready;
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')return toast('Notification अनुमति नहीं मिली।');
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytesFromBase64Url(VAPID_PUBLIC_KEY)});
+    const j=sub.toJSON();
+    const {error}=await state.sb.from('push_subscriptions').upsert({user_id:state.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+    if(error)throw error;
+    toast('Web Push चालू हो गया।');
+  }catch(e){console.error(e);toast('Push सेटअप विफल: '+e.message)}
+}
+
+async function login(){
+  try{
+    const {error}=await state.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{access_type:'offline',prompt:'consent'}}});
+    if(error)throw error;
+  }catch(e){toast('Google Login नहीं हुआ: '+e.message)}
+}
+
+async function onAuth(session){
+  state.user=session?.user||null;
+  await loadProfile();
+  await ensureAuthorRecord();
+  renderProfile();
+  loadProfileStats();
+  loadNotifications();
+  loadMine();
+  updateAuthorAccess();
+}
+
+// -------------------- EVENT BINDINGS --------------------
+function bind(){
+  document.addEventListener('error',e=>{
+    const img=e.target;
+    if(img&&img.tagName==='IMG'&&img.dataset.fallback&&!img.dataset.fallbackDone){
+      img.dataset.fallbackDone='1';
+      img.src=img.dataset.fallback==='cover'?fallbackCover(img.alt):fallbackAvatar(img.alt);
+    }
+  },true);
+
+  // Global author profile click handler (works from Read, Reader, Author cards, Profile works)
+  document.addEventListener('click',e=>{
+    const authEl=e.target.closest('[data-open-author]');
+    if(authEl&&authEl.dataset.openAuthor){
+      e.stopPropagation();
+      openAuthorProfile(authEl.dataset.openAuthor);
+    }
+  });
+
+  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.page==='write'){resetEditor()}
+    showPage(b.dataset.page);
+  }));
+  $('settingsBtn').onclick=()=>showPage('settings');
+  $('notifBtn').onclick=()=>{showPage('notifications');loadNotifications()};
+  $('loginBtn').onclick=login;
+  $('logoutBtn').onclick=async()=>{await state.sb.auth.signOut();toast('Logout हो गया।');showPage('read')};
+  $('saveProfileBtn').onclick=saveProfile;
+  $('uploadAvatarBtn').onclick=uploadAvatar;
+  $('removeAvatarBtn').onclick=removeAvatar;
+  $('connectionBtn').onclick=async()=>{
+    try{const {error}=await state.sb.from('stories').select('id').limit(1);$('connectionResult').textContent=error?' · '+error.message:' · कनेक्शन ठीक है'}
+    catch(e){$('connectionResult').textContent=' · '+e.message}
+  };
+  $('pushBtn').onclick=enablePush;
+
+  // Studio tabs & story buttons
+  $('newStoryBtn').onclick=()=>{resetEditor();showPage('write')};
+  $('studioTabs').onclick=e=>{
+    const t=e.target.closest('[data-studio-filter]');
+    if(!t)return;
+    state.studioFilter=t.dataset.studioFilter;
+    document.querySelectorAll('[data-studio-filter]').forEach(b=>b.classList.toggle('active',b===t));
+    renderStudioStories();
+  };
+  $('myStories').onclick=e=>{
+    const chBtn=e.target.closest('[data-manage-chapters]');
+    const edit=e.target.closest('[data-edit-story]');
+    const del=e.target.closest('[data-delete-story]');
+    if(chBtn)editStory(chBtn.dataset.manageChapters,'chapters');
+    else if(edit)editStory(edit.dataset.editStory,'info');
+    else if(del)deleteStory(del.dataset.deleteStory);
+  };
+
+  // 2-Step Write flow & Chapter Writer
+  $('writeStepTabs').onclick=async e=>{
+    const t=e.target.closest('[data-write-step]');
+    if(!t)return;
+    if(t.dataset.writeStep==='chapters'&&!$('storyTitle').value.trim()){
+      toast('पहले कहानी का शीर्षक लिखें।');
+      $('storyTitle').focus();
+      return;
+    }
+    setWriteStep(t.dataset.writeStep);
+  };
+  $('nextToChaptersBtn').onclick=async()=>{
+    if(!$('storyTitle').value.trim()){toast('पहले कहानी का शीर्षक लिखें।');$('storyTitle').focus();return}
+    try{await ensureStoryMetadataSaved(null);await loadMine();setWriteStep('chapters')}
+    catch(e){toast(e.message||'जानकारी सेव नहीं हुई।')}
+  };
+  $('backToInfoBtn').onclick=()=>setWriteStep('info');
+  $('saveDraftBtn').onclick=()=>saveWholeStory(false);
+  $('keepStoryDraftBtn').onclick=()=>saveWholeStory(false);
+  $('publishBtn').onclick=()=>saveWholeStory(true);
+  $('addChapterBtn').onclick=()=>openChapterWriter(null);
+  $('chapterListWrap').onclick=e=>{
+    const openBtn=e.target.closest('[data-open-cw]');
+    const delBtn=e.target.closest('[data-remove-chapter]');
+    if(openBtn)openChapterWriter(openBtn.dataset.openCw);
+    else if(delBtn)removeChapterByKey(delBtn.dataset.removeChapter);
+  };
+  $('cwBack').onclick=closeChapterWriter;
+  $('cwContent').oninput=()=>{
+    $('cwWordCount').textContent=wordCount($('cwContent').value)+' शब्द';
+  };
+  $('cwSaveDraftBtn').onclick=()=>saveSingleChapter(false);
+  $('cwPublishBtn').onclick=()=>saveSingleChapter(true);
+  $('storyForm').onsubmit=e=>e.preventDefault();
+  $('coverFile').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    state.coverObjectUrl=URL.createObjectURL(f);
+    $('coverPreview').src=state.coverObjectUrl;
+    $('coverPreview').classList.remove('hidden');
+  };
+
+  // Story clicks (Read, Own Profile, Public Author Profile)
+  const handleBookClick=e=>{
+    if(e.target.closest('[data-open-author]'))return;
+    const el=e.target.closest('[data-story]');
+    if(!el)return;
+    const id=el.dataset.story;
+    const mineStory=state.mine.find(s=>String(s.id)===String(id));
+    if(mineStory&&mineStory.status!=='published'){
+      editStory(id,'chapters');
+    }else{
+      openStory(id);
+    }
+  };
+  $('storyGrid').onclick=handleBookClick;
+  $('profileWorksGrid').onclick=handleBookClick;
+  $('pubAuthorWorksGrid').onclick=handleBookClick;
+
+  // Public Author Profile controls
+  $('closeAuthorPage').onclick=()=>showPage(state.prevPage||'read');
+  $('pubAuthorFollowBtn').onclick=togglePublicAuthorFollow;
+  $('pubAuthorMsgBtn').onclick=()=>{
+    const id=$('pubAuthorMsgBtn').dataset.authorId,name=$('pubAuthorMsgBtn').dataset.authorName||'लेखक';
+    if(id)openChat(id,name);
+  };
+
+  $('searchInput').oninput=renderStories;
+  $('genreFilter').onchange=renderStories;
+  $('editProfileBtn').onclick=()=>showPage('settings');
+  document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.theme;localStorage.setItem('vfx-theme',b.dataset.theme)});
+  document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showPage(b.dataset.goto));
+  document.querySelectorAll('[data-drawer]').forEach(b=>b.onclick=()=>$(b.dataset.drawer).classList.toggle('open'));
+
+  // Reader
+  $('readerLike').onclick=toggleLike;
+  $('readerFollow').onclick=toggleFollow;
+  $('readerShare').onclick=()=>navigator.share?navigator.share({title:state.currentStory.title,url:location.href}):navigator.clipboard.writeText(location.href).then(()=>toast('लिंक कॉपी हुआ।'));
+  $('readerComments').onclick=()=>{$('commentsPanel').classList.toggle('hidden');loadComments()};
+  $('commentsList').onclick=e=>{
+    const b=e.target.closest('[data-reply]');
+    if(b){const id=b.dataset.reply;$('commentInput').value='';$('commentInput').focus();$('sendComment').dataset.parent=id;toast('अपना उत्तर लिखें।')}
+  };
+  $('sendComment').onclick=async()=>{
+    const content=$('commentInput').value.trim(),parent=$('sendComment').dataset.parent;
+    if(!currentUser())return toast('लॉगिन करें।');
+    if(!content)return;
+    try{
+      const payload={story_id:state.currentStory.id,user_id:state.user.id,content,author_name:state.profile?.pen_name||'पाठक'};
+      if(parent)payload.parent_id=parent;
+      const {error}=await state.sb.from('story_comments').insert(payload);
+      if(error)throw error;
+      delete $('sendComment').dataset.parent;
+      $('commentInput').value='';
+      await loadComments();
+    }catch(e){toast('टिप्पणी नहीं भेजी: '+e.message)}
+  };
+  $('closeReader').onclick=()=>showPage(state.prevPage||'read');
+  $('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader()}};
+  $('nextChapter').onclick=()=>{if(state.chapterIndex<state.chapters.length-1){state.chapterIndex++;renderReader()}};
+  $('fontDown').onclick=()=>{state.readerFont=Math.max(14,state.readerFont-1);renderReader()};
+  $('fontUp').onclick=()=>{state.readerFont=Math.min(30,state.readerFont+1);renderReader()};
+  $('readerTheme').onchange=e=>{state.readerTheme=e.target.value;renderReader()};
+
+  // Chat & Status
+  $('addStatusBtn').onclick=statusModal;
+  $('statusStrip').onclick=e=>{const el=e.target.closest('[data-view-status]');if(el)viewStatus(el.dataset.viewStatus)};
+  $('chatSearch').oninput=e=>searchAuthors(e.target.value);
+  $('threadList').onclick=e=>{const el=e.target.closest('[data-open-chat]');if(el)openChat(el.dataset.openChat,el.dataset.chatName)};
+  $('chatBack').onclick=()=>{$('chatView').classList.remove('open');$('bottomNav').classList.remove('hidden');clearInterval(state.refresh);if(state.chatChannel)state.sb.removeChannel(state.chatChannel);state.chatUser=null};
+  $('chatForm').onsubmit=e=>{e.preventDefault();sendMessage($('chatText').value)};
+  $('markAllRead').onclick=markAllRead;
+  $('notificationList').onclick=async e=>{const b=e.target.closest('[data-read-notif]');if(b){await state.sb.from('notifications').update({is_read:true}).eq('id',b.dataset.readNotif).eq('user_id',state.user.id);loadNotifications()}};
+  $('applyMonetizationBtn').onclick=applyMonetization;
+  $('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};
+  $('modalBody').onclick=e=>{
+    if(e.target.id==='cancelModal')closeModal();
+    if(e.target.id==='saveStatus')saveStatus();
+    if(e.target.id==='deleteStatus')deleteStatus(e.target.dataset.id);
+    if(e.target.id==='replyStatus'){const id=e.target.dataset.id,name=e.target.dataset.name;closeModal();openChat(id,name)}
+  };
+
+  window.addEventListener('scroll',()=>{
+    if($('page-reader').classList.contains('active')){
+      const el=$('readerContent'),total=el.scrollHeight||1;
+      const pct=Math.min(100,Math.max(0,(window.scrollY+innerHeight-el.offsetTop)/total*100));
+      $('readingProgress').style.width=pct+'%';
+    }
+  },{passive:true});
+
+  if(window.visualViewport){
+    const fit=()=>{
+      const v=visualViewport;
+      if($('chatView').classList.contains('open')){$('chatView').style.height=v.height+'px';$('chatView').style.top=v.offsetTop+'px'}
+      if($('chapterView').classList.contains('open')){$('chapterView').style.height=v.height+'px';$('chapterView').style.top=v.offsetTop+'px'}
+    };
+    visualViewport.addEventListener('resize',fit);
+    visualViewport.addEventListener('scroll',fit);
+  }
+}
+
+async function init(){
+  try{
+    if(!window.supabase?.createClient){toast('Supabase SDK लोड नहीं हुई।');return}
+    state.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{headers:{'x-client-info':'vfx-novel-web'}}});
+    bind();
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('service worker',e));
+    const theme=localStorage.getItem('vfx-theme');
+    if(theme)document.documentElement.dataset.theme=theme;
+    const {data:{session}}=await state.sb.auth.getSession();
+    await onAuth(session);
+    state.sb.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>onAuth(s),0)});
+    await Promise.all([loadStories(),loadAuthors(),loadStatuses()]);
+  }catch(e){console.error('init',e);toast('ऐप शुरू करने में समस्या: '+e.message)}
+}
 document.addEventListener('DOMContentLoaded',init);
 })();
 </script>
