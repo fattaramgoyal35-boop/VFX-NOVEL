@@ -243,16 +243,18 @@
     if (!state.user) return;
 
     try {
-      const adminFilter = state.user.email
-        ? `user_id.eq.${state.user.id},email.ilike.${state.user.email}`
-        : `user_id.eq.${state.user.id}`;
-      const { data: adminRows } = await sb
-        .from('contest_admins')
-        .select('user_id, email')
-        .or(adminFilter)
-        .limit(1);
-      if (Array.isArray(adminRows) && adminRows.length > 0) {
-        state.isAdmin = true;
+      const { data: rpcAdmin, error: rpcErr } = await sb.rpc('is_vfx_admin');
+      if (!rpcErr && typeof rpcAdmin === 'boolean') {
+        state.isAdmin = rpcAdmin;
+      } else {
+        const { data: adminRows } = await sb
+          .from('contest_admins')
+          .select('user_id')
+          .eq('user_id', state.user.id)
+          .limit(1);
+        if (Array.isArray(adminRows) && adminRows.length > 0) {
+          state.isAdmin = true;
+        }
       }
     } catch (e) {
       console.warn('vfx-safety admin check skipped:', e);
