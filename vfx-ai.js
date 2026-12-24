@@ -1,6 +1,7 @@
 /* VFX NOVEL — Real Gemini AI Assistant (vfx-ai.js)
  * Connects securely to Supabase Edge Function: /functions/v1/vfx-ai
  * API Key stays safely inside Supabase Secrets (NOT in this file).
+ * Live-synced with: Popular Stories, Latest Uploads, Contest Center & Contest Rules.
  */
 (() => {
   'use strict';
@@ -12,20 +13,28 @@
   const SUPABASE_KEY = 'sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD';
   const AI_ENDPOINT = `${SUPABASE_URL}/functions/v1/vfx-ai`;
   const MAX_HISTORY = 12;
+  const CONTEXT_CACHE_MS = 120000; // हर 2 मिनट में Supabase से ताज़ा डेटा
+
+  const TRACK_LABELS = {
+    story: 'कहानी',
+    novel: 'नोवल',
+    poetry: 'काव्य'
+  };
 
   const botState = {
     sb: null,
-    stories: [],
-    storiesLoadedAt: 0,
+    cachedContext: '',
+    contextLoadedAt: 0,
     history: [], // { role: 'user' | 'model', text: string }
     open: false,
     busy: false
   };
 
   const QUICK_CHIPS = [
+    { label: '🏆 प्रतियोगिता जानकारी', prompt: 'VFX NOVEL के प्रतियोगिता केंद्र, उसके नियमों और इसमें भाग लेने के तरीके के बारे में बताओ।' },
     { label: '💡 कहानी आइडिया', prompt: 'मुझे एक नया दिलचस्प हिंदी कहानी आइडिया दो।' },
     { label: '✍️ डायलॉग सुधारो', prompt: 'मैं एक सीन या डायलॉग भेज रहा हूँ, उसे बेहतर हिंदी में सुधारने में मदद करो।' },
-    { label: '📖 कहानी सुझाओ', prompt: 'VFX NOVEL की मौजूदा कहानियों में से मेरे लिए कोई अच्छी कहानी सुझाओ।' },
+    { label: '📖 कहानी सुझाओ', prompt: 'VFX NOVEL की मौजूदा और नई कहानियों में से मेरे लिए कोई अच्छी कहानी सुझाओ।' },
     { label: '✨ टाइटल बताओ', prompt: 'एक रहस्य और रोमांच वाली कहानी के लिए 5 दमदार शीर्षक बताओ।' }
   ];
 
@@ -51,7 +60,7 @@
       .vfx-ai-tag{font-size:9px;padding:2px 6px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);font-weight:800}
 
       .vfx-ai-overlay{
-        position:fixed;inset:0;z-index:60;display:none;flex-direction:column;
+        position:fixed;inset:0;z-index:65;display:none;flex-direction:column;
         background:var(--bg);padding-top:env(safe-area-inset-top);
       }
       .vfx-ai-overlay.open{display:flex}
@@ -123,32 +132,155 @@
     return botState.sb;
   }
 
+  function formatDateShort(iso) {
+    if (!iso) return 'घोषणा बाकी';
+    try {
+      return new Date(iso).toLocaleString('hi-IN', {
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch {
+      return String(iso);
+    }
+  }
+
+  function formatStoryLine(s, idx) {
+    const contestNote = s.is_contest ? ' [🏆 प्रतियोगिता रचना]' : '';
+    return `${idx + 1}. "${s.title}" — ${s.pen_name || 'लेखक'} (${s.genre || 'अन्य'}, ${Number(s.views || 0)} views)${contestNote}`;
+  }
+
+  function buildContestFeatureGuide(contest, contestEntries) {
+    const lines = [
+      '=== VFX NOVEL नया फ़ीचर: प्रतियोगिता केंद्र (Contest Center) ===',
+      '• कहाँ से खोलें: ऐप के नीचे "Studio (लेखक स्टूडियो)" टैब में सबसे ऊपर प्रतियोगिता बैनर पर टैप करके प्रतियोगिता केंद्र खुलता है।',
+      '• श्रेणियाँ: 3 श्रेणियाँ हैं — कहानी, नोवल और काव्य (तीनों में सभी विधाएँ शामिल हैं)।',
+      '• नियम व सीमा: एक प्रतियोगिता में 1 लेखक केवल 1 रचना भेज सकता है (नोवल श्रेणी में उसी एक नोवल के अंदर अनेक भाग/एपिसोड जोड़े जा सकते हैं)।',
+      '• 18+ पंजीकरण व पॉलिसी: भाग लेने के लिए कम से कम 18 वर्ष उम्र अनिवार्य है (जन्म तिथि सत्यापन)। संपर्क के लिए मोबाइल नंबर लिया जाता है जो पूरी तरह गोपनीय रहता है। गलत जानकारी या 18 से कम उम्र पर प्रविष्टि रद्द की जा सकती है और लागू भारतीय कानून के तहत कार्यवाही हो सकती है। पॉलिसी, नियम और पंजीकरण ऊपर के आइकन (🛡️, 📋, 👤) से खुलते हैं।',
+      '• प्रीमियम लेखन कक्ष: प्रतियोगिता के लिए अलग प्रीमियम एडिटर है (पेपर/सेपिया/डार्क थीम, फोकस मोड, लाइव शब्द व पठन समय, 5 सेकंड ऑटो-सेव, कवर इमेज अपलोड)। अंतिम तिथि के बाद बदलाव अपने-आप लॉक हो जाता है।',
+      '• टैग व व्यूज़: प्रतियोगिता रचना पर Read फ़ीड, मुख्य प्रोफ़ाइल और प्रतियोगिता पेज तीनों जगह हमेशा "🏆 प्रतियोगिता रचना" टैग दिखता है और सभी जगह के व्यूज़ एक ही टोटल में जुड़ते हैं। इनाम या ई-प्रमाणपत्र की घोषणा प्रतियोगिता चालू होने पर एडमिन द्वारा की जाती है (अपनी तरफ़ से कोई नकद/ट्रॉफी वादा न करें)।'
+    ];
+
+    if (contest) {
+      const now = Date.now();
+      let liveStatus = 'बंद (नई प्रतियोगिता जल्द आ रही है)';
+      if (contest.is_active) {
+        if (contest.starts_at && now < new Date(contest.starts_at).getTime()) {
+          liveStatus = `शीघ्र प्रारंभ (${formatDateShort(contest.starts_at)})`;
+        } else if (contest.ends_at && now > new Date(contest.ends_at).getTime()) {
+          liveStatus = 'अंतिम तिथि समाप्त (संपादन लॉक)';
+        } else {
+          liveStatus = 'चालू (LIVE)';
+        }
+      }
+      lines.push(`• वर्तमान प्रतियोगिता: "${contest.title}" | स्थिति: ${liveStatus} | अंतिम तिथि: ${formatDateShort(contest.ends_at)}`);
+
+      const tr = contest.track_rules || {};
+      const ruleParts = ['story', 'novel', 'poetry'].map((k) => {
+        const r = tr[k] || {};
+        const words = r.min_words || r.max_words
+          ? ` (शब्द: ${r.min_words || 0}–${r.max_words || 'सीमा नहीं'})`
+          : '';
+        return `${TRACK_LABELS[k]}: ${r.ai_rule || 'चालू होने पर तय'}${words}`;
+      });
+      lines.push(`• विधा-अनुसार AI नियम: ${ruleParts.join(' | ')}`);
+    } else {
+      lines.push('• वर्तमान प्रतियोगिता स्थिति: अभी कोई प्रतियोगिता सक्रिय नहीं है (नई प्रतियोगिता जल्द आ रही है)।');
+    }
+
+    if (Array.isArray(contestEntries) && contestEntries.length) {
+      lines.push('• प्रतियोगिता में प्रकाशित रचनाएँ:');
+      contestEntries.slice(0, 10).forEach((e, i) => {
+        const tLabel = TRACK_LABELS[e.track] || e.track || '';
+        lines.push(`  ${i + 1}. "${e.title}" — ${e.pen_name || 'लेखक'} (${tLabel}${e.genre ? ' · ' + e.genre : ''}, ${Number(e.views || 0)} views)`);
+      });
+    }
+
+    return lines.join('\n');
+  }
+
   async function buildStoryContext() {
     const now = Date.now();
-    if (!botState.stories.length || (now - botState.storiesLoadedAt) > 120000) {
-      const client = ensureSb();
-      if (client) {
+    if (botState.cachedContext && (now - botState.contextLoadedAt) < CONTEXT_CACHE_MS) {
+      return botState.cachedContext;
+    }
+
+    const client = ensureSb();
+    let popularStories = [];
+    let latestStories = [];
+    let contest = null;
+    let contestEntries = [];
+
+    if (client) {
+      const [popRes, newRes, contestRes] = await Promise.all([
+        client
+          .from('stories')
+          .select('id, title, pen_name, genre, views, is_contest')
+          .eq('status', 'published')
+          .or('is_hidden.is.null,is_hidden.eq.false')
+          .order('views', { ascending: false })
+          .limit(12)
+          .catch(() => ({ data: [] })),
+        client
+          .from('stories')
+          .select('id, title, pen_name, genre, views, is_contest, published_at')
+          .eq('status', 'published')
+          .or('is_hidden.is.null,is_hidden.eq.false')
+          .order('published_at', { ascending: false })
+          .limit(12)
+          .catch(() => ({ data: [] })),
+        client
+          .from('contests')
+          .select('id, title, is_active, starts_at, ends_at, track_rules')
+          .order('is_active', { ascending: false })
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .catch(() => ({ data: [] }))
+      ]);
+
+      if (!popRes.error && Array.isArray(popRes.data)) popularStories = popRes.data;
+      if (!newRes.error && Array.isArray(newRes.data)) latestStories = newRes.data;
+      if (!contestRes.error && Array.isArray(contestRes.data) && contestRes.data[0]) {
+        contest = contestRes.data[0];
         try {
-          const { data, error } = await client
-            .from('stories')
-            .select('title, pen_name, genre, views')
-            .eq('status', 'published')
-            .or('is_hidden.is.null,is_hidden.eq.false')
-            .order('views', { ascending: false })
-            .limit(20);
-          if (!error && Array.isArray(data)) {
-            botState.stories = data;
-            botState.storiesLoadedAt = now;
+          const feedRes = await client
+            .from('contest_public_feed')
+            .select('title, pen_name, track, genre, views')
+            .eq('contest_id', contest.id)
+            .order('published_at', { ascending: false })
+            .limit(10);
+          if (!feedRes.error && Array.isArray(feedRes.data)) {
+            contestEntries = feedRes.data;
           }
         } catch (e) {
-          console.warn('vfx-ai stories context skipped:', e);
+          console.warn('vfx-ai contest feed skipped:', e);
         }
       }
     }
-    if (!botState.stories.length) return '';
-    return botState.stories
-      .map((s, i) => `${i + 1}. "${s.title}" — ${s.pen_name || 'लेखक'} (${s.genre || 'अन्य'}, ${Number(s.views || 0)} views)`)
-      .join('\n');
+
+    const sections = [];
+
+    if (latestStories.length) {
+      sections.push(
+        '=== VFX NOVEL की बिल्कुल नई प्रकाशित रचनाएँ ===\n' +
+        latestStories.map((s, i) => formatStoryLine(s, i)).join('\n')
+      );
+    }
+
+    if (popularStories.length) {
+      const seenIds = new Set(latestStories.map((s) => String(s.id)));
+      const uniquePopular = popularStories.filter((s) => !seenIds.has(String(s.id)));
+      const listToShow = uniquePopular.length ? uniquePopular : popularStories;
+      sections.push(
+        '=== VFX NOVEL की लोकप्रिय रचनाएँ ===\n' +
+        listToShow.slice(0, 10).map((s, i) => formatStoryLine(s, i)).join('\n')
+      );
+    }
+
+    sections.push(buildContestFeatureGuide(contest, contestEntries));
+
+    botState.cachedContext = sections.join('\n\n');
+    botState.contextLoadedAt = now;
+    return botState.cachedContext;
   }
 
   function appendBubble(role, text, extraClass) {
@@ -250,7 +382,7 @@
     if (bnav) bnav.classList.add('hidden');
     const log = document.getElementById('vfxAiLog');
     if (log && !log.children.length) {
-      appendBubble('bot', 'नमस्ते! मैं VFX सहायक हूँ। आप मुझसे कहानी के आइडिया, डायलॉग सुधार, शीर्षक, किसी भी विषय पर बातचीत या VFX NOVEL से जुड़ा कोई भी सवाल पूछ सकते हैं।');
+      appendBubble('bot', 'नमस्ते! मैं VFX सहायक हूँ। आप मुझसे कहानी के आइडिया, डायलॉग सुधार, शीर्षक, नई कहानियों या प्रतियोगिता केंद्र के नियमों के बारे में कुछ भी पूछ सकते हैं।');
     }
     syncViewport();
   }
@@ -267,6 +399,7 @@
 
   function clearBotChat() {
     botState.history = [];
+    botState.contextLoadedAt = 0; // नई चैट पर ताज़ा कहानियाँ और प्रतियोगिता स्थिति दोबारा लोड हो
     const log = document.getElementById('vfxAiLog');
     if (log) log.innerHTML = '';
     const chips = document.getElementById('vfxAiChips');
@@ -350,7 +483,7 @@
         <div class="vfx-ai-badge-ico">✦</div>
         <div class="vfx-ai-pin-meta">
           <strong>VFX सहायक <span class="vfx-ai-tag">AI</span></strong>
-          <small>कहानी के आइडिया, डायलॉग सुधार या सीधी बातचीत</small>
+          <small>कहानी आइडिया, डायलॉग सुधार, प्रतियोगिता जानकारी या चैट</small>
         </div>
         <span style="color:var(--accent);font-weight:800">→</span>
       `;
