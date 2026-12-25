@@ -593,12 +593,20 @@
     isMutating = true;
     try {
       if (sortByViews && storyMeta.size > 0) {
+        const calcRankScore = (m) => {
+          if (!m) return -1;
+          const v = Number(m.views || 0);
+          const avg = Number(m.avg_rating || 0);
+          const cnt = Number(m.rating_count || 0);
+          const ratingBoost = avg > 0 ? (avg * 10) + (avg * Math.min(cnt, 25) * 8) : 0;
+          return v + ratingBoost;
+        };
         const sorted = cards
           .map((el, idx) => {
             const meta = storyMeta.get(String(el.dataset.story || ''));
-            return { el, idx, views: meta ? meta.views : -1 };
+            return { el, idx, score: calcRankScore(meta) };
           })
-          .sort((a, b) => (b.views - a.views) || (a.idx - b.idx));
+          .sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
 
         let orderChanged = false;
         for (let i = 0; i < sorted.length; i++) {
