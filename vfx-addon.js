@@ -7,8 +7,9 @@
   const SUPABASE_KEY = 'sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD';
   const SUPPORT_EMAIL = 'support@vfxnovel.in';
 
-  const storyMeta = new Map();    // key: story_id -> { views, is_contest, contest_badge, word_count, title }
+  const storyMeta = new Map();    // key: story_id -> { id, title, author_id, views, is_contest, contest_badge, word_count, avg_rating, rating_count }
   const storyByTitle = new Map(); // key: normalized title -> meta
+  const loggedViewsSession = new Set();
   let isMutating = false;
   let decorateTimer = null;
 
@@ -27,6 +28,54 @@
     return Number.isFinite(num) ? num.toLocaleString('en-IN') : '0';
   }
 
+  function getAuthSession() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const session = parsed && (parsed.currentSession || parsed);
+          if (session && session.access_token && session.user && session.user.id) {
+            return { token: session.access_token, userId: session.user.id };
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function getHeaders(withAuth) {
+    const h = {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json'
+    };
+    if (withAuth) {
+      const sess = getAuthSession();
+      if (sess && sess.token) {
+        h.Authorization = 'Bearer ' + sess.token;
+      }
+    }
+    return h;
+  }
+
+  function getDeviceRaterKey() {
+    const sess = getAuthSession();
+    if (sess && sess.userId) return 'u_' + sess.userId;
+    try {
+      let k = localStorage.getItem('vfx-rater-key');
+      if (!k) {
+        k = 'g_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('vfx-rater-key', k);
+      }
+      return k;
+    } catch (_) {
+      return 'g_anon';
+    }
+  }
+
   function cacheStoryMeta(rows) {
     if (!Array.isArray(rows)) return;
     rows.forEach((r) => {
@@ -37,10 +86,13 @@
       const meta = {
         id,
         title: r.title || prev.title || '',
+        author_id: r.author_id || prev.author_id || '',
         views: r.views !== undefined && r.views !== null ? Number(r.views) : (prev.views || 0),
         is_contest: Boolean(r.is_contest || r.entry_id || r.contest_id || prev.is_contest),
         contest_badge: r.contest_badge || r.badge_label || prev.contest_badge || '',
-        word_count: r.word_count !== undefined && r.word_count !== null ? Number(r.word_count) : (prev.word_count || 0)
+        word_count: r.word_count !== undefined && r.word_count !== null ? Number(r.word_count) : (prev.word_count || 0),
+        avg_rating: prev.avg_rating || 0,
+        rating_count: prev.rating_count || 0
       };
       storyMeta.set(id, meta);
       if (meta.title) storyByTitle.set(normTitle(meta.title), meta);
@@ -104,7 +156,7 @@
       .vfx-card-views {
         margin-top: 4px;
         font-size: 10.5px;
-        color: var(--muted, #a5a6b5);
+        color: var(--muted, #64748b);
         display: flex;
         align-items: center;
         gap: 6px;
@@ -112,26 +164,30 @@
         line-height: 1.3;
       }
       .vfx-contest-tag {
-        color: var(--accent, #d8b46a);
+        color: var(--accent, #0ea5e9);
+        font-weight: 700;
+      }
+      .vfx-card-rating {
+        color: #f59e0b;
         font-weight: 700;
       }
       .vfx-reader-wc {
         text-align: right;
         font-size: 13px;
         font-weight: 700;
-        color: var(--muted, #a5a6b5);
-        padding: 8px 10px 14px;
+        color: var(--muted, #64748b);
+        padding: 8px 10px 10px;
         letter-spacing: 0.3px;
         user-select: none;
       }
       .vfx-reader-views {
-        color: var(--accent, #d8b46a);
+        color: var(--accent, #0ea5e9);
         font-weight: 600;
       }
       .vfx-contest-views {
         margin-top: 6px;
         font-size: 11px;
-        color: var(--muted, #a5a6b5);
+        color: var(--muted, #64748b);
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -139,10 +195,188 @@
       .vfx-support-footer {
         margin: 28px 0 8px;
         padding-top: 14px;
-        border-top: 1px solid var(--line, #292c3d);
+        border-top: 1px solid var(--line, #e2e8f0);
         text-align: center;
         font-size: 12px;
-        color: var(--muted, #a5a6b5);
+        color: var(--muted, #64748b);
+      }
+
+      /* Reader Bottom Actions & 5-Star Rating */
+      .vfx-reader-bottom-wrap {
+        margin: 10px 0 18px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line, #e2e8f0);
+        background: var(--panel, #ffffff);
+      }
+      .vfx-rating-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--line, #e2e8f0);
+      }
+      .vfx-rating-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text, #0f172a);
+      }
+      .vfx-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .vfx-star-btn {
+        background: none;
+        border: none;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 2px;
+        color: #cbd5e1;
+        transition: transform 0.12s ease, color 0.12s ease;
+      }
+      .vfx-star-btn.active {
+        color: #f59e0b;
+      }
+      .vfx-star-btn:active {
+        transform: scale(1.2);
+      }
+      .vfx-rating-avg {
+        font-size: 12px;
+        color: var(--muted, #64748b);
+        font-weight: 600;
+        margin-left: 4px;
+      }
+      .vfx-reader-actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      /* Profile Compact 3-Button Row & Growth Dashboard */
+      .vfx-profile-tri-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .vfx-profile-tri-btn {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        padding: 10px 6px !important;
+        min-height: 62px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border-radius: 14px !important;
+        border: 1px solid var(--line, #e2e8f0) !important;
+        background: var(--panel, #ffffff) !important;
+        color: var(--text, #0f172a) !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        cursor: pointer !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+      }
+      .vfx-profile-tri-btn.vfx-dash-active {
+        border-color: #0ea5e9 !important;
+        background: rgba(14, 165, 233, 0.08) !important;
+        color: #0284c7 !important;
+      }
+
+      .vfx-dash-panel {
+        display: none;
+        margin: 0 0 16px;
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid #bae6fd;
+        background: linear-gradient(180deg, rgba(240, 249, 255, 0.9) 0%, var(--panel, #ffffff) 100%);
+      }
+      :root[data-theme="midnight"] .vfx-dash-panel {
+        border-color: rgba(14, 165, 233, 0.35);
+        background: var(--panel, #161822);
+      }
+      .vfx-dash-panel.open {
+        display: block;
+      }
+      .vfx-dash-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .vfx-dash-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--text, #0f172a);
+        margin: 0;
+      }
+      .vfx-dash-tabs {
+        display: inline-flex;
+        background: var(--panel2, #f0f9ff);
+        border: 1px solid var(--line, #e2e8f0);
+        border-radius: 999px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .vfx-dash-tab {
+        border: none;
+        background: transparent;
+        color: var(--muted, #64748b);
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .vfx-dash-tab.active {
+        background: #0ea5e9;
+        color: #ffffff;
+      }
+      .vfx-dash-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .vfx-dash-card {
+        background: var(--panel, #ffffff);
+        border: 1px solid var(--line, #e2e8f0);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .vfx-dash-card.wide {
+        grid-column: span 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .vfx-dash-k {
+        font-size: 11.5px;
+        color: var(--muted, #64748b);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .vfx-dash-v {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text, #0f172a);
+        line-height: 1.1;
+      }
+      .vfx-dash-sub {
+        font-size: 10.5px;
+        color: #0284c7;
+        font-weight: 600;
+        margin-top: 3px;
       }
       @media (max-width: 520px) {
         .vfx-card-views { font-size: 9.5px; gap: 4px; }
@@ -151,7 +385,95 @@
     document.head.appendChild(style);
   }
 
-  // 2) रीडर में हर रचना/भाग के नीचे दाएँ कोने पर "शब्द = X" और व्यूज दिखाना
+  // रीडर में वर्तमान कहानी की पहचान
+  function getCurrentReaderStory() {
+    const metaEl = document.getElementById('readerMeta');
+    if (!metaEl) return null;
+    const h2 = metaEl.querySelector('h2');
+    if (!h2) return null;
+    return storyByTitle.get(normTitle(h2.textContent)) || null;
+  }
+
+  // आज/30 दिन के व्यूज़ के लिए सेशन में एक बार व्यू लॉग करना
+  async function logStoryView(meta) {
+    if (!meta || !meta.id || loggedViewsSession.has(meta.id)) return;
+    loggedViewsSession.add(meta.id);
+    try {
+      await origFetch(`${SUPABASE_URL}/rest/v1/story_views_log`, {
+        method: 'POST',
+        headers: getHeaders(true),
+        body: JSON.stringify({
+          story_id: meta.id,
+          author_id: meta.author_id || null
+        })
+      });
+    } catch (_) {}
+  }
+
+  // 5-स्टार रेटिंग सेव और लोड करना
+  async function fetchRatingsSummary() {
+    try {
+      const r = await origFetch(
+        `${SUPABASE_URL}/rest/v1/story_ratings?select=story_id,rating&limit=1000`,
+        { headers: getHeaders(false) }
+      );
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows)) return;
+      const agg = new Map();
+      rows.forEach((row) => {
+        const sid = String(row.story_id || '');
+        const val = Number(row.rating || 0);
+        if (!sid || val < 1 || val > 5) return;
+        const cur = agg.get(sid) || { sum: 0, count: 0 };
+        cur.sum += val;
+        cur.count += 1;
+        agg.set(sid, cur);
+      });
+      agg.forEach((v, sid) => {
+        const prev = storyMeta.get(sid) || { id: sid };
+        prev.avg_rating = Number((v.sum / v.count).toFixed(1));
+        prev.rating_count = v.count;
+        storyMeta.set(sid, prev);
+      });
+      scheduleDecorate();
+    } catch (_) {}
+  }
+
+  async function submitStoryRating(storyId, stars, statusEl) {
+    if (!storyId) return;
+    const raterKey = getDeviceRaterKey();
+    const sess = getAuthSession();
+    try {
+      localStorage.setItem('vfx-rated-' + storyId, String(stars));
+    } catch (_) {}
+
+    if (statusEl) statusEl.textContent = 'सेव हो रहा है...';
+    try {
+      const headers = getHeaders(true);
+      headers.Prefer = 'resolution=merge-duplicates';
+      const r = await origFetch(`${SUPABASE_URL}/rest/v1/story_ratings?on_conflict=story_id,rater_key`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          story_id: storyId,
+          user_id: sess ? sess.userId : null,
+          rater_key: raterKey,
+          rating: stars
+        })
+      });
+      if (r.ok) {
+        if (statusEl) statusEl.textContent = `आपने ${stars}★ रेटिंग दी ✓`;
+        fetchRatingsSummary();
+      } else {
+        if (statusEl) statusEl.textContent = `${stars}★ सहेजा गया`;
+      }
+    } catch (_) {
+      if (statusEl) statusEl.textContent = `${stars}★ सहेजा गया`;
+    }
+  }
+
+  // 2) रीडर में शब्द गिनती, व्यूज, 5-स्टार रेटिंग और एक्शन बटन (Like/Follow/Share/Comments) को नीचे लाना
   function updateReaderWordCountAndViews() {
     const contentEl = document.getElementById('readerContent');
     const metaEl = document.getElementById('readerMeta');
@@ -171,12 +493,12 @@
       wcEl.textContent = label;
     }
 
-    if (metaEl) {
-      const h2 = metaEl.querySelector('h2');
-      const infoRow = metaEl.querySelector('.muted');
-      if (h2 && infoRow && !infoRow.querySelector('.vfx-reader-views')) {
-        const meta = storyByTitle.get(normTitle(h2.textContent));
-        if (meta) {
+    const meta = getCurrentReaderStory();
+    if (meta) {
+      logStoryView(meta);
+      if (metaEl) {
+        const infoRow = metaEl.querySelector('.muted');
+        if (infoRow && !infoRow.querySelector('.vfx-reader-views')) {
           const span = document.createElement('span');
           span.className = 'vfx-reader-views';
           span.textContent = ` · 👁 ${formatViews(meta.views)} views`;
@@ -184,9 +506,84 @@
         }
       }
     }
+
+    relocateReaderActionsAndRating(contentEl, wcEl, meta);
   }
 
-  // 3) कहानी कार्ड्स पर व्यूज दिखाना और मुख्य Read Feed को views के हिसाब से टॉप पर रखना
+  function relocateReaderActionsAndRating(contentEl, wcEl, meta) {
+    let wrap = document.getElementById('vfxReaderBottomWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'vfxReaderBottomWrap';
+      wrap.className = 'vfx-reader-bottom-wrap';
+      wrap.innerHTML = `
+        <div class="vfx-rating-box">
+          <span class="vfx-rating-label">इस रचना को रेटिंग दें:</span>
+          <div class="vfx-stars" id="vfxReaderStars">
+            <button type="button" class="vfx-star-btn" data-star="1">★</button>
+            <button type="button" class="vfx-star-btn" data-star="2">★</button>
+            <button type="button" class="vfx-star-btn" data-star="3">★</button>
+            <button type="button" class="vfx-star-btn" data-star="4">★</button>
+            <button type="button" class="vfx-star-btn" data-star="5">★</button>
+            <span class="vfx-rating-avg" id="vfxReaderRatingAvg"></span>
+          </div>
+        </div>
+        <div class="vfx-reader-actions-row" id="vfxReaderBottomActions"></div>
+      `;
+      (wcEl || contentEl).insertAdjacentElement('afterend', wrap);
+
+      const starsWrap = wrap.querySelector('#vfxReaderStars');
+      starsWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.vfx-star-btn');
+        if (!btn) return;
+        const val = Number(btn.dataset.star || 0);
+        if (!val) return;
+        starsWrap.querySelectorAll('.vfx-star-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.star) <= val);
+        });
+        const curMeta = getCurrentReaderStory();
+        const avgEl = wrap.querySelector('#vfxReaderRatingAvg');
+        submitStoryRating(curMeta ? curMeta.id : null, val, avgEl);
+      });
+    }
+
+    // वर्तमान कहानी की सेव की गई रेटिंग और औसत दिखाएँ
+    const avgEl = wrap.querySelector('#vfxReaderRatingAvg');
+    const starsBtns = wrap.querySelectorAll('.vfx-star-btn');
+    if (meta && meta.id) {
+      let savedStar = 0;
+      try { savedStar = Number(localStorage.getItem('vfx-rated-' + meta.id) || 0); } catch (_) {}
+      starsBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.star) <= savedStar));
+      if (avgEl && !avgEl.textContent.includes('✓')) {
+        avgEl.textContent = meta.avg_rating > 0 ? `⭐ ${meta.avg_rating} (${meta.rating_count})` : '';
+      }
+    }
+
+    // ऊपर के Like / Follow / Share / Comments बटन नीचे लाएँ (select ड्रॉपडाउन ऊपर ही रहेगा)
+    const actionsRow = wrap.querySelector('#vfxReaderBottomActions');
+    const readerPage = contentEl.closest('section, main, .page') || document;
+    const allBtns = Array.from(readerPage.querySelectorAll('button'));
+
+    allBtns.forEach((btn) => {
+      if (wrap.contains(btn) || contentEl.contains(btn)) return;
+      const txt = (btn.textContent || '').trim().toLowerCase();
+      const isAction =
+        txt.includes('like') ||
+        txt.includes('follow') ||
+        txt.includes('share') ||
+        txt.includes('comment') ||
+        txt.includes('पसंद') ||
+        txt.includes('फ़ॉलो') ||
+        txt.includes('शेयर') ||
+        txt.includes('कमेंट') ||
+        txt.includes('टिप्पणी');
+      if (isAction) {
+        actionsRow.appendChild(btn);
+      }
+    });
+  }
+
+  // 3) कहानी कार्ड्स पर व्यूज और औसत रेटिंग दिखाना
   function decorateGrid(gridId, sortByViews) {
     const grid = document.getElementById(gridId);
     if (!grid) return;
@@ -231,10 +628,13 @@
           info.appendChild(badge);
         }
 
+        const ratingPart = meta.avg_rating > 0
+          ? `<span class="vfx-card-rating">⭐ ${meta.avg_rating}</span>`
+          : '';
         const contestPart = meta.is_contest
           ? `<span class="vfx-contest-tag">🏆 प्रतियोगिता</span>`
           : '';
-        const html = `<span>👁 ${formatViews(meta.views)} views</span>${contestPart}`;
+        const html = `<span>👁 ${formatViews(meta.views)} views</span>${ratingPart}${contestPart}`;
         if (badge.innerHTML !== html) {
           badge.innerHTML = html;
         }
@@ -244,7 +644,7 @@
     }
   }
 
-  // 4) प्रतियोगिता सेक्शन (#vfx-contest-root) में भी सभी को व्यूज दिखना सुनिश्चित करना
+  // 4) प्रतियोगिता सेक्शन (#vfx-contest-root) में व्यूज दिखाना
   function decorateContestRoot() {
     const root = document.getElementById('vfx-contest-root');
     if (!root || storyMeta.size === 0) return;
@@ -335,12 +735,226 @@
     }
   }
 
+  // 6) प्रोफ़ाइल पेज: 3 कॉम्पैक्ट बटन (मेरी रचनाएँ | मोनेटाइजेशन | डैशबोर्ड) + ग्रोथ डैशबोर्ड (आज और पिछले 30 दिन)
+  let dashPeriod = '30d'; // '30d' or 'today'
+
+  async function loadGrowthDashboardStats(panel) {
+    const sess = getAuthSession();
+    const setVal = (id, val, sub) => {
+      const el = panel.querySelector('#' + id);
+      if (el) el.textContent = val;
+      if (sub !== undefined) {
+        const sEl = panel.querySelector('#' + id + 'Sub');
+        if (sEl) sEl.textContent = sub;
+      }
+    };
+
+    if (!sess || !sess.userId) {
+      setVal('vfxDashViews', '0', 'लॉगिन आवश्यक');
+      setVal('vfxDashFollowers', '0');
+      setVal('vfxDashReviews', '0');
+      setVal('vfxDashEngage', '0');
+      setVal('vfxDashRating', '—');
+      return;
+    }
+
+    const now = new Date();
+    const sinceDate = new Date(now);
+    if (dashPeriod === 'today') {
+      sinceDate.setHours(0, 0, 0, 0);
+    } else {
+      sinceDate.setDate(sinceDate.getDate() - 30);
+    }
+    const sinceIso = sinceDate.toISOString();
+    const headers = getHeaders(true);
+
+    try {
+      // लेखक की सभी कहानियों की IDs लाएँ
+      const sRes = await origFetch(
+        `${SUPABASE_URL}/rest/v1/stories?select=id,views&author_id=eq.${sess.userId}`,
+        { headers }
+      );
+      const myStories = sRes.ok ? await sRes.json() : [];
+      const storyIds = Array.isArray(myStories) ? myStories.map((s) => s.id) : [];
+      const inList = storyIds.length ? `(${storyIds.join(',')})` : null;
+
+      // 1. फ़ॉलोअर्स (नए)
+      let newFollowers = 0;
+      try {
+        const fRes = await origFetch(
+          `${SUPABASE_URL}/rest/v1/follows?select=id&following_id=eq.${sess.userId}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+          { headers }
+        );
+        if (fRes.ok) {
+          const fData = await fRes.json();
+          newFollowers = Array.isArray(fData) ? fData.length : 0;
+        }
+      } catch (_) {}
+
+      let newComments = 0;
+      let newLikes = 0;
+      let periodViews = 0;
+      let avgRatingText = '—';
+      let ratingSub = 'अभी कोई रेटिंग नहीं';
+
+      if (inList) {
+        // 2. कुल समीक्षाएँ (Comments)
+        try {
+          const cRes = await origFetch(
+            `${SUPABASE_URL}/rest/v1/story_comments?select=id&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+            { headers }
+          );
+          if (cRes.ok) {
+            const cData = await cRes.json();
+            newComments = Array.isArray(cData) ? cData.length : 0;
+          }
+        } catch (_) {}
+
+        // 3. लाइक्स (इंगेजमेंट के लिए)
+        try {
+          const lRes = await origFetch(
+            `${SUPABASE_URL}/rest/v1/story_likes?select=id&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+            { headers }
+          );
+          if (lRes.ok) {
+            const lData = await lRes.json();
+            newLikes = Array.isArray(lData) ? lData.length : 0;
+          }
+        } catch (_) {}
+
+        // 4. औसत रेटिंग
+        try {
+          const rRes = await origFetch(
+            `${SUPABASE_URL}/rest/v1/story_ratings?select=rating&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+            { headers }
+          );
+          if (rRes.ok) {
+            const rData = await rRes.json();
+            if (Array.isArray(rData) && rData.length > 0) {
+              const sum = rData.reduce((a, b) => a + Number(b.rating || 0), 0);
+              avgRatingText = `⭐ ${(sum / rData.length).toFixed(1)}`;
+              ratingSub = `${rData.length} पाठकों की रेटिंग`;
+            }
+          }
+        } catch (_) {}
+
+        // 5. व्यूज़ (story_views_log से)
+        try {
+          const vRes = await origFetch(
+            `${SUPABASE_URL}/rest/v1/story_views_log?select=id&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+            { headers }
+          );
+          if (vRes.ok) {
+            const vData = await vRes.json();
+            periodViews = Array.isArray(vData) ? vData.length : 0;
+          }
+        } catch (_) {}
+      }
+
+      const periodLabel = dashPeriod === 'today' ? 'आज की बढ़त' : 'पिछले 30 दिन';
+      setVal('vfxDashViews', formatViews(periodViews), periodLabel);
+      setVal('vfxDashFollowers', '+' + formatViews(newFollowers), periodLabel);
+      setVal('vfxDashReviews', formatViews(newComments), 'नई टिप्पणियाँ');
+      setVal('vfxDashEngage', formatViews(newLikes + newComments), `${newLikes} लाइक · ${newComments} समीक्षा`);
+      setVal('vfxDashRating', avgRatingText, ratingSub);
+    } catch (_) {}
+  }
+
+  function setupProfileCompactAndDashboard() {
+    const profilePage = document.getElementById('page-profile');
+    if (!profilePage || profilePage.querySelector('.vfx-profile-tri-row')) return;
+
+    const buttons = Array.from(profilePage.querySelectorAll('button, a'));
+    const worksBtn = buttons.find((el) => (el.textContent || '').includes('मेरी रचनाएँ'));
+    const monetizeBtn = buttons.find((el) => (el.textContent || '').includes('मोनेटाइजेशन'));
+
+    if (!worksBtn || !monetizeBtn) return;
+
+    const triRow = document.createElement('div');
+    triRow.className = 'vfx-profile-tri-row';
+
+    worksBtn.parentElement.insertBefore(triRow, worksBtn);
+
+    worksBtn.classList.add('vfx-profile-tri-btn');
+    monetizeBtn.classList.add('vfx-profile-tri-btn');
+
+    const dashBtn = document.createElement('button');
+    dashBtn.type = 'button';
+    dashBtn.id = 'vfxProfileDashBtn';
+    dashBtn.className = 'vfx-profile-tri-btn';
+    dashBtn.innerHTML = '<span>📊</span><span>डैशबोर्ड</span>';
+
+    triRow.appendChild(worksBtn);
+    triRow.appendChild(monetizeBtn);
+    triRow.appendChild(dashBtn);
+
+    const panel = document.createElement('div');
+    panel.id = 'vfxGrowthDashPanel';
+    panel.className = 'vfx-dash-panel';
+    panel.innerHTML = `
+      <div class="vfx-dash-head">
+        <h4 class="vfx-dash-title">📊 क्रिएटर ग्रोथ डैशबोर्ड</h4>
+        <div class="vfx-dash-tabs">
+          <button type="button" class="vfx-dash-tab active" data-period="30d">पिछले 30 दिन</button>
+          <button type="button" class="vfx-dash-tab" data-period="today">आज</button>
+        </div>
+      </div>
+      <div class="vfx-dash-grid">
+        <div class="vfx-dash-card">
+          <div class="vfx-dash-k">👁 व्यूज़</div>
+          <div class="vfx-dash-v" id="vfxDashViews">...</div>
+          <div class="vfx-dash-sub" id="vfxDashViewsSub">पिछले 30 दिन</div>
+        </div>
+        <div class="vfx-dash-card">
+          <div class="vfx-dash-k">👥 फ़ॉलोअर्स</div>
+          <div class="vfx-dash-v" id="vfxDashFollowers">...</div>
+          <div class="vfx-dash-sub" id="vfxDashFollowersSub">पिछले 30 दिन</div>
+        </div>
+        <div class="vfx-dash-card">
+          <div class="vfx-dash-k">🔥 इंगेजमेंट</div>
+          <div class="vfx-dash-v" id="vfxDashEngage">...</div>
+          <div class="vfx-dash-sub" id="vfxDashEngageSub">लाइक + समीक्षा</div>
+        </div>
+        <div class="vfx-dash-card">
+          <div class="vfx-dash-k">💬 कुल समीक्षाएँ</div>
+          <div class="vfx-dash-v" id="vfxDashReviews">...</div>
+          <div class="vfx-dash-sub" id="vfxDashReviewsSub">नई टिप्पणियाँ</div>
+        </div>
+        <div class="vfx-dash-card wide">
+          <div>
+            <div class="vfx-dash-k">⭐ औसत रेटिंग</div>
+            <div class="vfx-dash-sub" id="vfxDashRatingSub">पाठकों की रेटिंग</div>
+          </div>
+          <div class="vfx-dash-v" id="vfxDashRating">...</div>
+        </div>
+      </div>
+    `;
+    triRow.insertAdjacentElement('afterend', panel);
+
+    dashBtn.addEventListener('click', () => {
+      const isOpen = panel.classList.toggle('open');
+      dashBtn.classList.toggle('vfx-dash-active', isOpen);
+      if (isOpen) loadGrowthDashboardStats(panel);
+    });
+
+    panel.querySelectorAll('.vfx-dash-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        dashPeriod = tab.dataset.period || '30d';
+        panel.querySelectorAll('.vfx-dash-tab').forEach((t) => {
+          t.classList.toggle('active', t === tab);
+        });
+        loadGrowthDashboardStats(panel);
+      });
+    });
+  }
+
   function runDecorators() {
     decorateGrid('storyGrid', true);
     decorateGrid('profileWorksGrid', false);
     decorateGrid('pubAuthorWorksGrid', false);
     decorateContestRoot();
     updateReaderWordCountAndViews();
+    setupProfileCompactAndDashboard();
   }
 
   function scheduleDecorate() {
@@ -349,11 +963,11 @@
   }
 
   async function fetchFallbackMeta() {
-    const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+    const headers = getHeaders(false);
     try {
       if (storyMeta.size === 0) {
         const r1 = await origFetch(
-          `${SUPABASE_URL}/rest/v1/stories?select=id,title,views,is_contest,contest_badge&status=eq.published&order=views.desc.nullslast&limit=200`,
+          `${SUPABASE_URL}/rest/v1/stories?select=id,title,author_id,views,is_contest,contest_badge&status=eq.published&order=views.desc.nullslast&limit=200`,
           { headers }
         );
         if (r1.ok) cacheStoryMeta(await r1.json());
@@ -368,6 +982,7 @@
       if (r2.ok) cacheStoryMeta(await r2.json());
     } catch (_) {}
 
+    fetchRatingsSummary();
     scheduleDecorate();
   }
 
@@ -389,6 +1004,7 @@
     observeTarget('storyGrid', { childList: true }, scheduleDecorate);
     observeTarget('profileWorksGrid', { childList: true }, scheduleDecorate);
     observeTarget('pubAuthorWorksGrid', { childList: true }, scheduleDecorate);
+    observeTarget('page-profile', { childList: true, subtree: true }, setupProfileCompactAndDashboard);
     observeTarget('vfx-contest-root', { childList: true, subtree: true }, scheduleDecorate);
     observeTarget('readerContent', { childList: true, characterData: true, subtree: true }, updateReaderWordCountAndViews);
     observeTarget('readerMeta', { childList: true, subtree: true }, updateReaderWordCountAndViews);
