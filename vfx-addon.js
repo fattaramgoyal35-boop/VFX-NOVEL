@@ -7,7 +7,7 @@
   const SUPABASE_KEY = 'sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD';
   const SUPPORT_EMAIL = 'support@vfxnovel.in';
 
-  const storyMeta = new Map();   // key: story_id -> { views, is_contest, contest_badge, word_count, title }
+  const storyMeta = new Map();    // key: story_id -> { views, is_contest, contest_badge, word_count, title }
   const storyByTitle = new Map(); // key: normalized title -> meta
   let isMutating = false;
   let decorateTimer = null;
@@ -280,7 +280,6 @@
 
   // 5) प्रोफेशनल सपोर्ट ईमेल (support@vfxnovel.in) जोड़ना
   function injectSupportEmail() {
-    // (a) Profile पेज के नीचे Privacy Policy के बगल में
     const profilePage = document.getElementById('page-profile');
     if (profilePage && !document.getElementById('vfxProfileSupportLink')) {
       const privacyLink = profilePage.querySelector('a[href*="privacy"]');
@@ -296,7 +295,6 @@
       }
     }
 
-    // (b) Settings पेज में Logout बटन से ऊपर सहायता कार्ड
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn && !document.getElementById('vfxSettingsSupportCard')) {
       const card = document.createElement('div');
@@ -327,7 +325,6 @@
       }
     }
 
-    // (c) मुख्य Read पेज के नीचे साफ़ फ़ुटर
     const readPage = document.getElementById('page-read');
     if (readPage && !document.getElementById('vfxReadSupportFooter')) {
       const foot = document.createElement('div');
@@ -407,7 +404,7 @@
 })();
 
 
-/* === VFX NOVEL: Clean White + Water-Blue UI Update (Safe Add-on) === */
+/* === VFX NOVEL: Clean White + Water-Blue UI + Safety Button next to Themes === */
 (() => {
   'use strict';
 
@@ -522,7 +519,7 @@
       gap: 6px;
     }
 
-    /* 5. Bottom Navigation: Instagram-like clean size + Water-blue + button */
+    /* 5. Bottom Navigation: Clean size + Water-blue + button */
     .bottomnav .navitem {
       font-size: 10px !important;
       padding: 6px 2px !important;
@@ -546,9 +543,9 @@
       margin-top: -14px !important;
     }
 
-    /* 6. 3-Mode Bar inside Settings */
+    /* 6. 3-Mode Bar + Safety Button inside Settings */
     .vfx-mode-bar {
-      display: inline-flex;
+      display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
@@ -563,7 +560,6 @@
   `;
   document.head.appendChild(style);
 
-  // Safe theme switcher (default: white)
   function applyThemeMode(mode) {
     const valid = ['white', 'paper', 'midnight'].includes(mode) ? mode : 'white';
     document.documentElement.dataset.theme = valid;
@@ -573,7 +569,6 @@
     });
   }
 
-  // Keep only Notification and Settings visible in top bar
   function tidyTopHeader() {
     const topActions = document.querySelector('.top .top-actions');
     if (!topActions) return;
@@ -591,7 +586,6 @@
     });
   }
 
-  // Add "लिखना शुरू करें" + "रील देखें" buttons inside Hero Banner
   function addHeroButtons() {
     const hero = document.querySelector('.hero, #hero, .hero-card');
     if (!hero || hero.querySelector('.vfx-hero-actions')) return;
@@ -626,30 +620,58 @@
     hero.appendChild(wrap);
   }
 
-  // Put 3 clean theme buttons inside Settings page
+  function addSafetyBtnNextToThemes() {
+    const modeBar = document.querySelector('.vfx-mode-bar');
+    if (!modeBar || modeBar.querySelector('#vfx-settings-safety-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'vfx-settings-safety-btn';
+    btn.className = 'btn sm';
+    btn.style.cssText = 'border:1px solid #0ea5e9; color:#0284c7; background:rgba(14,165,233,0.08); font-weight:600;';
+    btn.innerHTML = '🛡️ सुरक्षा व नियम';
+
+    btn.addEventListener('click', () => {
+      const topActions = document.querySelector('.top .top-actions');
+      if (!topActions) return;
+      const safetyTrigger = Array.from(topActions.children).find((el) => {
+        const t = ((el.id || '') + ' ' + (el.getAttribute('title') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.textContent || '')).toLowerCase();
+        return t.includes('safety') || t.includes('rule') || t.includes('shield') || t.includes('सुरक्षा') || t.includes('🛡');
+      });
+      if (safetyTrigger) {
+        safetyTrigger.click();
+      }
+    });
+
+    modeBar.appendChild(btn);
+  }
+
   function setupSettingsModes() {
     const settingsPage = document.getElementById('page-settings');
     if (!settingsPage) return;
-    if (settingsPage.querySelector('.vfx-mode-bar')) return;
 
-    const existingThemeBtn = settingsPage.querySelector('[data-theme]');
-    const container = existingThemeBtn ? existingThemeBtn.parentElement : null;
-    if (!container) return;
+    if (!settingsPage.querySelector('.vfx-mode-bar')) {
+      const existingThemeBtn = settingsPage.querySelector('[data-theme]');
+      const container = existingThemeBtn ? existingThemeBtn.parentElement : null;
+      if (!container) return;
 
-    const bar = document.createElement('div');
-    bar.className = 'vfx-mode-bar';
-    bar.innerHTML = `
-      <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="white">White</button>
-      <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="paper">Paper</button>
-      <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="midnight">Night</button>
-    `;
-    bar.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-vfx-mode]');
-      if (btn) applyThemeMode(btn.dataset.vfxMode);
-    });
+      const bar = document.createElement('div');
+      bar.className = 'vfx-mode-bar';
+      bar.innerHTML = `
+        <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="white">White</button>
+        <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="paper">Paper</button>
+        <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="midnight">Night</button>
+      `;
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-vfx-mode]');
+        if (btn) applyThemeMode(btn.dataset.vfxMode);
+      });
 
-    container.innerHTML = '';
-    container.appendChild(bar);
+      container.innerHTML = '';
+      container.appendChild(bar);
+    }
+
+    addSafetyBtnNextToThemes();
   }
 
   function initVfxUI() {
@@ -658,7 +680,7 @@
     tidyTopHeader();
     addHeroButtons();
     setupSettingsModes();
-    // Re-check once after dynamic scripts finish adding icons
+
     setTimeout(() => {
       tidyTopHeader();
       addHeroButtons();
