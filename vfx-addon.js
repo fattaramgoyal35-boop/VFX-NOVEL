@@ -405,3 +405,270 @@
     startAddon();
   }
 })();
+
+
+/* === VFX NOVEL: Clean White + Water-Blue UI Update (Safe Add-on) === */
+(() => {
+  'use strict';
+
+  const STYLE_ID = 'vfx-water-white-ui';
+  if (document.getElementById(STYLE_ID)) return;
+
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.textContent = `
+    /* 1. White Theme (Default Primary) with Water-Blue Accent */
+    :root[data-theme="white"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --panel2: #f0f9ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent2: #0284c7;
+      --nav: rgba(255, 255, 255, 0.96);
+    }
+
+    /* 2. Paper Theme */
+    :root[data-theme="paper"] {
+      color-scheme: light;
+      --bg: #f6f1e7;
+      --panel: #fbf8f2;
+      --panel2: #efe7d8;
+      --text: #221d15;
+      --muted: #6c6253;
+      --line: #e0d6c5;
+      --accent: #0284c7;
+      --accent2: #0369a1;
+      --nav: rgba(251, 248, 242, 0.96);
+    }
+
+    /* 3. Clean Header: No overlapping, compact brand */
+    .top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 10px 14px !important;
+    }
+    .top .brand {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      font-size: 16px !important;
+      letter-spacing: 0.8px !important;
+      line-height: 1.1 !important;
+    }
+    .top .brand small {
+      display: block !important;
+      font-size: 8px !important;
+      letter-spacing: 1.8px !important;
+      opacity: 0.75;
+    }
+    .top .top-actions {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+    }
+    .top .iconbtn {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 10px !important;
+      font-size: 16px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    /* Hide extra AI / Safety / Reels icons from top bar only (keep them functional in DOM) */
+    .top .vfx-hide-in-top {
+      display: none !important;
+    }
+
+    /* 4. Hero action row (Write + Watch Reel) */
+    .vfx-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .vfx-btn-water {
+      background: transparent;
+      border: 1.5px solid #0ea5e9;
+      color: #0284c7;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .vfx-btn-reel {
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid #cbd5e1;
+      color: inherit;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 5. Bottom Navigation: Instagram-like clean size + Water-blue + button */
+    .bottomnav .navitem {
+      font-size: 10px !important;
+      padding: 6px 2px !important;
+    }
+    .bottomnav .navitem span {
+      font-size: 17px !important;
+      line-height: 1.1 !important;
+    }
+    .bottomnav .navitem[data-page="write"] span,
+    .bottomnav .navitem.nav-write span {
+      background: #0ea5e9 !important;
+      color: #ffffff !important;
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 22px !important;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35) !important;
+      margin-top: -14px !important;
+    }
+
+    /* 6. 3-Mode Bar inside Settings */
+    .vfx-mode-bar {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .vfx-mode-btn.active {
+      background: #0ea5e9 !important;
+      color: #ffffff !important;
+      border-color: #0ea5e9 !important;
+      font-weight: 700 !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Safe theme switcher (default: white)
+  function applyThemeMode(mode) {
+    const valid = ['white', 'paper', 'midnight'].includes(mode) ? mode : 'white';
+    document.documentElement.dataset.theme = valid;
+    try { localStorage.setItem('vfx-theme', valid); } catch (_) {}
+    document.querySelectorAll('.vfx-mode-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.vfxMode === valid);
+    });
+  }
+
+  // Keep only Notification and Settings visible in top bar
+  function tidyTopHeader() {
+    const topActions = document.querySelector('.top .top-actions');
+    if (!topActions) return;
+    Array.from(topActions.children).forEach((el) => {
+      const id = (el.id || '').toLowerCase();
+      const title = (el.getAttribute('title') || el.getAttribute('aria-label') || '').toLowerCase();
+      const txt = (el.textContent || '').toLowerCase();
+      const isNotif = id.includes('notif') || title.includes('notif') || txt.includes('🔔');
+      const isSetting = id.includes('setting') || title.includes('setting') || txt.includes('⚙');
+      if (!isNotif && !isSetting) {
+        el.classList.add('vfx-hide-in-top');
+      } else {
+        el.classList.remove('vfx-hide-in-top');
+      }
+    });
+  }
+
+  // Add "लिखना शुरू करें" + "रील देखें" buttons inside Hero Banner
+  function addHeroButtons() {
+    const hero = document.querySelector('.hero, #hero, .hero-card');
+    if (!hero || hero.querySelector('.vfx-hero-actions')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'vfx-hero-actions';
+
+    const writeBtn = document.createElement('button');
+    writeBtn.type = 'button';
+    writeBtn.className = 'vfx-btn-water';
+    writeBtn.innerHTML = '✍️ लिखना शुरू करें';
+    writeBtn.addEventListener('click', () => {
+      const navWrite = document.querySelector('.bottomnav [data-page="write"], #navWrite');
+      if (navWrite) navWrite.click();
+    });
+
+    const reelBtn = document.createElement('button');
+    reelBtn.type = 'button';
+    reelBtn.className = 'vfx-btn-reel';
+    reelBtn.innerHTML = '🎬 रील देखें';
+    reelBtn.addEventListener('click', () => {
+      const reelTrigger = document.querySelector('[id*="reel" i], [data-page="reels"], [title*="reel" i]');
+      if (reelTrigger) {
+        reelTrigger.click();
+      } else {
+        alert('रील सेक्शन अभी लोड हो रहा है। कृपया एक सेकंड बाद फिर प्रयास करें।');
+      }
+    });
+
+    wrap.appendChild(writeBtn);
+    wrap.appendChild(reelBtn);
+    hero.appendChild(wrap);
+  }
+
+  // Put 3 clean theme buttons inside Settings page
+  function setupSettingsModes() {
+    const settingsPage = document.getElementById('page-settings');
+    if (!settingsPage) return;
+    if (settingsPage.querySelector('.vfx-mode-bar')) return;
+
+    const existingThemeBtn = settingsPage.querySelector('[data-theme]');
+    const container = existingThemeBtn ? existingThemeBtn.parentElement : null;
+    if (!container) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'vfx-mode-bar';
+    bar.innerHTML = `
+      <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="white">White</button>
+      <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="paper">Paper</button>
+      <button type="button" class="btn sm vfx-mode-btn" data-vfx-mode="midnight">Night</button>
+    `;
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-vfx-mode]');
+      if (btn) applyThemeMode(btn.dataset.vfxMode);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(bar);
+  }
+
+  function initVfxUI() {
+    const saved = (() => { try { return localStorage.getItem('vfx-theme'); } catch (_) { return null; } })();
+    applyThemeMode(saved || 'white');
+    tidyTopHeader();
+    addHeroButtons();
+    setupSettingsModes();
+    // Re-check once after dynamic scripts finish adding icons
+    setTimeout(() => {
+      tidyTopHeader();
+      addHeroButtons();
+      setupSettingsModes();
+    }, 1200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVfxUI);
+  } else {
+    initVfxUI();
+  }
+})();
