@@ -7,11 +7,26 @@
   const SUPABASE_KEY = 'sb_publishable_4yRGNKQUwwoM5XXICv9CVw_PqUxhWpD';
   const SUPPORT_EMAIL = 'support@vfxnovel.in';
 
-  const storyMeta = new Map();    // key: story_id -> { id, title, author_id, views, is_contest, contest_badge, word_count, avg_rating, rating_count }
-  const storyByTitle = new Map(); // key: normalized title -> meta
+  // Anti-cheat Read Time settings
+  const IDLE_LIMIT_MS = 45000;      // 45 सेकंड तक स्क्रीन न हिलने पर टाइमर रुक जाएगा
+  const FLUSH_INTERVAL_SEC = 20;    // हर 20 सेकंड की एक्टिव रीडिंग पर सेव होगा
+  const MIN_FLUSH_SEC = 8;          // कम से कम 8 सेकंड पढ़ने पर ही सेव होगा
+
+  const storyMeta = new Map();      // story_id -> { id, title, author_id, views, is_contest, contest_badge, word_count, avg_rating, rating_count, read_seconds, cover_url, published_at, created_at }
+  const storyByTitle = new Map();   // normalized title -> meta
   const loggedViewsSession = new Set();
+
   let isMutating = false;
   let decorateTimer = null;
+
+  // Read Time active state
+  let currentReadStory = null;      // { id, author_id, title, wordCount, maxDailySec }
+  let pendingReadSeconds = 0;
+  let lastActivityTs = Date.now();
+  let isWindowFocused = !document.hidden;
+
+  // Dashboard period state
+  let dashPeriod = '30d';           // '30d' or 'today'
 
   function normTitle(t) {
     return String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -28,6 +43,33 @@
     return Number.isFinite(num) ? num.toLocaleString('en-IN') : '0';
   }
 
+  function formatDurationHindi(totalSec) {
+    const s = Math.max(0, Math.floor(Number(totalSec || 0)));
+    if (s < 60) return `${s} सेकंड`;
+    const mins = Math.floor(s / 60);
+    if (mins < 60) return `${mins} मिनट`;
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return remMins > 0 ? `${hrs} घंटे ${remMins} मि.` : `${hrs} घंटे`;
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getAuthSession() {
     try {
       for (let i = 0; i < localStorage.length; i++) {
@@ -38,7 +80,7 @@
           const parsed = JSON.parse(raw);
           const session = parsed && (parsed.currentSession || parsed);
           if (session && session.access_token && session.user && session.user.id) {
-            return { token: session.access_token, userId: session.user.id };
+            return { token: session.access_token, userId: String(session.user.id) };
           }
         }
       }
@@ -76,6 +118,39 @@
     }
   }
 
+  // Anti-cheat: शब्दों के हिसाब से एक दिन की अधिकतम वैध पठन सीमा
+  function calcMaxDailySeconds(wordCount) {
+    const wc = Math.max(50, Number(wordCount || 0));
+    return Math.max(60, Math.min(3600, Math.ceil((wc / 120) * 60)));
+  }
+
+  function getDailyLoggedSeconds(storyId) {
+    try {
+      return Number(localStorage.getItem(`vfx-rt-${getTodayKey()}-${storyId}`) || 0);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function addDailyLoggedSeconds(storyId, sec) {
+    try {
+      const key = `vfx-rt-${getTodayKey()}-${storyId}`;
+      const prev = Number(localStorage.getItem(key) || 0);
+      localStorage.setItem(key, String(prev + sec));
+    } catch (_) {}
+  }
+
+  function calcRankScore(m) {
+    if (!m) return -1;
+    const v = Number(m.views || 0);
+    const avg = Number(m.avg_rating || 0);
+    const cnt = Number(m.rating_count || 0);
+    const rtMins = Math.floor(Number(m.read_seconds || 0) / 60);
+    const ratingBoost = avg > 0 ? (avg * 10) + (avg * Math.min(cnt, 25) * 8) : 0;
+    const readTimeBoost = Math.min(rtMins, 300) * 3;
+    return v + ratingBoost + readTimeBoost;
+  }
+
   function cacheStoryMeta(rows) {
     if (!Array.isArray(rows)) return;
     rows.forEach((r) => {
@@ -86,20 +161,24 @@
       const meta = {
         id,
         title: r.title || prev.title || '',
-        author_id: r.author_id || prev.author_id || '',
+        author_id: r.author_id ? String(r.author_id) : (prev.author_id || ''),
         views: r.views !== undefined && r.views !== null ? Number(r.views) : (prev.views || 0),
         is_contest: Boolean(r.is_contest || r.entry_id || r.contest_id || prev.is_contest),
         contest_badge: r.contest_badge || r.badge_label || prev.contest_badge || '',
         word_count: r.word_count !== undefined && r.word_count !== null ? Number(r.word_count) : (prev.word_count || 0),
+        cover_url: r.cover_url || prev.cover_url || '',
+        published_at: r.published_at || prev.published_at || '',
+        created_at: r.created_at || prev.created_at || '',
         avg_rating: prev.avg_rating || 0,
-        rating_count: prev.rating_count || 0
+        rating_count: prev.rating_count || 0,
+        read_seconds: prev.read_seconds || 0
       };
       storyMeta.set(id, meta);
       if (meta.title) storyByTitle.set(normTitle(meta.title), meta);
     });
   }
 
-  // 1) मुख्य Read Feed की क्वेरी को ऑटोमैटिक views DESC (सबसे ज़्यादा व्यूज टॉप पर) करना
+  // 1) मुख्य Read Feed की क्वेरी को ऑटोमैटिक views DESC करना और मेटाडेटा कैश करना
   const origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     try {
@@ -171,6 +250,10 @@
         color: #f59e0b;
         font-weight: 700;
       }
+      .vfx-card-readtime {
+        color: #0284c7;
+        font-weight: 600;
+      }
       .vfx-reader-wc {
         text-align: right;
         font-size: 13px;
@@ -182,6 +265,10 @@
       }
       .vfx-reader-views {
         color: var(--accent, #0ea5e9);
+        font-weight: 600;
+      }
+      .vfx-reader-rt {
+        color: #0284c7;
         font-weight: 600;
       }
       .vfx-contest-views {
@@ -378,6 +465,150 @@
         font-weight: 600;
         margin-top: 3px;
       }
+
+      /* Dedicated "मेरी रचनाएँ" Page Overlay */
+      .vfx-myworks-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        background: var(--bg, #ffffff);
+        color: var(--text, #0f172a);
+        overflow-y: auto;
+        padding-bottom: 84px;
+      }
+      .vfx-myworks-overlay.open {
+        display: block;
+      }
+      .vfx-myworks-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        background: var(--nav, rgba(255, 255, 255, 0.96));
+        border-bottom: 1px solid var(--line, #e2e8f0);
+        backdrop-filter: blur(8px);
+      }
+      .vfx-myworks-back {
+        border: 1px solid var(--line, #e2e8f0);
+        background: var(--panel, #ffffff);
+        color: var(--text, #0f172a);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .vfx-myworks-heading {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0;
+        flex: 1;
+        text-align: center;
+      }
+      .vfx-myworks-body {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      .vfx-mw-section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text, #0f172a);
+        margin: 6px 0 10px;
+      }
+      .vfx-mw-section-sub {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted, #64748b);
+      }
+      .vfx-mw-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .vfx-mw-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid var(--line, #e2e8f0);
+        background: var(--panel, #ffffff);
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      }
+      .vfx-mw-card.top-pick {
+        border-color: #bae6fd;
+        background: linear-gradient(90deg, rgba(240, 249, 255, 0.75) 0%, var(--panel, #ffffff) 65%);
+      }
+      :root[data-theme="midnight"] .vfx-mw-card.top-pick {
+        border-color: rgba(14, 165, 233, 0.35);
+        background: var(--panel, #161822);
+      }
+      .vfx-mw-cover {
+        width: 52px;
+        height: 70px;
+        border-radius: 9px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .vfx-mw-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .vfx-mw-rank {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #0284c7;
+        background: rgba(14, 165, 233, 0.12);
+        padding: 2px 7px;
+        border-radius: 999px;
+        margin-bottom: 4px;
+      }
+      .vfx-mw-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text, #0f172a);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 4px;
+      }
+      .vfx-mw-meta {
+        font-size: 11.5px;
+        color: var(--muted, #64748b);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .vfx-mw-empty {
+        text-align: center;
+        padding: 28px 16px;
+        color: var(--muted, #64748b);
+        font-size: 13px;
+        border: 1px dashed var(--line, #e2e8f0);
+        border-radius: 14px;
+      }
       @media (max-width: 520px) {
         .vfx-card-views { font-size: 9.5px; gap: 4px; }
       }
@@ -410,7 +641,7 @@
     } catch (_) {}
   }
 
-  // 5-स्टार रेटिंग सेव और लोड करना
+  // 5-स्टार रेटिंग लोड और सेव करना
   async function fetchRatingsSummary() {
     try {
       const r = await origFetch(
@@ -434,6 +665,32 @@
         const prev = storyMeta.get(sid) || { id: sid };
         prev.avg_rating = Number((v.sum / v.count).toFixed(1));
         prev.rating_count = v.count;
+        storyMeta.set(sid, prev);
+      });
+      scheduleDecorate();
+    } catch (_) {}
+  }
+
+  // सभी कहानियों का कुल पठन समय (story_read_time) लोड करना
+  async function fetchReadTimeSummary() {
+    try {
+      const r = await origFetch(
+        `${SUPABASE_URL}/rest/v1/story_read_time?select=story_id,seconds&limit=2000`,
+        { headers: getHeaders(false) }
+      );
+      if (!r.ok) return;
+      const rows = await r.json();
+      if (!Array.isArray(rows)) return;
+      const totals = new Map();
+      rows.forEach((row) => {
+        const sid = String(row.story_id || '');
+        const sec = Number(row.seconds || 0);
+        if (!sid || sec <= 0) return;
+        totals.set(sid, (totals.get(sid) || 0) + sec);
+      });
+      totals.forEach((sec, sid) => {
+        const prev = storyMeta.get(sid) || { id: sid };
+        prev.read_seconds = sec;
         storyMeta.set(sid, prev);
       });
       scheduleDecorate();
@@ -473,7 +730,126 @@
     }
   }
 
-  // 2) रीडर में शब्द गिनती, व्यूज, 5-स्टार रेटिंग और एक्शन बटन (Like/Follow/Share/Comments) को नीचे लाना
+  // Anti-Cheat Read Time Tracker (Active Reading Only)
+  function isReaderVisible() {
+    const contentEl = document.getElementById('readerContent');
+    if (!contentEl) return false;
+    if (contentEl.offsetParent === null) return false;
+    return countWords(contentEl.textContent) > 0;
+  }
+
+  function flushReadTime(useKeepalive) {
+    if (!currentReadStory || pendingReadSeconds < MIN_FLUSH_SEC) return;
+
+    // 1. Self-Read Block: लेखक खुद अपनी रचना पढ़े तो समय सेव न हो
+    const sess = getAuthSession();
+    if (sess && currentReadStory.author_id && sess.userId === currentReadStory.author_id) {
+      pendingReadSeconds = 0;
+      return;
+    }
+
+    // 2. Daily & Word-Count Cap
+    const alreadyToday = getDailyLoggedSeconds(currentReadStory.id);
+    const remainingAllowed = Math.max(0, currentReadStory.maxDailySec - alreadyToday);
+    if (remainingAllowed <= 0) {
+      pendingReadSeconds = 0;
+      return;
+    }
+
+    const secToSend = Math.min(pendingReadSeconds, remainingAllowed);
+    if (secToSend < MIN_FLUSH_SEC) return;
+
+    pendingReadSeconds = 0;
+    addDailyLoggedSeconds(currentReadStory.id, secToSend);
+
+    const payload = {
+      story_id: currentReadStory.id,
+      author_id: currentReadStory.author_id || null,
+      reader_key: getDeviceRaterKey(),
+      seconds: secToSend
+    };
+
+    try {
+      origFetch(`${SUPABASE_URL}/rest/v1/story_read_time`, {
+        method: 'POST',
+        headers: getHeaders(true),
+        body: JSON.stringify(payload),
+        keepalive: Boolean(useKeepalive)
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function syncActiveReadStory() {
+    if (!isReaderVisible()) {
+      if (currentReadStory) {
+        flushReadTime(true);
+        currentReadStory = null;
+      }
+      return;
+    }
+
+    const meta = getCurrentReaderStory();
+    const contentEl = document.getElementById('readerContent');
+    if (!meta || !contentEl) return;
+
+    if (!currentReadStory || currentReadStory.id !== meta.id) {
+      if (currentReadStory) flushReadTime(true);
+      const wc = countWords(contentEl.textContent);
+      currentReadStory = {
+        id: meta.id,
+        author_id: meta.author_id || '',
+        title: meta.title || '',
+        wordCount: wc,
+        maxDailySec: calcMaxDailySeconds(wc)
+      };
+      pendingReadSeconds = 0;
+      lastActivityTs = Date.now();
+    }
+  }
+
+  function startReadTimeTracker() {
+    const markActive = () => { lastActivityTs = Date.now(); };
+    ['scroll', 'touchstart', 'touchmove', 'mousemove', 'keydown', 'click'].forEach((ev) => {
+      window.addEventListener(ev, markActive, { passive: true });
+    });
+
+    window.addEventListener('focus', () => {
+      isWindowFocused = true;
+      lastActivityTs = Date.now();
+    });
+    window.addEventListener('blur', () => {
+      isWindowFocused = false;
+      flushReadTime(true);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        isWindowFocused = false;
+        flushReadTime(true);
+      } else {
+        isWindowFocused = true;
+        lastActivityTs = Date.now();
+      }
+    });
+    window.addEventListener('pagehide', () => flushReadTime(true));
+
+    setInterval(() => {
+      syncActiveReadStory();
+      if (!currentReadStory) return;
+      if (document.hidden || !isWindowFocused) return;
+      if (Date.now() - lastActivityTs > IDLE_LIMIT_MS) return;
+
+      const sess = getAuthSession();
+      if (sess && currentReadStory.author_id && sess.userId === currentReadStory.author_id) return;
+      if (getDailyLoggedSeconds(currentReadStory.id) >= currentReadStory.maxDailySec) return;
+
+      pendingReadSeconds += 1;
+      if (pendingReadSeconds >= FLUSH_INTERVAL_SEC) {
+        flushReadTime(false);
+      }
+    }, 1000);
+  }
+
+  // 2) रीडर में शब्द गिनती, व्यूज, पठन समय, 5-स्टार रेटिंग और एक्शन बटन (Like/Follow/Share/Comments) को नीचे लाना
   function updateReaderWordCountAndViews() {
     const contentEl = document.getElementById('readerContent');
     const metaEl = document.getElementById('readerMeta');
@@ -498,11 +874,19 @@
       logStoryView(meta);
       if (metaEl) {
         const infoRow = metaEl.querySelector('.muted');
-        if (infoRow && !infoRow.querySelector('.vfx-reader-views')) {
-          const span = document.createElement('span');
-          span.className = 'vfx-reader-views';
-          span.textContent = ` · 👁 ${formatViews(meta.views)} views`;
-          infoRow.appendChild(span);
+        if (infoRow) {
+          if (!infoRow.querySelector('.vfx-reader-views')) {
+            const span = document.createElement('span');
+            span.className = 'vfx-reader-views';
+            span.textContent = ` · 👁 ${formatViews(meta.views)} views`;
+            infoRow.appendChild(span);
+          }
+          if (meta.read_seconds >= 60 && !infoRow.querySelector('.vfx-reader-rt')) {
+            const rtSpan = document.createElement('span');
+            rtSpan.className = 'vfx-reader-rt';
+            rtSpan.textContent = ` · ⏱ ${formatDurationHindi(meta.read_seconds)}`;
+            infoRow.appendChild(rtSpan);
+          }
         }
       }
     }
@@ -547,7 +931,6 @@
       });
     }
 
-    // वर्तमान कहानी की सेव की गई रेटिंग और औसत दिखाएँ
     const avgEl = wrap.querySelector('#vfxReaderRatingAvg');
     const starsBtns = wrap.querySelectorAll('.vfx-star-btn');
     if (meta && meta.id) {
@@ -583,8 +966,8 @@
     });
   }
 
-  // 3) कहानी कार्ड्स पर व्यूज और औसत रेटिंग दिखाना
-  function decorateGrid(gridId, sortByViews) {
+  // 3) कहानी कार्ड्स पर व्यूज, औसत रेटिंग और पठन समय दिखाना + कम्बाइंड स्कोर रैंकिंग
+  function decorateGrid(gridId, sortByScore) {
     const grid = document.getElementById(gridId);
     if (!grid) return;
     const cards = Array.from(grid.querySelectorAll('article.book[data-story]'));
@@ -592,15 +975,7 @@
 
     isMutating = true;
     try {
-      if (sortByViews && storyMeta.size > 0) {
-        const calcRankScore = (m) => {
-          if (!m) return -1;
-          const v = Number(m.views || 0);
-          const avg = Number(m.avg_rating || 0);
-          const cnt = Number(m.rating_count || 0);
-          const ratingBoost = avg > 0 ? (avg * 10) + (avg * Math.min(cnt, 25) * 8) : 0;
-          return v + ratingBoost;
-        };
+      if (sortByScore && storyMeta.size > 0) {
         const sorted = cards
           .map((el, idx) => {
             const meta = storyMeta.get(String(el.dataset.story || ''));
@@ -639,10 +1014,14 @@
         const ratingPart = meta.avg_rating > 0
           ? `<span class="vfx-card-rating">⭐ ${meta.avg_rating}</span>`
           : '';
+        const rtMins = Math.floor(Number(meta.read_seconds || 0) / 60);
+        const rtPart = rtMins >= 1
+          ? `<span class="vfx-card-readtime">⏱ ${rtMins} मि.</span>`
+          : '';
         const contestPart = meta.is_contest
           ? `<span class="vfx-contest-tag">🏆 प्रतियोगिता</span>`
           : '';
-        const html = `<span>👁 ${formatViews(meta.views)} views</span>${ratingPart}${contestPart}`;
+        const html = `<span>👁 ${formatViews(meta.views)} views</span>${ratingPart}${rtPart}${contestPart}`;
         if (badge.innerHTML !== html) {
           badge.innerHTML = html;
         }
@@ -743,9 +1122,176 @@
     }
   }
 
-  // 6) प्रोफ़ाइल पेज: 3 कॉम्पैक्ट बटन (मेरी रचनाएँ | मोनेटाइजेशन | डैशबोर्ड) + ग्रोथ डैशबोर्ड (आज और पिछले 30 दिन)
-  let dashPeriod = '30d'; // '30d' or 'today'
+  // 6) अलग "मेरी रचनाएँ" पेज (ऊपर टॉप रचनाएँ, नीचे सबसे नई प्रकाशित पहले)
+  function ensureMyWorksOverlay() {
+    let overlay = document.getElementById('vfxMyWorksOverlay');
+    if (overlay) return overlay;
 
+    overlay = document.createElement('div');
+    overlay.id = 'vfxMyWorksOverlay';
+    overlay.className = 'vfx-myworks-overlay';
+    overlay.innerHTML = `
+      <div class="vfx-myworks-topbar">
+        <button type="button" class="vfx-myworks-back" id="vfxMyWorksClose">← वापस</button>
+        <h3 class="vfx-myworks-heading">📚 मेरी रचनाएँ</h3>
+        <span style="width:64px"></span>
+      </div>
+      <div class="vfx-myworks-body" id="vfxMyWorksBody">
+        <div class="vfx-mw-empty">रचनाएँ लोड हो रही हैं...</div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#vfxMyWorksClose').addEventListener('click', () => {
+      overlay.classList.remove('open');
+    });
+
+    return overlay;
+  }
+
+  function openStoryFromMyWorks(storyId) {
+    const overlay = document.getElementById('vfxMyWorksOverlay');
+    if (overlay) overlay.classList.remove('open');
+
+    const card = document.querySelector(`article.book[data-story="${storyId}"]`);
+    if (card) {
+      card.click();
+      return;
+    }
+
+    // यदि कार्ड अभी DOM में नहीं है तो Read पेज पर जाएँ और फिर खोलें
+    const navRead = document.querySelector('.bottomnav [data-page="read"], #navRead');
+    if (navRead) navRead.click();
+    setTimeout(() => {
+      const retryCard = document.querySelector(`article.book[data-story="${storyId}"]`);
+      if (retryCard) retryCard.click();
+    }, 350);
+  }
+
+  function renderMyWorkCard(story, rankIndex) {
+    const meta = storyMeta.get(String(story.id)) || {};
+    const views = Number(story.views ?? meta.views ?? 0);
+    const avgRating = Number(meta.avg_rating || 0);
+    const readSec = Number(meta.read_seconds || 0);
+    const rtMins = Math.floor(readSec / 60);
+
+    const coverHtml = story.cover_url
+      ? `<img class="vfx-mw-cover" src="${escapeHtml(story.cover_url)}" alt="">`
+      : `<div class="vfx-mw-cover">📖</div>`;
+
+    const rankBadge = rankIndex
+      ? `<div class="vfx-mw-rank">🏆 #${rankIndex} टॉप रचना</div>`
+      : '';
+
+    const ratingHtml = avgRating > 0 ? `<span style="color:#f59e0b;font-weight:700">⭐ ${avgRating}</span>` : '';
+    const rtHtml = rtMins >= 1 ? `<span style="color:#0284c7;font-weight:600">⏱ ${rtMins} मि.</span>` : '';
+
+    return `
+      <button type="button" class="vfx-mw-card ${rankIndex ? 'top-pick' : ''}" data-open-story="${escapeHtml(story.id)}">
+        ${coverHtml}
+        <div class="vfx-mw-info">
+          ${rankBadge}
+          <div class="vfx-mw-title">${escapeHtml(story.title || 'बिना शीर्षक')}</div>
+          <div class="vfx-mw-meta">
+            <span>👁 ${formatViews(views)} views</span>
+            ${ratingHtml}
+            ${rtHtml}
+          </div>
+        </div>
+      </button>
+    `;
+  }
+
+  async function openMyWorksPage() {
+    const overlay = ensureMyWorksOverlay();
+    const body = overlay.querySelector('#vfxMyWorksBody');
+    overlay.classList.add('open');
+
+    const sess = getAuthSession();
+    if (!sess || !sess.userId) {
+      body.innerHTML = '<div class="vfx-mw-empty">अपनी रचनाएँ देखने के लिए कृपया लॉगिन करें।</div>';
+      return;
+    }
+
+    body.innerHTML = '<div class="vfx-mw-empty">आपकी रचनाएँ लोड हो रही हैं...</div>';
+
+    try {
+      const res = await origFetch(
+        `${SUPABASE_URL}/rest/v1/stories?select=id,title,cover_url,views,published_at,created_at,author_id&author_id=eq.${sess.userId}&status=eq.published&order=published_at.desc.nullslast,created_at.desc`,
+        { headers: getHeaders(true) }
+      );
+      if (!res.ok) {
+        body.innerHTML = '<div class="vfx-mw-empty">रचनाएँ लोड नहीं हो सकीं। कृपया दोबारा प्रयास करें।</div>';
+        return;
+      }
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        body.innerHTML = '<div class="vfx-mw-empty">अभी आपकी कोई प्रकाशित रचना नहीं है। लिखना शुरू करें!</div>';
+        return;
+      }
+
+      cacheStoryMeta(rows);
+
+      // 1) टॉप रचनाएँ (व्यूज़ + रेटिंग + पठन समय स्कोर के हिसाब से टॉप 3)
+      const byRank = [...rows].sort((a, b) => {
+        const ma = storyMeta.get(String(a.id)) || a;
+        const mb = storyMeta.get(String(b.id)) || b;
+        return calcRankScore(mb) - calcRankScore(ma);
+      });
+      const topCount = Math.min(3, byRank.length);
+      const topStories = byRank.slice(0, topCount);
+      const topIds = new Set(topStories.map((s) => String(s.id)));
+
+      // 2) बाकी रचनाएँ (सबसे लास्ट प्रकाशित सबसे पहले - Newest First)
+      const byNewest = [...rows].sort((a, b) => {
+        const ta = new Date(a.published_at || a.created_at || 0).getTime();
+        const tb = new Date(b.published_at || b.created_at || 0).getTime();
+        return tb - ta;
+      });
+      const restStories = byNewest.filter((s) => !topIds.has(String(s.id)));
+
+      let html = `
+        <div class="vfx-mw-section-title">
+          <span>🏆 टॉप रचनाएँ</span>
+          <span class="vfx-mw-section-sub">व्यूज़, रेटिंग व पठन समय</span>
+        </div>
+        <div class="vfx-mw-list">
+          ${topStories.map((s, idx) => renderMyWorkCard(s, idx + 1)).join('')}
+        </div>
+      `;
+
+      if (restStories.length > 0) {
+        html += `
+          <div class="vfx-mw-section-title">
+            <span>🕒 बाकी रचनाएँ</span>
+            <span class="vfx-mw-section-sub">सबसे नई पहले (${restStories.length})</span>
+          </div>
+          <div class="vfx-mw-list">
+            ${restStories.map((s) => renderMyWorkCard(s, 0)).join('')}
+          </div>
+        `;
+      } else if (rows.length > 1) {
+        html += `
+          <div class="vfx-mw-section-title">
+            <span>🕒 प्रकाशन क्रम (सबसे नई पहले)</span>
+            <span class="vfx-mw-section-sub">कुल ${rows.length}</span>
+          </div>
+          <div class="vfx-mw-list">
+            ${byNewest.map((s) => renderMyWorkCard(s, 0)).join('')}
+          </div>
+        `;
+      }
+
+      body.innerHTML = html;
+      body.querySelectorAll('[data-open-story]').forEach((btn) => {
+        btn.addEventListener('click', () => openStoryFromMyWorks(btn.dataset.openStory));
+      });
+    } catch (_) {
+      body.innerHTML = '<div class="vfx-mw-empty">नेटवर्क त्रुटि। कृपया एक सेकंड बाद फिर प्रयास करें।</div>';
+    }
+  }
+
+  // 7) प्रोफ़ाइल पेज: 3 कॉम्पैक्ट बटन (मेरी रचनाएँ | मोनेटाइजेशन | डैशबोर्ड) + ग्रोथ डैशबोर्ड (आज और पिछले 30 दिन)
   async function loadGrowthDashboardStats(panel) {
     const sess = getAuthSession();
     const setVal = (id, val, sub) => {
@@ -763,6 +1309,7 @@
       setVal('vfxDashReviews', '0');
       setVal('vfxDashEngage', '0');
       setVal('vfxDashRating', '—');
+      setVal('vfxDashReadTime', '0 मिनट', 'लॉगिन आवश्यक');
       return;
     }
 
@@ -777,7 +1324,6 @@
     const headers = getHeaders(true);
 
     try {
-      // लेखक की सभी कहानियों की IDs लाएँ
       const sRes = await origFetch(
         `${SUPABASE_URL}/rest/v1/stories?select=id,views&author_id=eq.${sess.userId}`,
         { headers }
@@ -786,7 +1332,7 @@
       const storyIds = Array.isArray(myStories) ? myStories.map((s) => s.id) : [];
       const inList = storyIds.length ? `(${storyIds.join(',')})` : null;
 
-      // 1. फ़ॉलोअर्स (नए)
+      // 1. फ़ॉलोअर्स
       let newFollowers = 0;
       try {
         const fRes = await origFetch(
@@ -802,6 +1348,7 @@
       let newComments = 0;
       let newLikes = 0;
       let periodViews = 0;
+      let totalReadSec = 0;
       let avgRatingText = '—';
       let ratingSub = 'अभी कोई रेटिंग नहीं';
 
@@ -818,7 +1365,7 @@
           }
         } catch (_) {}
 
-        // 3. लाइक्स (इंगेजमेंट के लिए)
+        // 3. लाइक्स (इंगेजमेंट)
         try {
           const lRes = await origFetch(
             `${SUPABASE_URL}/rest/v1/story_likes?select=id&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
@@ -846,7 +1393,7 @@
           }
         } catch (_) {}
 
-        // 5. व्यूज़ (story_views_log से)
+        // 5. व्यूज़ (story_views_log)
         try {
           const vRes = await origFetch(
             `${SUPABASE_URL}/rest/v1/story_views_log?select=id&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
@@ -857,6 +1404,20 @@
             periodViews = Array.isArray(vData) ? vData.length : 0;
           }
         } catch (_) {}
+
+        // 6. कुल पठन समय (story_read_time)
+        try {
+          const rtRes = await origFetch(
+            `${SUPABASE_URL}/rest/v1/story_read_time?select=seconds&story_id=in.${inList}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+            { headers }
+          );
+          if (rtRes.ok) {
+            const rtData = await rtRes.json();
+            if (Array.isArray(rtData)) {
+              totalReadSec = rtData.reduce((acc, row) => acc + Number(row.seconds || 0), 0);
+            }
+          }
+        } catch (_) {}
       }
 
       const periodLabel = dashPeriod === 'today' ? 'आज की बढ़त' : 'पिछले 30 दिन';
@@ -865,6 +1426,11 @@
       setVal('vfxDashReviews', formatViews(newComments), 'नई टिप्पणियाँ');
       setVal('vfxDashEngage', formatViews(newLikes + newComments), `${newLikes} लाइक · ${newComments} समीक्षा`);
       setVal('vfxDashRating', avgRatingText, ratingSub);
+      setVal(
+        'vfxDashReadTime',
+        formatDurationHindi(totalReadSec),
+        dashPeriod === 'today' ? 'आज का असली पठन समय' : 'पिछले 30 दिन का पठन समय'
+      );
     } catch (_) {}
   }
 
@@ -873,17 +1439,28 @@
     if (!profilePage || profilePage.querySelector('.vfx-profile-tri-row')) return;
 
     const buttons = Array.from(profilePage.querySelectorAll('button, a'));
-    const worksBtn = buttons.find((el) => (el.textContent || '').includes('मेरी रचनाएँ'));
+    const origWorksBtn = buttons.find((el) => (el.textContent || '').includes('मेरी रचनाएँ'));
     const monetizeBtn = buttons.find((el) => (el.textContent || '').includes('मोनेटाइजेशन'));
 
-    if (!worksBtn || !monetizeBtn) return;
+    if (!origWorksBtn || !monetizeBtn) return;
 
     const triRow = document.createElement('div');
     triRow.className = 'vfx-profile-tri-row';
+    origWorksBtn.parentElement.insertBefore(triRow, origWorksBtn);
 
-    worksBtn.parentElement.insertBefore(triRow, worksBtn);
+    // "मेरी रचनाएँ" को सीधे स्टूडियो में जाने से रोककर अपना नया पेज खोलने के लिए नया बटन बनाएँ
+    const newWorksBtn = document.createElement('button');
+    newWorksBtn.type = 'button';
+    newWorksBtn.id = 'vfxProfileMyWorksBtn';
+    newWorksBtn.className = 'vfx-profile-tri-btn';
+    newWorksBtn.innerHTML = '<span>📚</span><span>मेरी रचनाएँ</span>';
+    newWorksBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openMyWorksPage();
+    });
+    origWorksBtn.style.display = 'none';
 
-    worksBtn.classList.add('vfx-profile-tri-btn');
     monetizeBtn.classList.add('vfx-profile-tri-btn');
 
     const dashBtn = document.createElement('button');
@@ -892,7 +1469,7 @@
     dashBtn.className = 'vfx-profile-tri-btn';
     dashBtn.innerHTML = '<span>📊</span><span>डैशबोर्ड</span>';
 
-    triRow.appendChild(worksBtn);
+    triRow.appendChild(newWorksBtn);
     triRow.appendChild(monetizeBtn);
     triRow.appendChild(dashBtn);
 
@@ -935,6 +1512,13 @@
           </div>
           <div class="vfx-dash-v" id="vfxDashRating">...</div>
         </div>
+        <div class="vfx-dash-card wide">
+          <div>
+            <div class="vfx-dash-k">⏱ कुल पठन समय (Read Time)</div>
+            <div class="vfx-dash-sub" id="vfxDashReadTimeSub">पिछले 30 दिन का पठन समय</div>
+          </div>
+          <div class="vfx-dash-v" id="vfxDashReadTime">...</div>
+        </div>
       </div>
     `;
     triRow.insertAdjacentElement('afterend', panel);
@@ -975,7 +1559,7 @@
     try {
       if (storyMeta.size === 0) {
         const r1 = await origFetch(
-          `${SUPABASE_URL}/rest/v1/stories?select=id,title,author_id,views,is_contest,contest_badge&status=eq.published&order=views.desc.nullslast&limit=200`,
+          `${SUPABASE_URL}/rest/v1/stories?select=id,title,author_id,views,is_contest,contest_badge,cover_url,published_at,created_at&status=eq.published&order=views.desc.nullslast&limit=200`,
           { headers }
         );
         if (r1.ok) cacheStoryMeta(await r1.json());
@@ -991,6 +1575,7 @@
     } catch (_) {}
 
     fetchRatingsSummary();
+    fetchReadTimeSummary();
     scheduleDecorate();
   }
 
@@ -1008,6 +1593,7 @@
     injectStyles();
     injectSupportEmail();
     runDecorators();
+    startReadTimeTracker();
 
     observeTarget('storyGrid', { childList: true }, scheduleDecorate);
     observeTarget('profileWorksGrid', { childList: true }, scheduleDecorate);
