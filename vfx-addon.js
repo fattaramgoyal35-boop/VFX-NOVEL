@@ -1904,3 +1904,247 @@
     initVfxUI();
   }
 })();
+
+
+/* =========================================================
+   1. AUTO COVER IMAGE COMPRESSOR (ऑटो इमेज कंप्रेसर)
+   2MB-10MB की कवर फ़ोटो चुनते ही अपने आप ~150KB (HD) हो जाएगी
+   ========================================================= */
+(function initAutoImageCompressor() {
+  const MAX_WIDTH = 900;     // बुक कवर के लिए पर्याप्त HD चौड़ाई
+  const QUALITY = 0.78;      // साफ़ क्वालिटी, कम MB
+
+  document.addEventListener('change', async function (e) {
+    const input = e.target;
+    if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+    if (input.dataset.vfxCompressed === '1') {
+      input.dataset.vfxCompressed = '0';
+      return;
+    }
+
+    const file = input.files && input.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    if (file.size <= 250 * 1024) return; // 250KB से छोटी फ़ोटो को बदलने की ज़रूरत नहीं
+
+    e.stopImmediatePropagation();
+
+    try {
+      const compressedFile = await compressImageFile(file, MAX_WIDTH, QUALITY);
+      const dt = new DataTransfer();
+      dt.items.add(compressedFile);
+      input.files = dt.files;
+      input.dataset.vfxCompressed = '1';
+
+      const oldKB = Math.round(file.size / 1024);
+      const newKB = Math.round(compressedFile.size / 1024);
+      showVfxMiniToast(`कवर ऑटो-कंप्रेस हो गया: ${oldKB}KB → ${newKB}KB`);
+
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (err) {
+      console.error('Image compression failed:', err);
+    }
+  }, true);
+
+  function compressImageFile(file, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onerror = reject;
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.src = ev.target.result;
+        img.onerror = reject;
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return reject(new Error('Blob creation failed'));
+              const newName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+              resolve(new File([blob], newName, { type: 'image/jpeg', lastModified: Date.now() }));
+            },
+            'image/jpeg',
+            quality
+          );
+        };
+      };
+    });
+  }
+
+  function showVfxMiniToast(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText =
+      'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.25);';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+})();
+
+
+/* =========================================================
+   2. ACTIVE #HASHTAGS + TAG/GENRE SEARCH (टैग और जॉनर सर्च)
+   डिस्क्रिप्शन के #टैग क्लिकेबल होंगे और सर्च बॉक्स में भी काम करेंगे
+   ========================================================= */
+(function initActiveHashtagsAndSearch() {
+  const style = document.createElement('style');
+  style.textContent = `
+    .vfx-hashtag {
+      color: #0284c7;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+      margin: 0 2px;
+    }
+    .vfx-hashtag:hover { text-decoration: underline; }
+  `;
+  document.head.appendChild(style);
+
+  const HASHTAG_REGEX = /#([\u0900-\u097F\w]+)/g;
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'A', 'BUTTON']);
+  let storySearchIndex = [];
+
+  function normalizeText(str) {
+    return (str || '')
+      .toLowerCase()
+      .replace(/[#_]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  async function loadStoriesIndexFromDB() {
+    try {
+      const sbClient = window.supabaseClient || window.sb || window._supabase;
+      if (!sbClient || typeof sbClient.from !== 'function') return;
+
+      const { data, error } = await sbClient
+        .from('stories')
+        .select('id, title, category, description, summary, tags');
+
+      if (!error && Array.isArray(data)) {
+        storySearchIndex = data.map((s) => ({
+          id: String(s.id),
+          titleNorm: normalizeText(s.title),
+          fullText: normalizeText(
+            `${s.title || ''} ${s.category || ''} ${s.description || ''} ${s.summary || ''} ${s.tags || ''}`
+          ),
+        }));
+      }
+    } catch (e) {}
+  }
+
+  function linkifyHashtags(root = document.body) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const nodesToReplace = [];
+    let node;
+
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || SKIP_TAGS.has(parent.tagName)) continue;
+      if (parent.isContentEditable || parent.classList.contains('vfx-hashtag')) continue;
+      if (HASHTAG_REGEX.test(node.nodeValue)) {
+        nodesToReplace.push(node);
+      }
+      HASHTAG_REGEX.lastIndex = 0;
+    }
+
+    nodesToReplace.forEach((textNode) => {
+      const span = document.createElement('span');
+      span.innerHTML = textNode.nodeValue.replace(HASHTAG_REGEX, (match) => {
+        return `<span class="vfx-hashtag" data-vfx-tag="${match}">${match}</span>`;
+      });
+      textNode.replaceWith(span);
+    });
+  }
+
+  function applyTagAwareSearch(query) {
+    const q = normalizeText(query);
+    const cards = document.querySelectorAll(
+      '[data-story-id], .story-card, .book-card, .novel-card'
+    );
+    if (!cards.length) return;
+
+    cards.forEach((card) => {
+      if (!q) {
+        card.style.display = '';
+        return;
+      }
+
+      const cardText = normalizeText(card.innerText);
+      const storyId = card.getAttribute('data-story-id');
+
+      let dbMatch = false;
+      if (storySearchIndex.length) {
+        const matchedStory = storySearchIndex.find(
+          (s) => (storyId && s.id === storyId) || (s.titleNorm && cardText.includes(s.titleNorm))
+        );
+        if (matchedStory && matchedStory.fullText.includes(q)) {
+          dbMatch = true;
+        }
+      }
+
+      const isMatch = cardText.includes(q) || dbMatch;
+      card.style.display = isMatch ? '' : 'none';
+    });
+  }
+
+  document.addEventListener('input', function (e) {
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    const isSearch =
+      el.type === 'search' ||
+      /search|खोज/i.test(el.id || '') ||
+      /search|खोज/i.test(el.placeholder || '');
+
+    if (!isSearch) return;
+    setTimeout(() => applyTagAwareSearch(el.value), 60);
+  });
+
+  document.addEventListener('click', function (e) {
+    const tagEl = e.target.closest('.vfx-hashtag');
+    if (!tagEl) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const tag = tagEl.getAttribute('data-vfx-tag');
+    const cleanTag = normalizeText(tag);
+
+    const searchInput = document.querySelector(
+      'input[type="search"], input[id*="search" i], input[placeholder*="खोज" i], input[placeholder*="search" i]'
+    );
+
+    if (searchInput) {
+      searchInput.value = cleanTag;
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      searchInput.focus();
+      searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      navigator.clipboard?.writeText(tag);
+      alert(`टैग चुना गया: ${tag}`);
+    }
+  });
+
+  let timer;
+  const observer = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => linkifyHashtags(document.body), 300);
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadStoriesIndexFromDB();
+    linkifyHashtags(document.body);
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+})();
