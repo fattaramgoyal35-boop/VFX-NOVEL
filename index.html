@@ -362,9 +362,9 @@ function renderReader(){
     const s=state.currentStory,c=state.chapters[state.chapterIndex];
     if(c&&state.lastTrackedChapterId!==c.id){
       state.lastTrackedChapterId=c.id;
-      state.sb.rpc('increment_chapter_views',{p_story_id:s.id,p_chapter_id:c.id}).then(r=>{
-        if(r.error)return state.sb.rpc('increment_story_views',{p_story_id:s.id});
-      }).catch(()=>state.sb.rpc('increment_story_views',{p_story_id:s.id}).catch(()=>{}));
+      if(typeof window.recordUniqueVfxView==='function'){
+        window.recordUniqueVfxView(s.id);
+      }
     }
     $('readerMeta').innerHTML=`<div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2><div class="muted">लेखक: <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'लेखक')}</button> · भाग ${state.chapterIndex+1}/${state.chapters.length}</div><p class="muted">${esc(s.synopsis||'')}</p>`;
     $('readerContent').textContent=c.content||'';
@@ -1351,6 +1351,7 @@ async function init(){
   try{
     if(!window.supabase?.createClient){toast('Supabase SDK लोड नहीं हुई।');return}
     state.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{headers:{'x-client-info':'vfx-novel-web'}}});
+    window.sb=state.sb;
     bind();
     if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('service worker',e));
     const theme=localStorage.getItem('vfx-theme');
