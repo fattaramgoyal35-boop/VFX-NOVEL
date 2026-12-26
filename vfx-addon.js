@@ -2148,3 +2148,35 @@
     observer.observe(document.body, { childList: true, subtree: true });
   });
 })();
+/* =========================================================
+   3. UNIQUE STORY VIEW SYSTEM (पक्का यूनिक व्यू सिस्टम)
+   ========================================================= */
+window.recordUniqueVfxView = async function (storyId) {
+  if (!storyId) return;
+  try {
+    const sbClient = window.supabaseClient || window.sb || window._supabase;
+    if (!sbClient) return;
+
+    // 1. लॉग-इन यूज़र है तो उसकी user.id लें, वरना ब्राउज़र की पक्की Guest ID बनाएँ
+    let viewerKey = '';
+    const { data: authData } = await sbClient.auth.getUser();
+    if (authData && authData.user && authData.user.id) {
+      viewerKey = 'u_' + authData.user.id;
+    } else {
+      let guestId = localStorage.getItem('vfx_guest_viewer_id');
+      if (!guestId) {
+        guestId = 'g_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('vfx_guest_viewer_id', guestId);
+      }
+      viewerKey = guestId;
+    }
+
+    // 2. Supabase फ़ंक्शन को कॉल करें
+    await sbClient.rpc('increment_unique_story_view', {
+      p_story_id: String(storyId),
+      p_viewer_key: viewerKey,
+    });
+  } catch (err) {
+    console.error('Unique view error:', err);
+  }
+};
