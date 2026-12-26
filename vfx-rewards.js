@@ -224,7 +224,7 @@
     const sb = getSB();
     try {
       // ऑटो-फ़ेल चेक चलाएँ
-      await sb.rpc('check_my_rewards_status').catch(() => {});
+      try { await sb.rpc('check_my_rewards_status'); } catch (_) {}
 
       const [{ data: rewards }, { data: todayLog }] = await Promise.all([
         sb.from('vfx_rewards').select('*').eq('user_id', currentUser.id).eq('reward_type', 'reading').order('created_at', { ascending: false }).limit(5),
