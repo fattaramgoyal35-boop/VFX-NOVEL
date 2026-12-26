@@ -1,6 +1,11 @@
 /* =====================================================================
    VFX NOVEL — READING & WRITING REWARDS + ADMIN PANEL (vfx-rewards.js)
    Admin: heeraramgoyal54@gmail.com
+   Redesigned Writing Challenge:
+   - Author selects a NEW story (created after reward assignment)
+   - Strict word count: if ANY published chapter < target_min_words -> Disqualified
+   - Only linked story views & new followers after assignment are counted
+   - Auto-closes at expires_at & freezes final report for Admin review/payment
    ===================================================================== */
 (function () {
   'use strict';
@@ -23,12 +28,16 @@
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function wordCount(s) {
+    return (String(s || '').trim().match(/\S+/g) || []).length;
+  }
+
   function toast(msg) {
     const t = document.createElement('div');
     t.textContent = msg;
     t.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99999;box-shadow:0 4px 14px rgba(0,0,0,0.3);max-width:90%;text-align:center;';
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2800);
+    setTimeout(() => t.remove(), 3000);
   }
 
   function todayISO() {
@@ -37,6 +46,155 @@
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
+  }
+
+  function defaultEndLocalISO(days = 30) {
+    const d = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${y}-${m}-${day}T${hh}:${mm}`;
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('hi-IN', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  /* ---------------- LIVE EVALUATION & AUTO-EXPIRE ---------------- */
+  async function evaluateWritingReward(sb, r) {
+    const targetChaps = Number(r.target_chapters || 0);
+    const targetMinWords = Number(r.target_min_words || 0);
+    const targetViews = Number(r.target_views || 0);
+    const targetFollowers = Number(r.target_followers || 0);
+    const startFollowers = Number(r.start_followers || 0);
+
+    // Current total followers of this author
+    let totalFollowers = startFollowers;
+    try {
+      const { count } = await sb.from('follows').select('id', { count: 'exact', head: true }).eq('following_id', r.user_id);
+      if (typeof count === 'number') totalFollowers = count;
+    } catch (_) {}
+    const newFollowers = Math.max(0, totalFollowers - startFollowers);
+
+    if (!r.story_id) {
+      return {
+        linked: false,
+        storyTitle: '',
+        totalPublishedChapters: 0,
+        validChapters: 0,
+        shortChapters: 0,
+        views: 0,
+        newFollowers,
+        targetMet: false,
+        resultNote: 'लेखक ने अभी तक कोई नई कहानी लिंक नहीं की है।'
+      };
+    }
+
+    let storyTitle = r.story_title || 'लिंक की गई कहानी';
+    let views = 0;
+    let totalPublishedChapters = 0;
+    let validChapters = 0;
+    let shortChapters = 0;
+
+    try {
+      const [{ data: story }, { data: chaps }] = await Promise.all([
+        sb.from('stories').select('id, title, views, status').eq('id', r.story_id).maybeSingle(),
+        sb.from('chapters').select('id, word_count, content, status').eq('story_id', r.story_id).eq('status', 'published')
+      ]);
+
+      if (story) {
+        storyTitle = story.title || storyTitle;
+        views = Number(story.views || 0);
+      }
+      const pubChaps = chaps || [];
+      totalPublishedChapters = pubChaps.length;
+
+      pubChaps.forEach((c) => {
+        const wc = Number(c.word_count || 0) || wordCount(c.content || '');
+        if (targetMinWords > 0 && wc < targetMinWords) {
+          shortChapters += 1;
+        } else {
+          validChapters += 1;
+        }
+      });
+    } catch (_) {}
+
+    const reasons = [];
+    if (totalPublishedChapters < targetChaps) {
+      reasons.push(`भाग अधूरे (${totalPublishedChapters}/${targetChaps})`);
+    }
+    if (targetMinWords > 0 && shortChapters > 0) {
+      reasons.push(`${shortChapters} भाग में ${targetMinWords} से कम शब्द हैं (अयोग्य)`);
+    }
+    if (views < targetViews) {
+      reasons.push(`व्यूज़ अधूरे (${views}/${targetViews})`);
+    }
+    if (newFollowers < targetFollowers) {
+      reasons.push(`नए फ़ॉलोअर्स अधूरे (${newFollowers}/${targetFollowers})`);
+    }
+
+    const targetMet = reasons.length === 0;
+    const resultNote = targetMet
+      ? 'सभी टारगेट समय पर पूरे हुए ✓'
+      : 'अधूरा: ' + reasons.join(' · ');
+
+    return {
+      linked: true,
+      storyTitle,
+      totalPublishedChapters,
+      validChapters,
+      shortChapters,
+      views,
+      newFollowers,
+      targetMet,
+      resultNote
+    };
+  }
+
+  async function autoExpireRewards(sb, rows) {
+    if (!sb || !Array.isArray(rows) || !rows.length) return rows || [];
+    const now = Date.now();
+    const updated = [];
+
+    for (const r of rows) {
+      if (r.status === 'active' && r.expires_at && new Date(r.expires_at).getTime() <= now) {
+        let patch = { status: 'expired' };
+        if (r.reward_type === 'writing') {
+          const ev = await evaluateWritingReward(sb, r);
+          patch = {
+            status: 'expired',
+            story_title: ev.storyTitle || r.story_title || null,
+            final_chapters: ev.totalPublishedChapters,
+            final_valid_chapters: ev.validChapters,
+            final_short_chapters: ev.shortChapters,
+            final_views: ev.views,
+            final_new_followers: ev.newFollowers,
+            target_met: ev.targetMet,
+            result_note: ev.resultNote
+          };
+        }
+        try {
+          const { error } = await sb.from('vfx_rewards').update(patch).eq('id', r.id);
+          if (error) {
+            await sb.from('vfx_rewards').update({ status: 'expired' }).eq('id', r.id);
+          }
+          updated.push({ ...r, ...patch });
+        } catch (_) {
+          updated.push({ ...r, status: 'expired' });
+        }
+      } else {
+        updated.push(r);
+      }
+    }
+    return updated;
   }
 
   /* ---------------- STYLES ---------------- */
@@ -61,7 +219,7 @@
       }
       .vfx-rw-modal-back.open { display:flex; }
       .vfx-rw-modal {
-        width:min(580px,100%);max-height:88vh;overflow:auto;
+        width:min(600px,100%);max-height:88vh;overflow:auto;
         background:var(--panel, #151724);color:var(--text, #f3f2f7);
         border:1px solid var(--line, #292c3d);border-radius:20px;padding:18px;
         box-shadow:0 20px 60px rgba(0,0,0,0.45);
@@ -81,6 +239,7 @@
       .vfx-rw-badge.claimed { background:#d9770622;color:#fbbf24;border:1px solid #d97706; }
       .vfx-rw-badge.paid { background:#10b98122;color:#34d399;border:1px solid #10b981; }
       .vfx-rw-badge.failed { background:#dc262622;color:#f87171;border:1px solid #dc2626; }
+      .vfx-rw-badge.expired { background:#64748b22;color:#cbd5e1;border:1px solid #64748b; }
       .vfx-rw-input {
         width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line, #292c3d);
         background:var(--panel, #151724);color:var(--text, #f3f2f7);margin:6px 0;
@@ -93,6 +252,7 @@
       .vfx-rw-tabs { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px; }
       .vfx-rw-tab { padding:6px 12px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer; }
       .vfx-rw-tab.active { background:var(--accent);color:#1c170e;border-color:var(--accent);font-weight:800; }
+      .vfx-rw-stat-box { background:var(--panel, #151724);border:1px solid var(--line, #292c3d);border-radius:10px;padding:9px 11px;margin-top:8px;font-size:12px;line-height:1.6; }
     `;
     document.head.appendChild(style);
   }
@@ -120,9 +280,8 @@
   }
   window.closeVfxRewardModal = closeRewardModal;
 
-  /* ---------------- 1. INJECT BUTTONS IN EXACT PLACES ---------------- */
+  /* ---------------- 1. INJECT BUTTONS ---------------- */
   function injectUIButtons() {
-    // A. Read होम पेज के .hero बॉक्स में ("लिखना शुरू करें" और "रील देखें" के साथ)
     const hero = document.querySelector('#page-read .hero');
     if (hero && !document.getElementById('vfxReadingRewardBtn')) {
       const btn = document.createElement('button');
@@ -132,7 +291,6 @@
       btn.innerHTML = '🎁 रीडिंग रिवॉर्ड';
       btn.onclick = openReadingRewardModal;
 
-      // अगर vfx-reels.js ने कोई बटन रो बनाई है तो उसी में जोड़ें, वरना hero के नीचे
       const existingActionRow = hero.querySelector('.actions, .row, div:last-child');
       if (existingActionRow && existingActionRow.querySelector('button')) {
         existingActionRow.appendChild(btn);
@@ -141,7 +299,6 @@
       }
     }
 
-    // B. एडमिन बटन (सिर्फ heeraramgoyal54@gmail.com के लिए)
     if (hero) {
       let adminBtn = document.getElementById('vfxAdminRewardBtn');
       if (isAdmin() && !adminBtn) {
@@ -162,7 +319,6 @@
       }
     }
 
-    // C. मोनेटाइजेशन पेज (#page-earnings) में लेखक राइटिंग रिवॉर्ड सेक्शन
     const earnPage = document.getElementById('page-earnings');
     if (earnPage && !document.getElementById('vfxWritingRewardCard')) {
       const card = document.createElement('div');
@@ -172,7 +328,7 @@
         <div class="row between wrap">
           <div>
             <b>✍️ लेखक राइटिंग रिवॉर्ड</b>
-            <div class="muted" style="font-size:12px;margin-top:3px">केवल मोनेटाइज़ लेखकों के लिए — एडमिन द्वारा दिए गए विशेष बोनस टारगेट</div>
+            <div class="muted" style="font-size:12px;margin-top:3px">एडमिन द्वारा दिए गए विशेष लेखन चैलेंज और बोनस टारगेट</div>
           </div>
           <button type="button" class="btn primary sm" id="openWritingRewardBtn">रिवॉर्ड देखें</button>
         </div>
@@ -193,7 +349,7 @@
       const readerPage = document.getElementById('page-reader');
       if (!readerPage || !readerPage.classList.contains('active')) return;
       if (document.hidden) return;
-      if (Date.now() - lastActivityAt > 60000) return; // 60 सेकंड से कोई हलचल नहीं -> टाइमर रुका रहेगा
+      if (Date.now() - lastActivityAt > 60000) return;
       if (!currentUser) return;
 
       activeSeconds += 5;
@@ -201,11 +357,7 @@
         activeSeconds = 0;
         const sb = getSB();
         if (sb) {
-          try {
-            await sb.rpc('add_reading_minute');
-          } catch (e) {
-            console.warn('reading minute rpc:', e);
-          }
+          try { await sb.rpc('add_reading_minute'); } catch (_) {}
         }
       }
     }, 5000);
@@ -223,27 +375,26 @@
     openRewardModal(`<div class="vfx-rw-head"><h3>🎁 रीडिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div><p class="muted">लोड हो रहा है…</p>`);
     const sb = getSB();
     try {
-      // ऑटो-फ़ेल चेक चलाएँ
       try { await sb.rpc('check_my_rewards_status'); } catch (_) {}
 
-      const [{ data: rewards }, { data: todayLog }] = await Promise.all([
+      const [{ data: rawRewards }, { data: todayLog }] = await Promise.all([
         sb.from('vfx_rewards').select('*').eq('user_id', currentUser.id).eq('reward_type', 'reading').order('created_at', { ascending: false }).limit(5),
         sb.from('user_reading_logs').select('minutes_read').eq('user_id', currentUser.id).eq('log_date', todayISO()).maybeSingle()
       ]);
-
+      const rewards = await autoExpireRewards(sb, rawRewards || []);
       const todayMin = todayLog?.minutes_read || 0;
 
-      if (!rewards || !rewards.length) {
+      if (!rewards.length) {
         return openRewardModal(`
           <div class="vfx-rw-head"><h3>🎁 रीडिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
           <div class="vfx-rw-card">
             <b>आज का आपका रीडिंग टाइम: ${todayMin} मिनट</b>
-            <p class="muted" style="font-size:13px;margin-top:8px">अभी आपको कोई रीडिंग रिवॉर्ड टारगेट नहीं मिला है। रोज़ाना कहानियाँ पढ़ते रहें—एडमिन सबसे सक्रिय पाठकों को विशेष रिवॉर्ड टारगेट देते हैं!</p>
+            <p class="muted" style="font-size:13px;margin-top:8px">अभी आपको कोई रीडिंग रिवॉर्ड टारगेट नहीं मिला है। रोज़ाना कहानियाँ पढ़ते रहें!</p>
           </div>
         `);
       }
 
-      const cardsHtml = rewards.map((r) => renderRewardProgressCard(r, todayMin)).join('');
+      const cardsHtml = rewards.map((r) => renderRewardProgressCard(r, todayMin, null, [])).join('');
       openRewardModal(`
         <div class="vfx-rw-head"><h3>🎁 मेरा रीडिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
         ${cardsHtml}
@@ -254,48 +405,78 @@
     }
   }
 
-  /* ---------------- 4. WRITING REWARD MODAL ---------------- */
+  /* ---------------- 4. WRITING REWARD MODAL (WITH NEW STORY SELECTOR) ---------------- */
   async function openWritingRewardModal() {
-    if (!currentUser) {
-      return toast('पहले Google Login करें।');
-    }
+    if (!currentUser) return toast('पहले Google Login करें।');
     openRewardModal(`<div class="vfx-rw-head"><h3>✍️ लेखक राइटिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div><p class="muted">लोड हो रहा है…</p>`);
     const sb = getSB();
     try {
-      const [{ data: author }, { data: rewards }] = await Promise.all([
-        sb.from('authors').select('monetization_status').eq('user_id', currentUser.id).maybeSingle(),
-        sb.from('vfx_rewards').select('*').eq('user_id', currentUser.id).eq('reward_type', 'writing').order('created_at', { ascending: false }).limit(5)
+      const [{ data: rawRewards }, { data: myStories }] = await Promise.all([
+        sb.from('vfx_rewards').select('*').eq('user_id', currentUser.id).eq('reward_type', 'writing').order('created_at', { ascending: false }).limit(5),
+        sb.from('stories').select('id, title, created_at, updated_at, status').eq('author_id', currentUser.id).order('created_at', { ascending: false })
       ]);
+      const rewards = await autoExpireRewards(sb, rawRewards || []);
 
-      const isMonetized = ['approved', 'active'].includes(author?.monetization_status || '');
-      if (!rewards || !rewards.length) {
+      if (!rewards.length) {
         return openRewardModal(`
           <div class="vfx-rw-head"><h3>✍️ लेखक राइटिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
           <div class="vfx-rw-card">
-            <b>${isMonetized ? 'आप मोनेटाइज़ लेखक हैं।' : 'अभी कोई राइटिंग रिवॉर्ड नहीं मिला है।'}</b>
+            <b>अभी कोई राइटिंग रिवॉर्ड नहीं मिला है।</b>
             <p class="muted" style="font-size:13px;margin-top:8px">जैसे ही एडमिन आपको नया राइटिंग रिवॉर्ड टारगेट देंगे, वह यहाँ दिखाई देगा।</p>
           </div>
         `);
       }
 
-      const cardsHtml = rewards.map((r) => renderRewardProgressCard(r, 0)).join('');
+      const evals = {};
+      for (const r of rewards) {
+        if (r.status === 'active') {
+          evals[r.id] = await evaluateWritingReward(sb, r);
+        }
+      }
+
+      const cardsHtml = rewards.map((r) => renderRewardProgressCard(r, 0, evals[r.id] || null, myStories || [])).join('');
       openRewardModal(`
         <div class="vfx-rw-head"><h3>✍️ लेखक राइटिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
         ${cardsHtml}
       `);
       bindClaimButtons();
+      bindStoryLinkButtons(myStories || []);
     } catch (e) {
       openRewardModal(`<div class="vfx-rw-head"><h3>✍️ लेखक राइटिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div><div class="vfx-rw-card">त्रुटि: ${esc(e.message)}</div>`);
     }
   }
 
-  function renderRewardProgressCard(r, todayMin) {
+  function bindStoryLinkButtons(myStories) {
+    document.querySelectorAll('[data-link-story-btn]').forEach((btn) => {
+      btn.onclick = async () => {
+        const rewardId = btn.dataset.linkStoryBtn;
+        const sel = document.getElementById('storySel_' + rewardId);
+        const storyId = sel ? sel.value : '';
+        if (!storyId) return toast('कृपया पहले अपनी नई कहानी चुनें।');
+        const st = myStories.find((x) => String(x.id) === String(storyId));
+        if (!confirm(`क्या आप "${st?.title || 'इस कहानी'}" को इस रिवॉर्ड से जोड़ना चाहते हैं?\n\nनियम: एक बार जुड़ने के बाद कहानी बदली नहीं जा सकेगी और यह कहानी हमेशा के लिए VFX NOVEL पर लाइव रहेगी।`)) {
+          return;
+        }
+        const sb = getSB();
+        const { error } = await sb.from('vfx_rewards').update({
+          story_id: storyId,
+          story_title: st?.title || 'नई कहानी'
+        }).eq('id', rewardId).eq('user_id', currentUser.id);
+        if (error) return toast('कहानी लिंक नहीं हुई: ' + error.message);
+        toast('कहानी सफलतापूर्वक चैलेंज से जुड़ गई ✓');
+        openWritingRewardModal();
+      };
+    });
+  }
+
+  function renderRewardProgressCard(r, todayMin, liveEval, myStories) {
     const statusMap = {
       active: 'चल रहा है (Active)',
       completed: 'टारगेट पूरा! क्लेम करें',
       claimed: 'पेमेंट पेंडिंग (Claimed)',
       paid: 'भुगतान सफल ✓ (Paid)',
-      failed: 'बंद हो गया ❌ (Failed)'
+      failed: 'बंद हो गया ❌ (Failed)',
+      expired: 'समय समाप्त (बंद)'
     };
     let progressHtml = '';
 
@@ -320,19 +501,55 @@
           <div class="vfx-rw-bar"><i style="width:${minPct}%"></i></div>
           <b>लगातार दिन:</b> ${doneDays} / ${reqDays} दिन पूरे · <span style="color:var(--accent)">${remDays} दिन बाकी</span>
           <div class="vfx-rw-ticks">${ticks}</div>
-          ${r.status === 'active' ? `<div class="muted" style="font-size:11px">⚠️ नियम: रोज़ाना ${reqMin} मिनट पढ़ना अनिवार्य है। एक भी दिन छूटने पर यह रिवॉर्ड अपने आप बंद हो जाएगा।</div>` : ''}
         </div>
       `;
     } else {
       const parts = [];
       if (r.target_chapters) parts.push(r.target_chapters + ' नए भाग');
-      if (r.target_min_words) parts.push('प्रति भाग कम-से-कम ' + r.target_min_words + ' शब्द');
-      if (r.target_views) parts.push(r.target_views + ' व्यूज़');
+      if (r.target_min_words) parts.push('हर भाग में कम-से-कम ' + r.target_min_words + ' शब्द');
+      if (r.target_views) parts.push(r.target_views + ' व्यूज़ (सिर्फ़ इसी कहानी पर)');
       if (r.target_followers) parts.push(r.target_followers + ' नए फ़ॉलोअर्स');
+
+      let storyBox = '';
+      if (!r.story_id && r.status === 'active') {
+        const assignedTs = r.created_at ? new Date(r.created_at).getTime() : 0;
+        const eligibleStories = (myStories || []).filter((s) => {
+          const sTs = new Date(s.created_at || s.updated_at || 0).getTime();
+          return !assignedTs || sTs >= assignedTs;
+        });
+        storyBox = `
+          <div class="vfx-rw-stat-box">
+            <b>📌 अपनी नई कहानी चुनें (केवल टारगेट मिलने के बाद बनी कहानियाँ):</b>
+            ${eligibleStories.length ? `
+              <select class="vfx-rw-input" id="storySel_${r.id}">
+                <option value="">-- नई कहानी चुनें --</option>
+                ${eligibleStories.map((s) => `<option value="${esc(s.id)}">${esc(s.title)} (${s.status === 'published' ? 'प्रकाशित' : 'ड्राफ्ट'})</option>`).join('')}
+              </select>
+              <button class="vfx-rw-btn primary" data-link-story-btn="${r.id}">इस कहानी को चैलेंज से जोड़ें ✓</button>
+            ` : `<div class="muted" style="margin-top:6px">अभी टारगेट मिलने के बाद बनाई गई कोई नई कहानी नहीं मिली। पहले <b>+ Write</b> में जाकर नई कहानी बनाएँ, फिर यहाँ से चुनें।</div>`}
+          </div>
+        `;
+      } else if (r.story_id) {
+        const ev = liveEval;
+        const chaps = ev ? ev.totalPublishedChapters : (r.final_chapters ?? 0);
+        const shortC = ev ? ev.shortChapters : (r.final_short_chapters ?? 0);
+        const views = ev ? ev.views : (r.final_views ?? 0);
+        const newF = ev ? ev.newFollowers : (r.final_new_followers ?? 0);
+        storyBox = `
+          <div class="vfx-rw-stat-box">
+            <b>📖 जुड़ी हुई कहानी:</b> ${esc(r.story_title || ev?.storyTitle || 'कहानी')}<br>
+            <b>प्रकाशित भाग:</b> ${chaps} / ${r.target_chapters || 0} ${shortC > 0 ? `<span style="color:#f87171">(⚠️ ${shortC} भाग में ${r.target_min_words} से कम शब्द हैं — रिवॉर्ड के लिए हर भाग पूरा होना ज़रूरी है)</span>` : '✓'}<br>
+            <b>कहानी के व्यूज़:</b> ${views} / ${r.target_views || 0}<br>
+            <b>नए फ़ॉलोअर्स:</b> +${newF} / ${r.target_followers || 0}
+          </div>
+        `;
+      }
+
       progressHtml = `
         <div style="margin-top:8px;font-size:13px">
           <b>नियम / टारगेट:</b> ${parts.length ? parts.join(' · ') : 'एडमिन टारगेट'}
-          <div class="muted" style="font-size:12px;margin-top:4px">टारगेट पूरा होने पर एडमिन इसे वेरिफ़ाई करके क्लेम के लिए अनलॉक करेंगे।</div>
+          <div class="muted" style="font-size:11px;margin-top:4px">⚠️ सख़्त नियम: अगर किसी एक भी भाग में तय शब्द सीमा से कम शब्द हुए तो रिवॉर्ड नहीं मिलेगा। यह कहानी हमेशा के लिए VFX NOVEL पर लाइव रहेगी।</div>
+          ${storyBox}
         </div>
       `;
     }
@@ -350,7 +567,9 @@
     } else if (r.status === 'paid') {
       actionHtml = `<div style="font-size:12px;margin-top:8px;color:#34d399">✅ भुगतान सफल! UPI: <b>${esc(r.upi_id)}</b><br>UTR / Transaction ID: <b>${esc(r.utr_number || 'N/A')}</b></div>`;
     } else if (r.status === 'failed') {
-      actionHtml = `<div style="font-size:12px;margin-top:8px;color:#f87171">❌ एक दिन का रीडिंग टारगेट पूरा न होने के कारण यह रिवॉर्ड अपने आप बंद हो गया।</div>`;
+      actionHtml = `<div style="font-size:12px;margin-top:8px;color:#f87171">❌ टारगेट पूरा न होने के कारण यह रिवॉर्ड बंद हो गया।</div>`;
+    } else if (r.status === 'expired') {
+      actionHtml = `<div style="font-size:12px;margin-top:8px;color:#cbd5e1">⏱️ निर्धारित समय (${esc(formatDateTime(r.expires_at))}) समाप्त होने पर यह चैलेंज बंद हो गया है। एडमिन अंतिम रिपोर्ट देखकर आगे की प्रक्रिया करेंगे।</div>`;
     }
 
     return `
@@ -360,6 +579,7 @@
           <span class="vfx-rw-badge ${esc(r.status)}">${statusMap[r.status] || r.status}</span>
         </div>
         ${progressHtml}
+        ${r.expires_at ? `<div class="muted" style="font-size:11px;margin-top:6px">आखिरी तारीख और समय: <b>${esc(formatDateTime(r.expires_at))}</b></div>` : ''}
         ${actionHtml}
       </div>
     `;
@@ -380,15 +600,15 @@
     });
   }
 
-  /* ---------------- 5. ADMIN PANEL (heeraramgoyal54@gmail.com) ---------------- */
+  /* ---------------- 5. ADMIN PANEL ---------------- */
   async function openAdminPanel(tab = 'users') {
     if (!isAdmin()) return;
     const header = `
       <div class="vfx-rw-head"><h3>👑 एडमिन रिवॉर्ड पैनल</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
       <div class="vfx-rw-tabs">
-        <button class="vfx-rw-tab ${tab === 'users' ? 'active' : ''}" id="admTabUsers">📊 पाठक टाइम रिपोर्ट</button>
+        <button class="vfx-rw-tab ${tab === 'users' ? 'active' : ''}" id="admTabUsers">📊 पाठक / लेखक</button>
         <button class="vfx-rw-tab ${tab === 'assign' ? 'active' : ''}" id="admTabAssign">➕ नया रिवॉर्ड दें</button>
-        <button class="vfx-rw-tab ${tab === 'claims' ? 'active' : ''}" id="admTabClaims">💸 क्लेम और UTR</button>
+        <button class="vfx-rw-tab ${tab === 'claims' ? 'active' : ''}" id="admTabClaims">💸 रिपोर्ट, क्लेम और UTR</button>
       </div>
       <div id="admContent"><p class="muted">लोड हो रहा है…</p></div>
     `;
@@ -436,35 +656,63 @@
           <input class="vfx-rw-input" id="admUname" value="${esc(picked.name)}" placeholder="यूज़र का नाम">
           <label style="font-size:12px">रिवॉर्ड का प्रकार</label>
           <select class="vfx-rw-input" id="admType">
+            <option value="writing">✍️ राइटिंग रिवॉर्ड (नई कहानी चैलेंज)</option>
             <option value="reading">🎁 रीडिंग रिवॉर्ड (सभी यूज़र)</option>
-            <option value="writing">✍️ राइटिंग रिवॉर्ड (मोनेटाइज़ लेखक)</option>
           </select>
           <label style="font-size:12px">रिवॉर्ड का नाम (Title)</label>
-          <input class="vfx-rw-input" id="admTitle" value="10 दिन रीडिंग चैलेंज">
+          <input class="vfx-rw-input" id="admTitle" value="30 दिन नई कहानी चैलेंज">
           <label style="font-size:12px">इनाम की रकम (Amount)</label>
           <input class="vfx-rw-input" id="admAmount" value="₹100">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div><label style="font-size:12px">लगातार दिन (Reading)</label><input class="vfx-rw-input" type="number" id="admDays" value="10"></div>
-            <div><label style="font-size:12px">रोज़ाना मिनट (Reading)</label><input class="vfx-rw-input" type="number" id="admMins" value="60"></div>
+
+          <div id="admReadingFields" style="display:none">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label style="font-size:12px">लगातार दिन (Reading)</label><input class="vfx-rw-input" type="number" id="admDays" value="10"></div>
+              <div><label style="font-size:12px">रोज़ाना मिनट (Reading)</label><input class="vfx-rw-input" type="number" id="admMins" value="60"></div>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div><label style="font-size:12px">नए भाग (Writing)</label><input class="vfx-rw-input" type="number" id="admChaps" value="5"></div>
-            <div><label style="font-size:12px">प्रति भाग शब्द (Min Words)</label><input class="vfx-rw-input" type="number" id="admMinWords" value="500"></div>
+
+          <div id="admWritingFields">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label style="font-size:12px">नए भाग (Writing)</label><input class="vfx-rw-input" type="number" id="admChaps" value="10"></div>
+              <div><label style="font-size:12px">प्रति भाग न्यूनतम शब्द</label><input class="vfx-rw-input" type="number" id="admMinWords" value="500"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label style="font-size:12px">नई कहानी के व्यूज़ टारगेट</label><input class="vfx-rw-input" type="number" id="admViews" value="500"></div>
+              <div><label style="font-size:12px">नए फ़ॉलोअर्स टारगेट</label><input class="vfx-rw-input" type="number" id="admFollowers" value="10"></div>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div><label style="font-size:12px">व्यूज़ टारगेट</label><input class="vfx-rw-input" type="number" id="admViews" value="500"></div>
-            <div><label style="font-size:12px">फ़ॉलोअर्स टारगेट</label><input class="vfx-rw-input" type="number" id="admFollowers" value="0"></div>
-          </div>
+
+          <label style="font-size:12px">आखिरी तारीख और समय (Auto-Close)</label>
+          <input class="vfx-rw-input" type="datetime-local" id="admExpiresAt" value="${esc(defaultEndLocalISO(30))}">
+          <div class="muted" style="font-size:11px">शुरू होते ही लेखक के मौजूदा फ़ॉलोअर्स लॉक हो जाएँगे। समय पूरा होते ही सिस्टम अपने आप रिपोर्ट फ़्रीज़ कर देगा।</div>
           <button class="vfx-rw-btn primary" id="admAssignSubmit" style="width:100%;margin-top:8px">रिवॉर्ड चालू करें ✓</button>
         </div>
       `;
+
+      const typeSel = document.getElementById('admType');
+      const syncFields = () => {
+        const isW = typeSel.value === 'writing';
+        document.getElementById('admWritingFields').style.display = isW ? 'block' : 'none';
+        document.getElementById('admReadingFields').style.display = isW ? 'none' : 'block';
+      };
+      typeSel.onchange = syncFields;
+      syncFields();
+
       document.getElementById('admAssignSubmit').onclick = async () => {
         const uid = document.getElementById('admUid').value.trim();
         if (!uid) return toast('पहले यूज़र ID चुनें।');
+
+        // Capture current follower count at assignment time
+        let currentFollowers = 0;
+        try {
+          const { count } = await sb.from('follows').select('id', { count: 'exact', head: true }).eq('following_id', uid);
+          currentFollowers = Number(count || 0);
+        } catch (_) {}
+
         const payload = {
           user_id: uid,
           user_name: document.getElementById('admUname').value.trim() || 'यूज़र',
-          reward_type: document.getElementById('admType').value,
+          reward_type: typeSel.value,
           title: document.getElementById('admTitle').value.trim() || 'विशेष रिवॉर्ड',
           reward_amount: document.getElementById('admAmount').value.trim() || '₹50',
           target_days: Number(document.getElementById('admDays').value || 10),
@@ -473,41 +721,91 @@
           target_min_words: Number(document.getElementById('admMinWords').value || 0),
           target_views: Number(document.getElementById('admViews').value || 0),
           target_followers: Number(document.getElementById('admFollowers').value || 0),
+          start_followers: currentFollowers,
           status: 'active',
-          start_date: todayISO()
+          start_date: todayISO(),
+          expires_at: document.getElementById('admExpiresAt')?.value ? new Date(document.getElementById('admExpiresAt').value).toISOString() : null
         };
+
         const { error } = await sb.from('vfx_rewards').insert(payload);
         if (error) return toast('त्रुटि: ' + error.message);
-        toast('रिवॉर्ड सफलतापूर्वक असाइन हो गया!');
+        toast(`रिवॉर्ड चालू हो गया! (शुरुआती फ़ॉलोअर्स: ${currentFollowers})`);
         openAdminPanel('claims');
       };
     } else if (tab === 'claims') {
-      const { data: allRw } = await sb.from('vfx_rewards').select('*').order('created_at', { ascending: false }).limit(50);
-      box.innerHTML = (allRw || []).length ? allRw.map((r) => `
-        <div class="vfx-rw-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-            <b>${esc(r.user_name)} — ${esc(r.title)} (${esc(r.reward_amount)})</b>
-            <span class="vfx-rw-badge ${esc(r.status)}">${esc(r.status)}</span>
-          </div>
-          <div class="muted" style="font-size:12px;margin-top:4px">
-            प्रकार: ${r.reward_type} · पूरे दिन: ${r.completed_days || 0}/${r.target_days || 0}${r.target_min_words ? ' · शब्द/भाग: ' + r.target_min_words : ''}${r.target_followers ? ' · फ़ॉलोअर्स: ' + r.target_followers : ''}
-            ${r.upi_id ? `<br>UPI ID: <b>${esc(r.upi_id)}</b>` : ''}
-            ${r.utr_number ? `<br>UTR: <b>${esc(r.utr_number)}</b>` : ''}
-          </div>
-          ${r.status === 'active' && r.reward_type === 'writing' ? `<button class="vfx-rw-btn primary" style="margin-top:8px" data-adm-unlock="${r.id}">टारगेट पूरा मार्क करें (क्लेम खोलें)</button>` : ''}
-          ${r.status === 'claimed' ? `
-            <div style="margin-top:8px">
-              <input class="vfx-rw-input" id="utr_${r.id}" placeholder="UTR / Transaction Number डालें">
-              <button class="vfx-rw-btn primary" data-adm-pay="${r.id}">Mark as Paid ✓ (UTR सेव करें)</button>
+      const { data: rawRw } = await sb.from('vfx_rewards').select('*').order('created_at', { ascending: false }).limit(50);
+      const allRw = await autoExpireRewards(sb, rawRw || []);
+
+      // Live evaluate active writing rewards for Admin view
+      const liveMap = {};
+      for (const r of allRw) {
+        if (r.reward_type === 'writing' && r.status === 'active') {
+          liveMap[r.id] = await evaluateWritingReward(sb, r);
+        }
+      }
+
+      box.innerHTML = allRw.length ? allRw.map((r) => {
+        const isW = r.reward_type === 'writing';
+        const ev = liveMap[r.id];
+        let reportHtml = '';
+        if (isW) {
+          const chaps = ev ? ev.totalPublishedChapters : (r.final_chapters ?? 0);
+          const shortC = ev ? ev.shortChapters : (r.final_short_chapters ?? 0);
+          const views = ev ? ev.views : (r.final_views ?? 0);
+          const newF = ev ? ev.newFollowers : (r.final_new_followers ?? 0);
+          const met = ev ? ev.targetMet : Boolean(r.target_met);
+          const note = ev ? ev.resultNote : (r.result_note || (r.story_id ? '—' : 'कहानी लिंक नहीं हुई'));
+          reportHtml = `
+            <div class="vfx-rw-stat-box">
+              <b>📖 कहानी:</b> ${r.story_id ? esc(r.story_title || ev?.storyTitle || 'लिंक की गई कहानी') : '<span style="color:#fbbf24">अभी लिंक नहीं हुई</span>'}<br>
+              <b>भाग:</b> ${chaps}/${r.target_chapters || 0} · <b>कम शब्द वाले भाग:</b> ${shortC > 0 ? `<span style="color:#f87171">${shortC} (अयोग्य)</span>` : '0 ✓'} (नियम: ${r.target_min_words || 0}+ शब्द)<br>
+              <b>कहानी व्यूज़:</b> ${views}/${r.target_views || 0} · <b>नए फ़ॉलोअर्स:</b> +${newF}/${r.target_followers || 0} (शुरू में: ${r.start_followers || 0})<br>
+              <b>परिणाम:</b> <span style="color:${met ? '#4ade80' : '#f87171'};font-weight:700">${met ? '✅ टारगेट पूरा' : '❌ ' + esc(note)}</span>
             </div>
-          ` : ''}
-        </div>
-      `).join('') : '<div class="vfx-rw-card">अभी कोई रिवॉर्ड रिकॉर्ड नहीं।</div>';
+          `;
+        } else {
+          reportHtml = `<div class="muted" style="font-size:12px;margin-top:4px">रीडिंग प्रगति: ${r.completed_days || 0}/${r.target_days || 0} दिन</div>`;
+        }
+
+        return `
+          <div class="vfx-rw-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <b>${esc(r.user_name)} — ${esc(r.title)} (${esc(r.reward_amount)})</b>
+              <span class="vfx-rw-badge ${esc(r.status)}">${esc(r.status)}</span>
+            </div>
+            <div class="muted" style="font-size:11px;margin-top:4px">
+              शुरू: ${esc(r.start_date || '—')} · आखिरी समय: <b>${esc(formatDateTime(r.expires_at))}</b>
+              ${r.upi_id ? `<br>UPI ID: <b>${esc(r.upi_id)}</b>` : ''}
+              ${r.utr_number ? `<br>UTR: <b>${esc(r.utr_number)}</b>` : ''}
+            </div>
+            ${reportHtml}
+            ${(r.status === 'active' || r.status === 'expired') ? `
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                <button class="vfx-rw-btn primary" data-adm-unlock="${r.id}">क्लेम खोलें (UPI मँगवाएँ)</button>
+                <button class="vfx-rw-btn" style="color:#f87171" data-adm-fail="${r.id}">अयोग्य / बंद मार्क करें</button>
+              </div>
+            ` : ''}
+            ${(r.status === 'claimed' || r.status === 'completed' || r.status === 'expired') ? `
+              <div style="margin-top:8px">
+                <input class="vfx-rw-input" id="utr_${r.id}" value="${esc(r.utr_number || '')}" placeholder="UTR / Transaction Number डालें">
+                <button class="vfx-rw-btn primary" data-adm-pay="${r.id}">Mark as Paid ✓ (UTR सेव करें)</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') : '<div class="vfx-rw-card">अभी कोई रिवॉर्ड रिकॉर्ड नहीं।</div>';
 
       box.querySelectorAll('[data-adm-unlock]').forEach((b) => {
         b.onclick = async () => {
           await sb.from('vfx_rewards').update({ status: 'completed' }).eq('id', b.dataset.admUnlock);
           toast('क्लेम अनलॉक हो गया!');
+          openAdminPanel('claims');
+        };
+      });
+      box.querySelectorAll('[data-adm-fail]').forEach((b) => {
+        b.onclick = async () => {
+          await sb.from('vfx_rewards').update({ status: 'failed' }).eq('id', b.dataset.admFail);
+          toast('रिवॉर्ड बंद (Failed) मार्क हो गया।');
           openAdminPanel('claims');
         };
       });
@@ -544,7 +842,6 @@
       });
     }, 400);
 
-    // अगर vfx-reels.js बाद में बटन जोड़े तो 1.5s पर दोबारा चेक करें
     setTimeout(injectUIButtons, 1500);
   }
 
