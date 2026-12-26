@@ -268,20 +268,13 @@
       ]);
 
       const isMonetized = ['approved', 'active'].includes(author?.monetization_status || '');
-      if (!isMonetized && (!rewards || !rewards.length)) {
-        return openRewardModal(`
-          <div class="vfx-rw-head"><h3>✍️ लेखक राइटिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
-          <div class="vfx-rw-card">
-            <b>🔒 केवल मोनेटाइज़ लेखकों के लिए</b>
-            <p class="muted" style="font-size:13px;margin-top:8px">राइटिंग रिवॉर्ड पाने के लिए पहले 2,000 व्यूज़ और 100 फ़ॉलोअर्स पूरे करके अपना चैनल मोनेटाइज़ कराएँ।</p>
-          </div>
-        `);
-      }
-
       if (!rewards || !rewards.length) {
         return openRewardModal(`
           <div class="vfx-rw-head"><h3>✍️ लेखक राइटिंग रिवॉर्ड</h3><button class="vfx-rw-btn" onclick="closeVfxRewardModal()">✕</button></div>
-          <div class="vfx-rw-card">आप मोनेटाइज़ लेखक हैं। जैसे ही एडमिन आपको नया राइटिंग रिवॉर्ड टारगेट देंगे, वह यहाँ दिखाई देगा।</div>
+          <div class="vfx-rw-card">
+            <b>${isMonetized ? 'आप मोनेटाइज़ लेखक हैं।' : 'अभी कोई राइटिंग रिवॉर्ड नहीं मिला है।'}</b>
+            <p class="muted" style="font-size:13px;margin-top:8px">जैसे ही एडमिन आपको नया राइटिंग रिवॉर्ड टारगेट देंगे, वह यहाँ दिखाई देगा।</p>
+          </div>
         `);
       }
 
@@ -331,9 +324,14 @@
         </div>
       `;
     } else {
+      const parts = [];
+      if (r.target_chapters) parts.push(r.target_chapters + ' नए भाग');
+      if (r.target_min_words) parts.push('प्रति भाग कम-से-कम ' + r.target_min_words + ' शब्द');
+      if (r.target_views) parts.push(r.target_views + ' व्यूज़');
+      if (r.target_followers) parts.push(r.target_followers + ' नए फ़ॉलोअर्स');
       progressHtml = `
         <div style="margin-top:8px;font-size:13px">
-          <b>नियम / टारगेट:</b> ${r.target_chapters ? r.target_chapters + ' नए भाग' : ''} ${r.target_views ? '· ' + r.target_views + ' व्यूज़' : ''}
+          <b>नियम / टारगेट:</b> ${parts.length ? parts.join(' · ') : 'एडमिन टारगेट'}
           <div class="muted" style="font-size:12px;margin-top:4px">टारगेट पूरा होने पर एडमिन इसे वेरिफ़ाई करके क्लेम के लिए अनलॉक करेंगे।</div>
         </div>
       `;
@@ -451,7 +449,11 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div><label style="font-size:12px">नए भाग (Writing)</label><input class="vfx-rw-input" type="number" id="admChaps" value="5"></div>
-            <div><label style="font-size:12px">व्यूज़ टारगेट (Writing)</label><input class="vfx-rw-input" type="number" id="admViews" value="500"></div>
+            <div><label style="font-size:12px">प्रति भाग शब्द (Min Words)</label><input class="vfx-rw-input" type="number" id="admMinWords" value="500"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label style="font-size:12px">व्यूज़ टारगेट</label><input class="vfx-rw-input" type="number" id="admViews" value="500"></div>
+            <div><label style="font-size:12px">फ़ॉलोअर्स टारगेट</label><input class="vfx-rw-input" type="number" id="admFollowers" value="0"></div>
           </div>
           <button class="vfx-rw-btn primary" id="admAssignSubmit" style="width:100%;margin-top:8px">रिवॉर्ड चालू करें ✓</button>
         </div>
@@ -468,7 +470,9 @@
           target_days: Number(document.getElementById('admDays').value || 10),
           daily_minutes: Number(document.getElementById('admMins').value || 60),
           target_chapters: Number(document.getElementById('admChaps').value || 0),
+          target_min_words: Number(document.getElementById('admMinWords').value || 0),
           target_views: Number(document.getElementById('admViews').value || 0),
+          target_followers: Number(document.getElementById('admFollowers').value || 0),
           status: 'active',
           start_date: todayISO()
         };
@@ -486,7 +490,7 @@
             <span class="vfx-rw-badge ${esc(r.status)}">${esc(r.status)}</span>
           </div>
           <div class="muted" style="font-size:12px;margin-top:4px">
-            प्रकार: ${r.reward_type} · पूरे दिन: ${r.completed_days || 0}/${r.target_days || 0}
+            प्रकार: ${r.reward_type} · पूरे दिन: ${r.completed_days || 0}/${r.target_days || 0}${r.target_min_words ? ' · शब्द/भाग: ' + r.target_min_words : ''}${r.target_followers ? ' · फ़ॉलोअर्स: ' + r.target_followers : ''}
             ${r.upi_id ? `<br>UPI ID: <b>${esc(r.upi_id)}</b>` : ''}
             ${r.utr_number ? `<br>UTR: <b>${esc(r.utr_number)}</b>` : ''}
           </div>
