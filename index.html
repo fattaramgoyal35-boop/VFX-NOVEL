@@ -1375,18 +1375,19 @@ async function init(){
     await onAuth(session);
     state.sb.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>onAuth(s),0)});
     await Promise.all([loadStories(),loadAuthors(),loadStatuses()]);
+    window.dispatchEvent(new Event('vfx:ready'));
   }catch(e){console.error('init',e);toast('ऐप शुरू करने में समस्या: '+e.message)}
 }
 document.addEventListener('DOMContentLoaded',init);
 })();
 </script>
   <script src="./vfx-ai.js"></script>
-    <script src="./vfx-reels.js"></script>
-    <div id="vfx-contest-root"></div>
   <script src="./contest.js"></script>
-    <script src="./vfx-safety.js"></script>
+  <script src="./vfx-safety.js"></script>
   <script src="./vfx-addon.js"></script>
   <script src="./vfx-rewards.js"></script>
+  <script src="./vfx-reels.js"></script>
   <script src="./vfx-updater.js"></script>
+  <div id="vfx-contest-root"></div>
 </body>
 </html>
