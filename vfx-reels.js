@@ -1,6 +1,6 @@
 /* =====================================================================
    VFX NOVEL — REELS / STATUS FEED (vfx-reels.js)
-   Self-bootstrapping version: no index.html edits required.
+   Keeps legacy #openReelsBtn placement/style & binds capture click.
    ===================================================================== */
 (() => {
   'use strict';
@@ -41,13 +41,6 @@
     const style = document.createElement('style');
     style.id = 'vfx-reels-style';
     style.textContent = `
-      #openReelsBtn{
-        display:inline-flex;align-items:center;gap:6px;
-        padding:7px 12px;border-radius:999px;
-        border:1px solid rgba(216,180,106,.55);
-        background:linear-gradient(135deg,rgba(216,180,106,.22),rgba(216,180,106,.08));
-        color:#fff5dc;font-weight:700;font-size:13px;cursor:pointer;
-      }
       #reelsView{
         position:fixed;inset:0;z-index:9990;display:none;flex-direction:column;
         background:#090b12;color:#fff;font-family:Inter,system-ui,-apple-system,sans-serif;
@@ -112,29 +105,20 @@
     document.head.appendChild(style);
   }
 
-  function ensureButton() {
-    let btn = document.getElementById('openReelsBtn');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'openReelsBtn';
-      btn.type = 'button';
-      btn.textContent = '🎬 रील';
-      const topActions = document.querySelector('.top-actions, header .actions, .header-actions');
-      if (topActions) {
-        topActions.prepend(btn);
-      } else {
-        btn.style.position = 'fixed';
-        btn.style.right = '14px';
-        btn.style.bottom = '78px';
-        btn.style.zIndex = '9900';
-        document.body.appendChild(btn);
-      }
-    }
-    btn.onclick = (e) => {
+  function bindLegacyButton() {
+    const btn = document.getElementById('openReelsBtn');
+    if (!btn) return false;
+    if (btn.dataset.vfxReelsBound === '1') return true;
+    btn.dataset.vfxReelsBound = '1';
+
+    const handler = (e) => {
       e.preventDefault();
       e.stopPropagation();
       openReels();
     };
+    btn.addEventListener('click', handler, true);
+    btn.onclick = handler;
+    return true;
   }
 
   function ensureUI() {
@@ -373,16 +357,15 @@
 
   function boot() {
     ensureStyles();
-    ensureButton();
+    const bound = bindLegacyButton();
     if (window.sb) {
       sbClient = window.sb;
       if (!initialized) {
         initialized = true;
         loadReels();
       }
-      return;
     }
-    if (bootAttempts++ < 25) {
+    if ((!bound || !window.sb) && bootAttempts++ < 25) {
       setTimeout(boot, 400);
     }
   }
