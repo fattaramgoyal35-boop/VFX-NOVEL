@@ -120,6 +120,10 @@
 
   function ensureSb() {
     if (botState.sb) return botState.sb;
+    if (window.sb && typeof window.sb.from === 'function') {
+      botState.sb = window.sb;
+      return botState.sb;
+    }
     if (window.supabase && typeof window.supabase.createClient === 'function') {
       try {
         botState.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {

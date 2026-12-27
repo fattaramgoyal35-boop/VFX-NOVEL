@@ -1903,7 +1903,7 @@
     observeMainAppCards();
 
     if (!window.supabase?.createClient) return;
-    cs.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    cs.sb = (window.sb && typeof window.sb.from === 'function') ? window.sb : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
       global: { headers: { 'x-client-info': 'vfx-novel-contest' } }
     });

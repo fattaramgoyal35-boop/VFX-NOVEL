@@ -1,4 +1,4 @@
 {
-  "version": "3.8",
-  "notes": "Reels feed, profile reels sync, safe updater & script harmony"
+  "version": "3.9.1",
+  "notes": "Instagram-style vertical reels, 15 themes, RPC likes, owner pin/delete, profile separation & network-first cache"
 }
