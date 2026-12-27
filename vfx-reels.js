@@ -1,7 +1,7 @@
 /* =====================================================================
    VFX NOVEL — REELS / STATUS FEED (vfx-reels.js)
-   Built on the legacy reels base: keeps existing UI/sections untouched,
-   upgrades reel viewer (14 moods, pin, double-tap like, MP3) & composer.
+   Self-healing hook for Read "रील देखें" button, Profile "मेरी रील",
+   Studio reel composer, 14 moods, pin, double-tap like & MP3 tracks.
    ===================================================================== */
 (() => {
   'use strict';
@@ -35,6 +35,7 @@
   let currentIndex = 0;
   let audioEl = null;
   let selectedMood = MOODS[0].id;
+  let reelsLoaded = false;
 
   function ensureStyles() {
     if (document.getElementById('vfx-reels-style')) return;
@@ -48,7 +49,7 @@
       #reelsView.open{display:flex;}
       .vfx-r-top{
         display:flex;align-items:center;justify-content:space-between;
-        padding:12px 16px;background:rgba(10,12,20,.9);
+        padding:12px 16px;background:rgba(10,12,20,.92);
         border-bottom:1px solid rgba(255,255,255,.12);
       }
       .vfx-r-btn{
@@ -78,7 +79,7 @@
       }
       .vfx-r-actions{
         display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
-        padding:12px 14px 18px;background:rgba(10,12,20,.94);
+        padding:12px 14px 18px;background:rgba(10,12,20,.95);
       }
       #reelsComposer{
         position:fixed;inset:0;z-index:9996;display:none;align-items:center;justify-content:center;
@@ -184,7 +185,8 @@
     reels.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
   }
 
-  async function loadReels() {
+  async function loadReels(force = false) {
+    if (reelsLoaded && !force && reels.length) return;
     reels = [
       {
         id: 'welcome_1',
@@ -209,6 +211,7 @@
         }
       } catch (_) {}
     }
+    reelsLoaded = true;
     sortReels();
   }
 
@@ -331,7 +334,7 @@
     ensureStyles();
     ensureModals();
     sbClient = window.sb || sbClient || null;
-    if (!reels.length) await loadReels();
+    await loadReels(false);
     document.getElementById('reelsView').classList.add('open');
     renderReel();
   }
@@ -349,37 +352,73 @@
     document.getElementById('reelsComposer').classList.add('open');
   }
 
-  function bindTriggers() {
-    const legacyBtn = document.getElementById('openReelsBtn');
-    if (legacyBtn && !legacyBtn.dataset.vfxReelsBound) {
-      legacyBtn.dataset.vfxReelsBound = '1';
-      legacyBtn.addEventListener('click', (e) => {
+  function syncProfileReelsLabel() {
+    const profilePage = document.getElementById('page-profile');
+    if (!profilePage) return;
+    profilePage.querySelectorAll('h2').forEach(h => {
+      if (h.textContent && h.textContent.trim() === 'लेखक की रचनाएँ') {
+        h.textContent = 'मेरी रील';
+        h.dataset.vfxReelsHeading = '1';
+      }
+    });
+  }
+
+  function matchesReelsButton(el) {
+    if (!el || el.closest('#reelsView, #reelsComposer')) return false;
+    if (el.id === 'openReelsBtn') return true;
+    if (el.matches && el.matches('[data-open-reels]')) return true;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    return txt.includes('रील देखें');
+  }
+
+  function matchesCreateReelButton(el) {
+    if (!el || el.closest('#reelsView, #reelsComposer')) return false;
+    if (el.id === 'createReelBtn' || el.id === 'newReelBtn') return true;
+    if (el.matches && el.matches('[data-create-reel]')) return true;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    return txt.includes('नई रील');
+  }
+
+  function bindGlobalDelegation() {
+    if (document.documentElement.dataset.vfxReelsDelegated === '1') return;
+    document.documentElement.dataset.vfxReelsDelegated = '1';
+
+    document.addEventListener('click', (e) => {
+      const target = e.target && e.target.closest ? e.target.closest('button,a,[role="button"],.btn,.chip,.pill,.card') : null;
+      if (!target) return;
+
+      if (matchesCreateReelButton(target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openComposer();
+        return;
+      }
+
+      if (matchesReelsButton(target)) {
         e.preventDefault();
         e.stopPropagation();
         openReels();
-      }, true);
-    }
+        return;
+      }
 
-    document.querySelectorAll('[data-open-reels], [data-create-reel]').forEach(el => {
-      if (el.dataset.vfxReelsHooked) return;
-      el.dataset.vfxReelsHooked = '1';
-      el.addEventListener('click', (e) => {
+      // Clicking "मेरी रील" heading on Profile opens Reels feed
+      if (target.closest && target.closest('#page-profile') && target.dataset && target.dataset.vfxReelsHeading === '1') {
         e.preventDefault();
         e.stopPropagation();
-        if (el.hasAttribute('data-create-reel')) openComposer();
-        else openReels();
-      }, true);
-    });
+        openReels();
+      }
+    }, true);
   }
 
   window.VFXReels = { open: openReels, close: closeReels, openComposer };
 
   function boot() {
     ensureStyles();
-    bindTriggers();
+    bindGlobalDelegation();
+    syncProfileReelsLabel();
     if (window.sb && !sbClient) {
       sbClient = window.sb;
-      loadReels();
+      loadReels(false);
     }
   }
 
