@@ -1,4 +1,4 @@
 {
-  "version": "3.9.1",
-  "notes": "Instagram-style vertical reels, 15 themes, RPC likes, owner pin/delete, profile separation & network-first cache"
+  "version": "4.0",
+  "notes": "Merged vfx-addon into index.html, connected Instagram-style reels to story_reels, reel_likes & reel_comments with 15 themes"
 }

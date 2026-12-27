@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'vfx-novel-shell-v3-9-1';
+const CACHE_NAME = 'vfx-novel-shell-v4-0';
 const APP_SHELL = ['./', './index.html', './manifest.json', './privacy.html', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
