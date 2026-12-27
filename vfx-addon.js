@@ -1817,9 +1817,8 @@
     reelBtn.className = 'vfx-btn-reel';
     reelBtn.innerHTML = '🎬 रील देखें';
     reelBtn.addEventListener('click', () => {
-      const reelTrigger = document.querySelector('[id*="reel" i], [data-page="reels"], [title*="reel" i]');
-      if (reelTrigger) {
-        reelTrigger.click();
+      if (window.VFXReels && typeof window.VFXReels.open === 'function') {
+        window.VFXReels.open();
       } else {
         alert('रील सेक्शन अभी लोड हो रहा है। कृपया एक सेकंड बाद फिर प्रयास करें।');
       }

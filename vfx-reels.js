@@ -185,10 +185,76 @@
     reels.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
   }
 
+  function getReelText(r) {
+    return r?.text || r?.content || r?.body || r?.caption || r?.shayari || '';
+  }
+
+  async function queryReelsRows(client) {
+    const tries = [
+      () => client.from('reels').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(50),
+      () => client.from('reels').select('*').order('created_at', { ascending: false }).limit(50),
+      () => client.from('reels').select('*').limit(50)
+    ];
+    for (const fn of tries) {
+      try {
+        const res = await fn();
+        if (!res.error && Array.isArray(res.data)) return res.data;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function renderProfileReelsSync() {
+    const profilePage = document.getElementById('page-profile');
+    const grid = document.getElementById('profileWorksGrid');
+    if (!profilePage || !grid) return;
+
+    profilePage.querySelectorAll('h2').forEach(h => {
+      if (h.textContent && h.textContent.trim() === 'लेखक की रचनाएँ') {
+        h.textContent = 'मेरी रील';
+        h.dataset.vfxReelsHeading = '1';
+      }
+    });
+
+    const cnt = document.getElementById('profileWorksCount');
+    const realReels = reels.filter(r => r && r.id !== 'welcome_1');
+    if (cnt) cnt.textContent = realReels.length + ' रील';
+    if (!realReels.length) return;
+
+    grid.innerHTML = realReels.map((r, idx) => {
+      const m = MOODS.find(x => x.id === r.mood) || MOODS[0];
+      return `<article class="book" data-vfx-reel-idx="${idx}" style="background:${m.bg};color:#fff;padding:12px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;">
+        <small style="opacity:.9">${r.pinned ? '📌 पिन' : m.emoji + ' ' + m.label}</small>
+        <div style="font-size:13px;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;">${esc(getReelText(r))}</div>
+        <small style="opacity:.9">✍️ ${esc(r.author || 'लेखक')} · ❤️ ${Number(r.likes || 0)}</small>
+      </article>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-vfx-reel-idx]').forEach(card => {
+      card.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentIndex = Number(card.dataset.vfxReelIdx) || 0;
+        openReels(true);
+      };
+    });
+  }
+
   async function loadReels(force = false) {
-    if (reelsLoaded && !force && reels.length) return;
-    reels = [
-      {
+    if (reelsLoaded && !force && reels.length > 1) {
+      renderProfileReelsSync();
+      return;
+    }
+    const client = window.sb || sbClient || null;
+    if (client) sbClient = client;
+
+    let fetched = null;
+    if (client) fetched = await queryReelsRows(client);
+
+    if (Array.isArray(fetched) && fetched.length) {
+      reels = fetched;
+    } else if (!reels.length || force) {
+      reels = [{
         id: 'welcome_1',
         text: 'शब्दों की दुनिया में आपका स्वागत है। पिन की गई रील सबसे ऊपर दिखेगी।',
         mood: 'royal',
@@ -196,23 +262,11 @@
         pinned: true,
         author: 'बेबाक',
         likes: 1
-      }
-    ];
-    if (sbClient) {
-      try {
-        const { data, error } = await sbClient
-          .from('reels')
-          .select('*')
-          .order('pinned', { ascending: false })
-          .order('created_at', { ascending: false })
-          .limit(30);
-        if (!error && Array.isArray(data) && data.length) {
-          reels = data;
-        }
-      } catch (_) {}
+      }];
     }
     reelsLoaded = true;
     sortReels();
+    renderProfileReelsSync();
   }
 
   async function publishReel() {
@@ -311,7 +365,7 @@
     stage.innerHTML = `
       <div class="vfx-r-card" id="activeReelCard" style="background:${mood.bg};">
         <div>${item.pinned ? '<span class="vfx-r-pin">📌 पिन किया गया</span>' : `<span class="vfx-r-pin">${mood.emoji} ${mood.label}</span>`}</div>
-        <div class="vfx-r-text">${esc(item.text)}</div>
+        <div class="vfx-r-text">${esc(getReelText(item))}</div>
         <div class="vfx-r-meta">
           <span>✍️ ${esc(item.author || 'लेखक')}</span>
           <span id="reelLikeCount">❤️ ${Number(item.likes || 0)}</span>
