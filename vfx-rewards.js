@@ -579,6 +579,7 @@
           <span class="vfx-rw-badge ${esc(r.status)}">${statusMap[r.status] || r.status}</span>
         </div>
         ${progressHtml}
+        ${String(r.admin_advice || '').trim() ? `<div style="margin-top:10px;padding:10px 12px;border:1px solid #f59e0b;border-radius:10px;background:rgba(245,158,11,.1);font-size:13px"><b>💡 एडमिन एडवाइस</b><div style="white-space:pre-wrap;margin-top:4px">${esc(String(r.admin_advice).trim())}</div></div>` : ''}
         ${r.expires_at ? `<div class="muted" style="font-size:11px;margin-top:6px">आखिरी तारीख और समय: <b>${esc(formatDateTime(r.expires_at))}</b></div>` : ''}
         ${actionHtml}
       </div>
@@ -685,6 +686,8 @@
           <label style="font-size:12px">आखिरी तारीख और समय (Auto-Close)</label>
           <input class="vfx-rw-input" type="datetime-local" id="admExpiresAt" value="${esc(defaultEndLocalISO(30))}">
           <div class="muted" style="font-size:11px">शुरू होते ही लेखक के मौजूदा फ़ॉलोअर्स लॉक हो जाएँगे। समय पूरा होते ही सिस्टम अपने आप रिपोर्ट फ़्रीज़ कर देगा।</div>
+          <label style="font-size:12px">💡 एडमिन एडवाइस / टारगेट कैसे पूरा करें (वैकल्पिक)</label>
+          <textarea class="vfx-rw-input" id="admAdvice" rows="4" placeholder="क्या-क्या और कैसे करना है…"></textarea>
           <button class="vfx-rw-btn primary" id="admAssignSubmit" style="width:100%;margin-top:8px">रिवॉर्ड चालू करें ✓</button>
         </div>
       `;
@@ -722,6 +725,7 @@
           target_views: Number(document.getElementById('admViews').value || 0),
           target_followers: Number(document.getElementById('admFollowers').value || 0),
           start_followers: currentFollowers,
+          admin_advice: document.getElementById('admAdvice').value.trim() || null,
           status: 'active',
           start_date: todayISO(),
           expires_at: document.getElementById('admExpiresAt')?.value ? new Date(document.getElementById('admExpiresAt').value).toISOString() : null
@@ -779,6 +783,9 @@
               ${r.utr_number ? `<br>UTR: <b>${esc(r.utr_number)}</b>` : ''}
             </div>
             ${reportHtml}
+            <label style="font-size:12px;display:block;margin-top:8px">💡 एडमिन एडवाइस</label>
+            <textarea class="vfx-rw-input" id="adv_${r.id}" rows="3">${esc(r.admin_advice || '')}</textarea>
+            <button class="vfx-rw-btn" data-adm-advice="${r.id}">एडवाइस सेव करें</button>
             ${(r.status === 'active' || r.status === 'expired') ? `
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
                 <button class="vfx-rw-btn primary" data-adm-unlock="${r.id}">क्लेम खोलें (UPI मँगवाएँ)</button>
@@ -794,6 +801,14 @@
           </div>
         `;
       }).join('') : '<div class="vfx-rw-card">अभी कोई रिवॉर्ड रिकॉर्ड नहीं।</div>';
+
+      box.querySelectorAll('[data-adm-advice]').forEach((b) => {
+        b.onclick = async () => {
+          const advice = document.getElementById('adv_' + b.dataset.admAdvice).value.trim() || null;
+          const { error } = await sb.from('vfx_rewards').update({ admin_advice: advice }).eq('id', b.dataset.admAdvice);
+          toast(error ? 'त्रुटि: ' + error.message : 'एडवाइस सेव हो गई ✓');
+        };
+      });
 
       box.querySelectorAll('[data-adm-unlock]').forEach((b) => {
         b.onclick = async () => {

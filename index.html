@@ -173,6 +173,11 @@
 
 <section class="page" id="page-notifications"><div class="sectionhead"><h2>सूचनाएँ</h2><button class="btn" id="markAllRead">सभी पढ़ें</button></div><div id="notificationList"></div></section>
 
+<section class="page" id="page-story"><button class="btn" id="closeStory">← वापस</button><div id="storyDetail"></div></section>
+<style>
+.sd-top{display:flex;gap:14px;margin-top:12px}.sd-top img{width:112px;height:160px;object-fit:cover;border-radius:12px;flex:none}
+.sd-top h2{margin:0 0 6px}.sd-ch{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-top:8px;cursor:pointer;color:inherit;font:inherit}
+</style>
 <section class="page" id="page-reader"><div class="reader"><div class="readerbar"><div class="row between"><button class="btn" id="closeReader">← वापस</button><div class="row"><button class="btn" id="fontDown">A−</button><button class="btn" id="fontUp">A+</button></div></div><div class="progress"><i id="readingProgress"></i></div></div><div id="readerMeta" class="card"></div><div class="actions"><button class="btn" id="readerLike">♡ Like</button><button class="btn" id="readerFollow">＋ Follow</button><button class="btn" id="readerShare">↗ Share</button><button class="btn" id="readerComments">Comments</button><select class="btn" id="readerTheme"><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="light">Light</option></select></div><div id="readerContent" class="readbody dark"></div><div class="row between"><button class="btn" id="prevChapter">पिछला भाग</button><button class="btn primary" id="nextChapter">अगला भाग</button></div><div id="commentsPanel" class="card hidden"><h3>टिप्पणियाँ</h3><div class="field"><textarea id="commentInput" placeholder="अपनी प्रतिक्रिया लिखें…"></textarea></div><button class="btn primary" id="sendComment">टिप्पणी भेजें</button><div id="commentsList"></div></div></div></section>
 </main>
 </div>
@@ -233,7 +238,7 @@ function getDefaultPenName(){return (state.profile?.pen_name||state.profile?.ful
 function showPage(page){
   if(page==='write'&&!state.user){toast('रचना लिखने के लिए पहले Google Login करें।');page='settings'}
   safe(()=>{
-    if(state.currentPage!==page&&state.currentPage!=='author'&&state.currentPage!=='reader'){state.prevPage=state.currentPage}
+    if(state.currentPage!==page&&state.currentPage!=='author'&&state.currentPage!=='reader'&&state.currentPage!=='story'){state.prevPage=state.currentPage}
     state.currentPage=page;
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
     document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
@@ -353,25 +358,92 @@ async function togglePublicAuthorFollow(){
 }
 
 // -------------------- READER --------------------
-async function openStory(id){
+async function openStory(id,opts={}){
+  const seq=state.openSeq=(state.openSeq||0)+1;
   try{
-    let story=state.stories.find(s=>String(s.id)===String(id))||state.mine.find(s=>String(s.id)===String(id));
-    if(!story){
-      const {data:sRow}=await state.sb.from('stories').select('*').eq('id',id).maybeSingle();
-      story=sRow;
-    }
-    if(!story)return;
-    state.currentStory=story;
-    state.lastTrackedChapterId=null;
-    const {data,error}=await state.sb.from('chapters').select('*').eq('story_id',id).eq('status','published').order('chapter_number');
+    const {data:fresh}=await state.sb.from('stories').select('*').eq('id',id).maybeSingle();
+    const story=fresh||state.stories.find(s=>String(s.id)===String(id))||state.mine.find(s=>String(s.id)===String(id));
+    if(!story){toast('यह रचना नहीं मिली।');return}
+    const {data,error}=await state.sb.from('chapters').select('*').eq('story_id',story.id).eq('status','published').order('chapter_number');
     if(error)throw error;
+    if(seq!==state.openSeq)return;
+    state.currentStory=story;
     state.chapters=data||[];
-    if(!state.chapters.length){toast('इस रचना में अभी प्रकाशित भाग नहीं हैं।');return}
     state.chapterIndex=0;
-    renderReader();
-    showPage('reader');
-    loadReaderSocial();
+    state.lastTrackedChapterId=null;
+    if(state.currentPage!=='story'&&state.currentPage!=='reader')state.storyFrom=state.currentPage;
+    closeModal();
+    const want=String(opts.chapter||'');
+    if(want){
+      let i=state.chapters.findIndex(c=>String(c.id)===want);
+      if(i<0)i=state.chapters.findIndex(c=>String(c.chapter_number)===want);
+      if(i>=0){openChapterAt(i);if(opts.comments)$('readerComments').click();return}
+    }
+    renderStoryDetail();
+    showPage('story');
   }catch(e){console.error(e);toast('रचना खोलने में समस्या हुई।')}
+}
+
+function openChapterAt(i){
+  state.chapterIndex=i;
+  state.lastTrackedChapterId=null;
+  $('commentsPanel').classList.add('hidden');
+  showPage('reader');
+  renderReader();
+  loadReaderSocial();
+}
+
+async function renderStoryDetail(){
+  const s=state.currentStory;
+  const list=state.chapters.map((c,i)=>`<button type="button" class="card sd-ch" data-ch="${i}"><span>${esc(c.title||'भाग '+(i+1))}<br><small class="muted" data-ch-rating="${esc(c.id)}">⭐ …</small></span><span class="muted">भाग ${i+1} ›</span></button>`).join('');
+  $('storyDetail').innerHTML=`<div class="sd-top"><img src="${esc(s.cover_url||fallbackCover(s.title))}" alt="" data-fallback="cover"><div><div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2>
+    <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'अनाम लेखक')}</button>
+    <p class="muted">👁 ${Number(s.views||0)} व्यूज़<br><span id="sdRating">⭐ …</span><br>📖 ${state.chapters.length} भाग</p></div></div>
+    <p>${esc(s.synopsis||'')}</p><h3>सभी भाग</h3>${list||'<div class="empty">अभी कोई प्रकाशित भाग नहीं है।</div>'}`;
+  try{
+    const data=[];
+    for(let from=0;;from+=1000){
+      const {data:rows,error}=await state.sb.from('story_ratings').select('chapter_id,rating').eq('story_id',s.id).order('chapter_id').order('rater_key').range(from,from+999);
+      if(error)throw error;
+      data.push(...rows);
+      if(rows.length<1000)break;
+    }
+    if(state.currentStory!==s||!$('sdRating'))return;
+    const fmt=list=>{const r=list.map(x=>Number(x.rating)).filter(Boolean);return r.length?`⭐ ${(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1)} (${r.length} रेटिंग)`:'⭐ अभी कोई रेटिंग नहीं'};
+    $('sdRating').textContent=fmt(data);
+    document.querySelectorAll('[data-ch-rating]').forEach(el=>{el.textContent=fmt(data.filter(x=>String(x.chapter_id)===el.dataset.chRating))});
+  }catch(_){}
+}
+
+// नोटिफ़िकेशन / लिंक से सही कहानी, भाग या पेज खोलना
+async function openLink(info){
+  let {url='',story='',chapter='',title='',text='',type='',actor=''}=info||{};
+  let u=null;
+  try{if(url){u=new URL(url,location.href)}}catch(_){}
+  if(u){
+    const p=u.searchParams;
+    story=story||p.get('story')||p.get('story_id')||p.get('post')||p.get('id')||'';
+    chapter=chapter||p.get('chapter')||p.get('chapter_id')||'';
+  }
+  const comments=/comment|reply|टिप्पणी/i.test(type+' '+text);
+  if(!story&&chapter){
+    const {data}=await state.sb.from('chapters').select('story_id').eq('id',chapter).maybeSingle();
+    story=data?.story_id||'';
+  }
+  if(story)return openStory(story,{chapter,comments});
+  if(u&&u.origin!==location.origin){location.href=u.href;return}
+  if(u&&u.pathname!==location.pathname&&!/\/(index\.html)?$/.test(u.pathname)){location.href=u.href;return}
+  if(u&&(u.search||u.hash)){location.href=u.href;return}
+  if(/reel|रील/i.test(type+' '+text)){
+    const el=Array.from(document.querySelectorAll('button,a')).find(x=>/^(🎬\s*)?(reels?|रील्स?)$/i.test(x.textContent.trim()));
+    if(el){el.click();return}
+  }
+  const quoted=title||(text.match(/["“]([^"”]+)["”]/)||[])[1];
+  if(quoted){
+    const {data}=await state.sb.from('stories').select('id').eq('status','published').eq('title',quoted.trim()).limit(1);
+    if(data?.[0])return openStory(data[0].id);
+  }
+  if(actor&&/follow|फ़ॉलो/i.test(type+' '+text))return openAuthorProfile(actor);
 }
 
 function renderReader(){
@@ -1022,7 +1094,7 @@ async function loadNotifications(){
     if(error)throw error;
     const unread=(data||[]).filter(n=>!n.is_read).length;
     $('notifBadge').textContent=unread?unread:'';
-    $('notificationList').innerHTML=(data||[]).map(n=>{const sid=n.story_id||n.entity_id||n.target_id||(n.data&&n.data.story_id)||'';const nurl=n.url||n.link||(n.data&&n.data.url)||'';return `<div class="card" style="cursor:pointer" data-notif-id="${esc(n.id)}" data-notif-story="${esc(sid)}" data-notif-url="${esc(nurl)}"><b>${esc(n.actor_name||'VFX NOVEL')}</b><p>${esc(n.message||n.type)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?` <button class="btn sm" data-read-notif="${esc(n.id)}">पढ़ें</button>`:''}</div>`;}).join('')||'<div class="empty">कोई सूचना नहीं।</div>';
+    $('notificationList').innerHTML=(data||[]).map(n=>{const sid=n.story_id||n.entity_id||n.target_id||(n.data&&n.data.story_id)||'';const nurl=n.url||n.link||(n.data&&n.data.url)||'';return `<div class="card" style="cursor:pointer" data-notif-id="${esc(n.id)}" data-notif-story="${esc(sid)}" data-notif-url="${esc(nurl)}" data-notif-chapter="${esc(n.chapter_id||(n.data&&n.data.chapter_id)||'')}" data-notif-type="${esc(n.type||'')}" data-notif-actor="${esc(n.actor_id||'')}" data-notif-text="${esc(n.message||'')}"><b>${esc(n.actor_name||'VFX NOVEL')}</b><p>${esc(n.message||n.type)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?` <button class="btn sm" data-read-notif="${esc(n.id)}">पढ़ें</button>`:''}</div>`;}).join('')||'<div class="empty">कोई सूचना नहीं।</div>';
   }catch(e){console.warn(e)}
 }
 
@@ -1331,7 +1403,9 @@ function bind(){
       await loadComments();
     }catch(e){toast('टिप्पणी नहीं भेजी: '+e.message)}
   };
-  $('closeReader').onclick=()=>showPage(state.prevPage||'read');
+  $('closeReader').onclick=()=>{if(state.currentStory){renderStoryDetail();showPage('story')}else showPage(state.prevPage||'read')};
+  $('closeStory').onclick=()=>showPage(state.storyFrom||'read');
+  $('storyDetail').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)openChapterAt(Number(b.dataset.ch))};
   $('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};
   $('nextChapter').onclick=()=>{if(state.chapterIndex<state.chapters.length-1){state.chapterIndex++;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};
   $('fontDown').onclick=()=>{state.readerFont=Math.max(14,state.readerFont-1);renderReader()};
@@ -1353,9 +1427,8 @@ function bind(){
     if(!card)return;
     const nid=card.dataset.notifId;
     if(nid&&state.user){state.sb.from('notifications').update({is_read:true}).eq('id',nid).eq('user_id',state.user.id).then(()=>loadNotifications());}
-    let sid=card.dataset.notifStory;
-    if(!sid&&card.dataset.notifUrl){try{const u=new URL(card.dataset.notifUrl,location.origin);sid=u.searchParams.get('story')||u.searchParams.get('story_id')||'';}catch(_){}}
-    if(sid){openStory(sid);}
+    const d=card.dataset;
+    openLink({url:d.notifUrl,story:d.notifStory,chapter:d.notifChapter,type:d.notifType,text:d.notifText,actor:d.notifActor}).catch(console.warn);
   };
   $('applyMonetizationBtn').onclick=applyMonetization;
   $('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};
@@ -1393,13 +1466,7 @@ async function init(){
     window.openStory=openStory;
     if('serviceWorker' in navigator){
       navigator.serviceWorker.addEventListener('message',e=>{
-        if(e.data?.type==='OPEN_URL'&&e.data.url){
-          try{
-            const u=new URL(e.data.url,location.origin);
-            const sid=u.searchParams.get('story')||u.searchParams.get('story_id');
-            if(sid)openStory(sid);
-          }catch(_){}
-        }
+        if(e.data?.type==='OPEN_URL'&&e.data.url)openLink({url:e.data.url}).catch(console.warn);
       });
     }
     bind();
@@ -1413,9 +1480,13 @@ async function init(){
     window.dispatchEvent(new Event('vfx:ready'));
     try{
       const p=new URLSearchParams(location.search);
-      const initSid=p.get('story')||p.get('story_id');
-      if(initSid&&(!state.currentStory||String(state.currentStory.id)!==String(initSid))){openStory(initSid);}
-    }catch(_){}
+      if(['story','story_id','post','id'].some(k=>p.get(k))||p.get('chapter_id')||p.get('chapter')){
+        const link=location.href;
+        ['story','story_id','post','id','chapter','chapter_id'].forEach(k=>p.delete(k));
+        history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash);
+        await openLink({url:link});
+      }
+    }catch(e){console.warn(e)}
   }catch(e){console.error('init',e);toast('ऐप शुरू करने में समस्या: '+e.message)}
 }
 document.addEventListener('DOMContentLoaded',init);
@@ -2070,15 +2141,36 @@ document.addEventListener('DOMContentLoaded',init);
   }
 
   // 5-स्टार रेटिंग लोड और सेव करना
+  const chapterAgg = new Map();
+  const myRatings = new Map();
+
   async function fetchRatingsSummary() {
     try {
-      const r = await origFetch(
-        `${SUPABASE_URL}/rest/v1/story_ratings?select=story_id,rating&limit=1000`,
-        { headers: getHeaders(false) }
-      );
-      if (!r.ok) return;
-      const rows = await r.json();
-      if (!Array.isArray(rows)) return;
+      const rows = [];
+      for (let offset = 0; ; offset += 1000) {
+        const r = await origFetch(
+          `${SUPABASE_URL}/rest/v1/story_ratings?select=story_id,chapter_id,rating,rater_key&order=story_id,chapter_id,rater_key&limit=1000&offset=${offset}`,
+          { headers: getHeaders(false) }
+        );
+        if (!r.ok) return;
+        const page = await r.json();
+        if (!Array.isArray(page)) return;
+        rows.push(...page);
+        if (page.length < 1000) break;
+      }
+      const mine = getDeviceRaterKey();
+      chapterAgg.clear();
+      myRatings.clear();
+      rows.forEach((row) => {
+        const key = row.story_id + '-' + row.chapter_id;
+        const val = Number(row.rating || 0);
+        if (val < 1 || val > 5) return;
+        const cur = chapterAgg.get(key) || { sum: 0, count: 0 };
+        cur.sum += val;
+        cur.count += 1;
+        chapterAgg.set(key, cur);
+        if (row.rater_key === mine) myRatings.set(key, val);
+      });
       const agg = new Map();
       rows.forEach((row) => {
         const sid = String(row.story_id || '');
@@ -2130,9 +2222,6 @@ document.addEventListener('DOMContentLoaded',init);
     const raterKey = getDeviceRaterKey();
     const sess = getAuthSession();
     const chKey = chapterId ? String(chapterId) : 'all';
-    try {
-      localStorage.setItem('vfx-rated-' + storyId + '-' + chKey, String(stars));
-    } catch (_) {}
 
     if (statusEl) statusEl.textContent = 'सेव हो रहा है...';
     try {
@@ -2149,14 +2238,17 @@ document.addEventListener('DOMContentLoaded',init);
           rating: stars
         })
       });
+      const sameChapter = () => document.getElementById('readerMeta')?.dataset?.chapter === chKey;
       if (r.ok) {
-        if (statusEl) statusEl.textContent = `आपने ${stars}★ रेटिंग दी ✓`;
+        try { localStorage.setItem('vfx-rated-' + storyId + '-' + chKey, String(stars)); } catch (_) {}
+        myRatings.set(storyId + '-' + chKey, stars);
+        if (statusEl && sameChapter()) statusEl.textContent = `आपने ${stars}★ रेटिंग दी ✓`;
         fetchRatingsSummary();
       } else {
-        if (statusEl) statusEl.textContent = `${stars}★ सहेजा गया`;
+        if (statusEl) statusEl.textContent = 'रेटिंग सेव नहीं हुई, फिर कोशिश करें';
       }
     } catch (_) {
-      if (statusEl) statusEl.textContent = `${stars}★ सहेजा गया`;
+      if (statusEl) statusEl.textContent = 'रेटिंग सेव नहीं हुई, फिर कोशिश करें';
     }
   }
 
@@ -2332,7 +2424,7 @@ document.addEventListener('DOMContentLoaded',init);
       wrap.className = 'vfx-reader-bottom-wrap';
       wrap.innerHTML = `
         <div class="vfx-rating-box">
-          <span class="vfx-rating-label">इस रचना को रेटिंग दें:</span>
+          <span class="vfx-rating-label">इस भाग को रेटिंग दें:</span>
           <div class="vfx-stars" id="vfxReaderStars">
             <button type="button" class="vfx-star-btn" data-star="1">★</button>
             <button type="button" class="vfx-star-btn" data-star="2">★</button>
@@ -2365,12 +2457,13 @@ document.addEventListener('DOMContentLoaded',init);
     const avgEl = wrap.querySelector('#vfxReaderRatingAvg');
     const starsBtns = wrap.querySelectorAll('.vfx-star-btn');
     if (meta && meta.id) {
-      const curChId = document.getElementById('readerMeta')?.dataset?.chapter || 'all';
       let savedStar = 0;
-      try { savedStar = Number(localStorage.getItem('vfx-rated-' + meta.id + '-' + curChId) || 0); } catch (_) {}
+      const curChId = document.getElementById('readerMeta')?.dataset?.chapter || 'all';
+      const key = meta.id + '-' + curChId;
+      try { savedStar = myRatings.get(key) || Number(localStorage.getItem('vfx-rated-' + key) || 0); } catch (_) {}
       starsBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.star) <= savedStar));
       if (avgEl) {
-        avgEl.textContent = savedStar > 0 ? `आपने ${savedStar}★ रेटिंग दी ✓` : (meta.avg_rating > 0 ? `⭐ ${meta.avg_rating} (${meta.rating_count})` : '');
+        avgEl.textContent = savedStar > 0 ? `आपने ${savedStar}★ रेटिंग दी ✓` : (chapterAgg.has(key) ? `⭐ ${(chapterAgg.get(key).sum / chapterAgg.get(key).count).toFixed(1)} (${chapterAgg.get(key).count})` : '');
       }
     }
 
@@ -2584,20 +2677,7 @@ document.addEventListener('DOMContentLoaded',init);
   function openStoryFromMyWorks(storyId) {
     const overlay = document.getElementById('vfxMyWorksOverlay');
     if (overlay) overlay.classList.remove('open');
-
-    const card = document.querySelector(`article.book[data-story="${storyId}"]`);
-    if (card) {
-      card.click();
-      return;
-    }
-
-    // यदि कार्ड अभी DOM में नहीं है तो Read पेज पर जाएँ और फिर खोलें
-    const navRead = document.querySelector('.bottomnav [data-page="read"], #navRead');
-    if (navRead) navRead.click();
-    setTimeout(() => {
-      const retryCard = document.querySelector(`article.book[data-story="${storyId}"]`);
-      if (retryCard) retryCard.click();
-    }, 350);
+    if (typeof window.openStory === 'function') window.openStory(storyId);
   }
 
   function renderMyWorkCard(story, rankIndex) {
@@ -2820,7 +2900,7 @@ document.addEventListener('DOMContentLoaded',init);
             if (Array.isArray(rData) && rData.length > 0) {
               const sum = rData.reduce((a, b) => a + Number(b.rating || 0), 0);
               avgRatingText = `⭐ ${(sum / rData.length).toFixed(1)}`;
-              ratingSub = `${rData.length} पाठकों की रेटिंग`;
+              ratingSub = `${rData.length} रेटिंग`;
             }
           }
         } catch (_) {}
