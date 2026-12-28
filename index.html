@@ -1012,7 +1012,7 @@ async function loadNotifications(){
     if(error)throw error;
     const unread=(data||[]).filter(n=>!n.is_read).length;
     $('notifBadge').textContent=unread?unread:'';
-    $('notificationList').innerHTML=(data||[]).map(n=>`<div class="card"><b>${esc(n.actor_name||'VFX NOVEL')}</b><p>${esc(n.message||n.type)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?` <button class="btn sm" data-read-notif="${esc(n.id)}">पढ़ें</button>`:''}</div>`).join('')||'<div class="empty">कोई सूचना नहीं।</div>';
+    $('notificationList').innerHTML=(data||[]).map(n=>{const sid=n.story_id||n.entity_id||n.target_id||(n.data&&n.data.story_id)||'';const nurl=n.url||n.link||(n.data&&n.data.url)||'';return `<div class="card" style="cursor:pointer" data-notif-id="${esc(n.id)}" data-notif-story="${esc(sid)}" data-notif-url="${esc(nurl)}"><b>${esc(n.actor_name||'VFX NOVEL')}</b><p>${esc(n.message||n.type)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?` <button class="btn sm" data-read-notif="${esc(n.id)}">पढ़ें</button>`:''}</div>`;}).join('')||'<div class="empty">कोई सूचना नहीं।</div>';
   }catch(e){console.warn(e)}
 }
 
@@ -1335,7 +1335,17 @@ function bind(){
   $('chatBack').onclick=()=>{$('chatView').classList.remove('open');$('bottomNav').classList.remove('hidden');clearInterval(state.refresh);if(state.chatChannel)state.sb.removeChannel(state.chatChannel);state.chatUser=null};
   $('chatForm').onsubmit=e=>{e.preventDefault();sendMessage($('chatText').value)};
   $('markAllRead').onclick=markAllRead;
-  $('notificationList').onclick=async e=>{const b=e.target.closest('[data-read-notif]');if(b){await state.sb.from('notifications').update({is_read:true}).eq('id',b.dataset.readNotif).eq('user_id',state.user.id);loadNotifications()}};
+  $('notificationList').onclick=async e=>{
+    const b=e.target.closest('[data-read-notif]');
+    if(b){e.stopPropagation();await state.sb.from('notifications').update({is_read:true}).eq('id',b.dataset.readNotif).eq('user_id',state.user.id);loadNotifications();return;}
+    const card=e.target.closest('[data-notif-id]');
+    if(!card)return;
+    const nid=card.dataset.notifId;
+    if(nid&&state.user){state.sb.from('notifications').update({is_read:true}).eq('id',nid).eq('user_id',state.user.id).then(()=>loadNotifications());}
+    let sid=card.dataset.notifStory;
+    if(!sid&&card.dataset.notifUrl){try{const u=new URL(card.dataset.notifUrl,location.origin);sid=u.searchParams.get('story')||u.searchParams.get('story_id')||'';}catch(_){}}
+    if(sid){openStory(sid);}
+  };
   $('applyMonetizationBtn').onclick=applyMonetization;
   $('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};
   $('modalBody').onclick=e=>{
@@ -1369,6 +1379,18 @@ async function init(){
     if(!window.supabase?.createClient){toast('Supabase SDK लोड नहीं हुई।');return}
     state.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{headers:{'x-client-info':'vfx-novel-web'}}});
     window.sb=state.sb;
+    window.openStory=openStory;
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.addEventListener('message',e=>{
+        if(e.data?.type==='OPEN_URL'&&e.data.url){
+          try{
+            const u=new URL(e.data.url,location.origin);
+            const sid=u.searchParams.get('story')||u.searchParams.get('story_id');
+            if(sid)openStory(sid);
+          }catch(_){}
+        }
+      });
+    }
     bind();
     if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('service worker',e));
     const theme=localStorage.getItem('vfx-theme');
@@ -1378,6 +1400,11 @@ async function init(){
     state.sb.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>onAuth(s),0)});
     await Promise.all([loadStories(),loadAuthors(),loadStatuses()]);
     window.dispatchEvent(new Event('vfx:ready'));
+    try{
+      const p=new URLSearchParams(location.search);
+      const initSid=p.get('story')||p.get('story_id');
+      if(initSid&&(!state.currentStory||String(state.currentStory.id)!==String(initSid))){openStory(initSid);}
+    }catch(_){}
   }catch(e){console.error('init',e);toast('ऐप शुरू करने में समस्या: '+e.message)}
 }
 document.addEventListener('DOMContentLoaded',init);
