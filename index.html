@@ -395,11 +395,14 @@ function renderReader(){
 }
 
 async function loadReaderSocial(){
-  const s=state.currentStory;if(!s)return;
+  const s=state.currentStory,c=state.chapters[state.chapterIndex];if(!s)return;
   const uid=currentUser();if(!uid)return;
+  const cid=c?String(c.id):'';
   try{
+    const likeQ=state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid);
+    if(cid)likeQ.eq('chapter_id',cid);
     const [{data:l},{data:f}]=await Promise.all([
-      state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid).maybeSingle(),
+      likeQ.maybeSingle(),
       state.sb.from('follows').select('id').eq('follower_id',uid).eq('following_id',s.author_id).maybeSingle()
     ]);
     $('readerLike').textContent=l?'♥ Liked':'♡ Like';
@@ -408,20 +411,27 @@ async function loadReaderSocial(){
 }
 
 async function loadComments(){
-  const s=state.currentStory;
+  const s=state.currentStory,c=state.chapters[state.chapterIndex];
+  if(!s)return;
+  const cid=c?String(c.id):'';
   try{
-    const {data,error}=await state.sb.from('story_comments').select('*').eq('story_id',s.id).order('created_at',{ascending:true}).limit(100);
+    let q=state.sb.from('story_comments').select('*').eq('story_id',s.id);
+    if(cid)q=q.eq('chapter_id',cid);
+    const {data,error}=await q.order('created_at',{ascending:true}).limit(100);
     if(error)throw error;
-    $('commentsList').innerHTML=(data||[]).map(c=>`<div class="card"><b>#${esc(c.author_name||'पाठक')}</b><p>${esc(c.content)}</p>${c.parent_id?'<small class="muted">उत्तर</small>':''}<button class="btn sm" data-reply="${esc(c.id)}">Reply</button></div>`).join('')||'<p class="muted">अभी कोई टिप्पणी नहीं।</p>';
+    $('commentsList').innerHTML=(data||[]).map(c=>`<div class="card"><b>#${esc(c.author_name||'पाठक')}</b><p>${esc(c.content)}</p>${c.parent_id?'<small class="muted">उत्तर</small>':''}<button class="btn sm" data-reply="${esc(c.id)}">Reply</button></div>`).join('')||'<p class="muted">इस भाग पर अभी कोई टिप्पणी नहीं।</p>';
   }catch(e){toast('टिप्पणियाँ लोड नहीं हुईं।')}
 }
 
 async function toggleLike(){
-  const uid=currentUser(),s=state.currentStory;
+  const uid=currentUser(),s=state.currentStory,c=state.chapters[state.chapterIndex];
   if(!uid)return toast('पहले लॉगिन करें।');
+  const cid=c?String(c.id):null;
   try{
-    const {data}=await state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid).maybeSingle();
-    const res=data?await state.sb.from('story_likes').delete().eq('id',data.id):await state.sb.from('story_likes').insert({story_id:s.id,user_id:uid});
+    let q=state.sb.from('story_likes').select('id').eq('story_id',s.id).eq('user_id',uid);
+    if(cid)q=q.eq('chapter_id',cid);
+    const {data}=await q.maybeSingle();
+    const res=data?await state.sb.from('story_likes').delete().eq('id',data.id):await state.sb.from('story_likes').insert({story_id:s.id,chapter_id:cid,user_id:uid});
     if(res.error)throw res.error;
     loadReaderSocial();
   }catch(e){toast('Like अपडेट नहीं हुआ।')}
@@ -1311,7 +1321,8 @@ function bind(){
     if(!currentUser())return toast('लॉगिन करें।');
     if(!content)return;
     try{
-      const payload={story_id:state.currentStory.id,user_id:state.user.id,content,author_name:state.profile?.pen_name||'पाठक'};
+      const curCh=state.chapters[state.chapterIndex];
+      const payload={story_id:state.currentStory.id,chapter_id:curCh?String(curCh.id):null,user_id:state.user.id,content,author_name:state.profile?.pen_name||'पाठक'};
       if(parent)payload.parent_id=parent;
       const {error}=await state.sb.from('story_comments').insert(payload);
       if(error)throw error;
@@ -1321,8 +1332,8 @@ function bind(){
     }catch(e){toast('टिप्पणी नहीं भेजी: '+e.message)}
   };
   $('closeReader').onclick=()=>showPage(state.prevPage||'read');
-  $('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader()}};
-  $('nextChapter').onclick=()=>{if(state.chapterIndex<state.chapters.length-1){state.chapterIndex++;renderReader()}};
+  $('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};
+  $('nextChapter').onclick=()=>{if(state.chapterIndex<state.chapters.length-1){state.chapterIndex++;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};
   $('fontDown').onclick=()=>{state.readerFont=Math.max(14,state.readerFont-1);renderReader()};
   $('fontUp').onclick=()=>{state.readerFont=Math.min(30,state.readerFont+1);renderReader()};
   $('readerTheme').onchange=e=>{state.readerTheme=e.target.value;renderReader()};
@@ -2114,23 +2125,25 @@ document.addEventListener('DOMContentLoaded',init);
     } catch (_) {}
   }
 
-  async function submitStoryRating(storyId, stars, statusEl) {
+  async function submitStoryRating(storyId, stars, statusEl, chapterId) {
     if (!storyId) return;
     const raterKey = getDeviceRaterKey();
     const sess = getAuthSession();
+    const chKey = chapterId ? String(chapterId) : 'all';
     try {
-      localStorage.setItem('vfx-rated-' + storyId, String(stars));
+      localStorage.setItem('vfx-rated-' + storyId + '-' + chKey, String(stars));
     } catch (_) {}
 
     if (statusEl) statusEl.textContent = 'सेव हो रहा है...';
     try {
       const headers = getHeaders(true);
       headers.Prefer = 'resolution=merge-duplicates';
-      const r = await origFetch(`${SUPABASE_URL}/rest/v1/story_ratings?on_conflict=story_id,rater_key`, {
+      const r = await origFetch(`${SUPABASE_URL}/rest/v1/story_ratings?on_conflict=story_id,chapter_id,rater_key`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
           story_id: storyId,
+          chapter_id: chKey,
           user_id: sess ? sess.userId : null,
           rater_key: raterKey,
           rating: stars
@@ -2343,19 +2356,21 @@ document.addEventListener('DOMContentLoaded',init);
           b.classList.toggle('active', Number(b.dataset.star) <= val);
         });
         const curMeta = getCurrentReaderStory();
+        const curChId = document.getElementById('readerMeta')?.dataset?.chapter || 'all';
         const avgEl = wrap.querySelector('#vfxReaderRatingAvg');
-        submitStoryRating(curMeta ? curMeta.id : null, val, avgEl);
+        submitStoryRating(curMeta ? curMeta.id : null, val, avgEl, curChId);
       });
     }
 
     const avgEl = wrap.querySelector('#vfxReaderRatingAvg');
     const starsBtns = wrap.querySelectorAll('.vfx-star-btn');
     if (meta && meta.id) {
+      const curChId = document.getElementById('readerMeta')?.dataset?.chapter || 'all';
       let savedStar = 0;
-      try { savedStar = Number(localStorage.getItem('vfx-rated-' + meta.id) || 0); } catch (_) {}
+      try { savedStar = Number(localStorage.getItem('vfx-rated-' + meta.id + '-' + curChId) || 0); } catch (_) {}
       starsBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.star) <= savedStar));
-      if (avgEl && !avgEl.textContent.includes('✓')) {
-        avgEl.textContent = meta.avg_rating > 0 ? `⭐ ${meta.avg_rating} (${meta.rating_count})` : '';
+      if (avgEl) {
+        avgEl.textContent = savedStar > 0 ? `आपने ${savedStar}★ रेटिंग दी ✓` : (meta.avg_rating > 0 ? `⭐ ${meta.avg_rating} (${meta.rating_count})` : '');
       }
     }
 
