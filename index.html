@@ -168,7 +168,7 @@
 
 <section class="page" id="page-earnings">
   <div class="sectionhead"><h2>लेखक मोनेटाइजेशन</h2></div>
-  <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 28 दिनों में <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>पिछले 28 दिनों के व्यूज़</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
+  <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 28 दिनों में कहानी और रील के कुल मिलाकर <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>कुल व्यूज़ (कहानी + रील, 28 दिन)</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div><div class="stat"><b id="reelViewsValue">0</b><small>इनमें रील व्यूज़</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
 </section>
 
 <section class="page" id="page-notifications"><div class="sectionhead"><h2>सूचनाएँ</h2><button class="btn" id="markAllRead">सभी पढ़ें</button></div><div id="notificationList"></div></section>
@@ -281,7 +281,24 @@ function renderBookCardHtml(s,showStatus=false){
   </article>`;
 }
 
+function renderContinue(){
+  safe(()=>{
+    let last=null;
+    try{last=JSON.parse(localStorage.getItem('vfx-last-read'))}catch(_){}
+    let el=$('continueCard');
+    if(!last)return;
+    if(!el){
+      el=document.createElement('button');el.id='continueCard';el.type='button';el.className='card';
+      el.style.cssText='display:block;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;margin-bottom:12px';
+      $('storyGrid').before(el);
+    }
+    el.innerHTML=`<small class="muted">पढ़ना जारी रखें</small><br><b>${esc(last.title)}</b> · भाग ${esc(last.n)} ›`;
+    el.onclick=()=>openStory(last.story,{chapter:last.chapter});
+  },'continue');
+}
+
 function renderStories(){
+  renderContinue();
   safe(()=>{
     const term=$('searchInput').value.toLowerCase(),genre=$('genreFilter').value;
     const rows=state.stories.filter(s=>(!genre||s.genre===genre)&&(!term||`${s.title} ${s.pen_name} ${s.synopsis}`.toLowerCase().includes(term)));
@@ -384,6 +401,28 @@ async function openStory(id,opts={}){
   }catch(e){console.error(e);toast('रचना खोलने में समस्या हुई।')}
 }
 
+function viewerKey(){
+  if(state.user)return 'u_'+state.user.id;
+  let g=localStorage.getItem('vfx_guest_viewer_id');
+  if(!g){g='g_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('vfx_guest_viewer_id',g)}
+  return g;
+}
+const chStatsText=id=>{const x=(state.chStats||{})[id];return x?`👁 ${x.views} व्यूज़ · ♥ ${x.likes} लाइक`:'👁 … · ♥ …'};
+async function loadChapterStats(storyId){
+  try{
+    const {data,error}=await state.sb.rpc('get_chapter_stats',{p_story_id:String(storyId)});
+    if(error)throw error;
+    state.chStats=state.chStats||{};
+    state.chapters.forEach(c=>{state.chStats[c.id]={views:0,likes:0}});
+    data.forEach(r=>{state.chStats[r.chapter_id]={views:Number(r.views),likes:Number(r.likes)}});
+    document.querySelectorAll('[data-ch-stats]').forEach(el=>{el.textContent=chStatsText(el.dataset.chStats)});
+  }catch(e){console.warn('chapter stats',e)}
+}
+async function recordChapterView(storyId,chapterId){
+  try{await state.sb.rpc('record_chapter_view',{p_story_id:String(storyId),p_chapter_id:String(chapterId),p_viewer_key:viewerKey()})}catch(e){console.warn(e)}
+  loadChapterStats(storyId);
+}
+
 function openChapterAt(i){
   state.chapterIndex=i;
   state.lastTrackedChapterId=null;
@@ -395,7 +434,8 @@ function openChapterAt(i){
 
 async function renderStoryDetail(){
   const s=state.currentStory;
-  const list=state.chapters.map((c,i)=>`<button type="button" class="card sd-ch" data-ch="${i}"><span>${esc(c.title||'भाग '+(i+1))}<br><small class="muted" data-ch-rating="${esc(c.id)}">⭐ …</small></span><span class="muted">भाग ${i+1} ›</span></button>`).join('');
+  loadChapterStats(s.id);
+  const list=state.chapters.map((c,i)=>`<button type="button" class="card sd-ch" data-ch="${i}"><span>${esc(c.title||'भाग '+(i+1))}<br><small class="muted" data-ch-rating="${esc(c.id)}">⭐ …</small><br><small class="muted" data-ch-stats="${esc(c.id)}">${chStatsText(c.id)}</small></span><span class="muted">भाग ${i+1} ›</span></button>`).join('');
   $('storyDetail').innerHTML=`<div class="sd-top"><img src="${esc(s.cover_url||fallbackCover(s.title))}" alt="" data-fallback="cover"><div><div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2>
     <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'अनाम लेखक')}</button>
     <p class="muted">👁 ${Number(s.views||0)} व्यूज़<br><span id="sdRating">⭐ …</span><br>📖 ${state.chapters.length} भाग</p></div></div>
@@ -454,8 +494,10 @@ function renderReader(){
       if(typeof window.recordUniqueVfxView==='function'){
         window.recordUniqueVfxView(s.id);
       }
+      recordChapterView(s.id,c.id);
+      try{localStorage.setItem('vfx-last-read',JSON.stringify({story:s.id,chapter:c.id,title:s.title,n:state.chapterIndex+1}))}catch(_){}
     }
-    $('readerMeta').innerHTML=`<div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2><div class="muted">लेखक: <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'लेखक')}</button> · भाग ${state.chapterIndex+1}/${state.chapters.length}</div><p class="muted">${esc(s.synopsis||'')}</p>`;
+    $('readerMeta').innerHTML=`<div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2><div class="muted">लेखक: <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'लेखक')}</button> · भाग ${state.chapterIndex+1}/${state.chapters.length}</div><p class="muted">${esc(s.synopsis||'')}</p><div class="muted">इस भाग पर: <span data-ch-stats="${esc(c.id)}">${chStatsText(c.id)}</span></div>`;
     $('readerContent').textContent=c.content||'';
     $('readerContent').style.fontSize=state.readerFont+'px';
     $('readerContent').className='readbody '+state.readerTheme;
@@ -506,6 +548,7 @@ async function toggleLike(){
     const res=data?await state.sb.from('story_likes').delete().eq('id',data.id):await state.sb.from('story_likes').insert({story_id:s.id,chapter_id:cid,user_id:uid});
     if(res.error)throw res.error;
     loadReaderSocial();
+    loadChapterStats(s.id);
   }catch(e){toast('Like अपडेट नहीं हुआ।')}
 }
 
@@ -1057,11 +1100,11 @@ async function loadEarnings(){
   try{
     const uid=state.user.id;
     const since=new Date(Date.now()-28*864e5).toISOString();
-    const [{count:followers},{count:views}]=await Promise.all([
-      state.sb.from('follows').select('id',{count:'exact',head:true}).eq('following_id',uid),
-      state.sb.from('story_views').select('id',{count:'exact',head:true}).eq('author_id',uid).gte('viewed_at',since)
-    ]);
-    const v=Number(views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
+    const {data:m,error:me}=await state.sb.rpc('get_monetization_stats');
+    if(me)throw me;
+    const stats=m?.[0]||{},followers=stats.followers,views=stats.story_views;
+    $('reelViewsValue').textContent=Number(stats.reel_views||0);
+    const v=Number(views||0)+Number(stats.reel_views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
     $('viewsValue').textContent=v+' / 2,000';
     $('followersValue').textContent=f+' / 100';
     $('monetizationStatus').textContent=st;
@@ -1403,7 +1446,7 @@ function bind(){
       await loadComments();
     }catch(e){toast('टिप्पणी नहीं भेजी: '+e.message)}
   };
-  $('closeReader').onclick=()=>{if(state.currentStory){renderStoryDetail();showPage('story')}else showPage(state.prevPage||'read')};
+  $('closeReader').onclick=()=>{renderContinue();if(state.currentStory){renderStoryDetail();showPage('story')}else showPage(state.prevPage||'read')};
   $('closeStory').onclick=()=>showPage(state.storyFrom||'read');
   $('storyDetail').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)openChapterAt(Number(b.dataset.ch))};
   $('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};

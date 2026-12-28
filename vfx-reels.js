@@ -362,7 +362,7 @@
           <div class="vr-heart-pop">❤️</div>
           <div class="vr-card">${esc(r.dialogue_text)}</div>
           <div class="vr-meta">
-            <div class="vr-author">@${esc(r.author_name || 'लेखक')} ${r.is_pinned ? '<span class="vr-badge">📌 पिन</span>' : ''} <span class="vr-badge">${esc(th.name)}</span></div>
+            <div class="vr-author">@${esc(r.author_name || 'लेखक')} <span class="vr-badge" data-views="${esc(rid)}">👁 ${Number(r.views_count || 0)}</span> ${r.is_pinned ? '<span class="vr-badge">📌 पिन</span>' : ''} <span class="vr-badge">${esc(th.name)}</span></div>
           </div>
           <div class="vr-side">
             <button type="button" data-like="${esc(rid)}" class="${isLiked ? 'liked' : ''}" title="लाइक">${isLiked ? '❤️' : '🤍'}<small>${likes}</small></button>
@@ -429,6 +429,7 @@
       entries.forEach(en => {
         if (en.isIntersecting && en.intersectionRatio >= 0.6) {
           playTrack(en.target.dataset.sound || '');
+          countViewLater(en.target.dataset.id);
         }
       });
     }, { root: feed, threshold: 0.6 });
@@ -438,6 +439,31 @@
       const target = feed.querySelector(`[data-id="${CSS.escape(String(startId))}"]`);
       if (target) target.scrollIntoView({ behavior: 'auto' });
     }
+  }
+
+  // 3 सेकंड तक स्क्रीन पर रहने पर ही रील का व्यू गिना जाए
+  let viewTimer = null;
+  const countedViews = new Set();
+  function countViewLater(rid) {
+    clearTimeout(viewTimer);
+    if (!rid || countedViews.has(rid)) return;
+    viewTimer = setTimeout(async () => {
+      const sb = getSb();
+      const slide = document.querySelector(`.vr-slide[data-id="${CSS.escape(String(rid))}"]`);
+      if (!sb || document.hidden || !slide || !slide.getClientRects().length) return;
+      let key = localStorage.getItem('vfx_guest_viewer_id');
+      if (!key) {
+        key = 'g_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('vfx_guest_viewer_id', key);
+      }
+      const { data, error } = await sb.rpc('record_reel_view', { p_reel_id: String(rid), p_viewer_key: key });
+      if (error) return console.warn('[VFX REELS] view', error.message);
+      countedViews.add(rid);
+      const item = reels.find(x => String(x.id) === String(rid));
+      if (item) item.views_count = Number(data || 0);
+      const el = document.querySelector(`[data-views="${CSS.escape(String(rid))}"]`);
+      if (el) el.textContent = `👁 ${Number(data || 0)}`;
+    }, 3000);
   }
 
   function updateLikeButtonUI(rid) {
@@ -695,6 +721,7 @@
   }
 
   function closeReels() {
+    clearTimeout(viewTimer);
     const ov = document.getElementById('vfxReelsOverlay');
     if (ov) ov.classList.remove('open');
     if (feedObserver) {
