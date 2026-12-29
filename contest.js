@@ -1922,6 +1922,153 @@
     });
   }
 
+  // -------------------- इनाम, टाइमर, विजेता, प्रमाण पत्र, शेयर --------------------
+  const RANKS = ['🥇 प्रथम', '🥈 द्वितीय', '🥉 तृतीय'];
+  let countdownTimer = null;
+
+  async function shareStory(storyId, title) {
+    const url = `${location.origin}${location.pathname}?story=${encodeURIComponent(storyId)}`;
+    try {
+      if (navigator.share) await navigator.share({ title, text: `VFX NOVEL पर पढ़ें: ${title}`, url });
+      else window.open(`https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`, '_blank');
+    } catch (_) {}
+  }
+
+  function downloadCertificate(w, contestTitle) {
+    const cv = document.createElement('canvas');
+    cv.width = 1600; cv.height = 1130;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 1600, 1130);
+    g.strokeStyle = '#b8860b'; g.lineWidth = 18; g.strokeRect(40, 40, 1520, 1050);
+    g.lineWidth = 3; g.strokeRect(70, 70, 1460, 990);
+    g.textAlign = 'center';
+    const line = (text, y, size, color, bold) => {
+      g.fillStyle = color || '#2b1b4d';
+      g.font = `${bold ? 'bold ' : ''}${size}px "Noto Serif Devanagari", serif`;
+      g.fillText(text, 800, y, 1350);
+    };
+    line('VFX NOVEL', 190, 54, '#b8860b', true);
+    line('प्रमाण पत्र', 320, 90, '#2b1b4d', true);
+    line('यह प्रमाणित किया जाता है कि', 430, 36);
+    line(w.pen_name || 'लेखक', 540, 76, '#7a1f5c', true);
+    line(`की रचना "${w.title}" ने`, 640, 40);
+    line(contestTitle, 715, 44, '#2b1b4d', true);
+    line(`में ${RANKS[w.rank - 1].slice(3)} स्थान प्राप्त किया।`, 800, 40);
+    line(new Date(w.declared_at).toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' }), 960, 32);
+    const a = document.createElement('a');
+    a.download = `vfx-novel-certificate-${w.rank}.png`;
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  }
+
+  function startCountdown(el, endsAt) {
+    clearInterval(countdownTimer);
+    const tick = () => {
+      const left = new Date(endsAt).getTime() - Date.now();
+      if (!el.isConnected || left <= 0) {
+        clearInterval(countdownTimer);
+        el.textContent = '⏰ प्रविष्टि का समय समाप्त';
+        return;
+      }
+      const m = Math.floor(left / 60000);
+      el.textContent = `⏳ ${Math.floor(m / 1440)} दिन ${Math.floor(m / 60) % 24} घंटे ${m % 60} मिनट बाकी`;
+    };
+    countdownTimer = setInterval(tick, 30000);
+    tick();
+  }
+
+  async function addContestExtras() {
+    const wrap = document.getElementById('vcCenterScroll');
+    const c = cs.contest;
+    if (!wrap || !c || (!c.is_active && !cs.isAdmin && !(c.ends_at && Date.now() > new Date(c.ends_at).getTime()))) return;
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.style.margin = '12px 0';
+    (wrap.querySelector('.vc-hero') || wrap.firstElementChild)?.after(box);
+    const [p, w] = await Promise.all([
+      cs.sb.from('vfx_contest_prizes').select('info').eq('contest_id', String(c.id)).maybeSingle(),
+      cs.sb.from('vfx_contest_winners').select('*').eq('contest_id', String(c.id)).order('rank')
+    ]);
+    if (!box.isConnected) return;
+    const winners = w.data || [];
+    box.innerHTML = `<div id="vcCountdown" style="font-weight:700"></div>
+      <h3>🎁 इनाम: नकद + प्रमाण पत्र + बैज</h3>
+      <div style="white-space:pre-wrap">${esc(p.data?.info || 'इनाम राशि जल्द घोषित होगी।')}</div>
+      ${winners.length ? '<h3>🏆 विजेता</h3>' : ''}
+      ${winners.map((x, i) => `<div class="card" style="margin-top:8px">
+        <b>${RANKS[x.rank - 1]} · ${esc(x.pen_name)}</b> <span>🏆 विजेता बैज</span><br>${esc(x.title)}${x.cash ? `<br>💰 ${esc(x.cash)}` : ''}
+        <div class="row wrap" style="margin-top:8px">
+          <button type="button" class="btn sm" data-win-read="${i}">पढ़ें</button>
+          <button type="button" class="btn sm" data-win-share="${i}">📤 शेयर</button>
+          ${cs.isAdmin || cs.user?.id === x.author_id ? `<button type="button" class="btn sm primary" data-win-cert="${i}">📜 प्रमाण पत्र</button>` : ''}
+        </div></div>`).join('')}
+      ${cs.myEntry?.status === 'published' ? '<button type="button" class="btn" id="vcShareMine" style="margin-top:8px">📤 अपनी प्रविष्टि शेयर करें</button>' : ''}`;
+    if (c.ends_at) startCountdown(box.querySelector('#vcCountdown'), c.ends_at);
+    box.onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+      if (b.id === 'vcShareMine') shareStory(cs.myEntry.story_id, cs.myEntry.title);
+      else if (d.winRead) { closeContestCenter(); triggerMainStoryOpen(winners[d.winRead].story_id); }
+      else if (d.winShare) shareStory(winners[d.winShare].story_id, winners[d.winShare].title);
+      else if (d.winCert) downloadCertificate(winners[d.winCert], c.title);
+    };
+  }
+
+  async function addAdminExtras() {
+    const body = document.getElementById('vcSheetBody');
+    const c = cs.contest;
+    if (!body || !c || !cs.isAdmin) return;
+    const [p, w] = await Promise.all([
+      cs.sb.from('vfx_contest_prizes').select('info').eq('contest_id', String(c.id)).maybeSingle(),
+      cs.sb.from('vfx_contest_winners').select('*').eq('contest_id', String(c.id))
+    ]);
+    const old = w.data || [];
+    const box = document.createElement('div');
+    box.className = 'vc-rule-card';
+    box.innerHTML = `<h3>🎁 इनाम और विजेता</h3>
+      <div class="field"><label>इनाम की जानकारी (हर स्थान की नकद राशि)</label><textarea id="vcPrizeInfo" rows="4">${esc(p.data?.info || '')}</textarea></div>
+      ${[1, 2, 3].map((rank) => {
+        const cur = old.find((x) => x.rank === rank);
+        return `<div class="field"><label>${RANKS[rank - 1]} विजेता</label>
+          <select id="vcWin${rank}"><option value="">— अभी घोषित नहीं —</option>${cs.feedEntries.map((e) => `<option value="${esc(e.story_id)}" ${String(cur?.story_id) === String(e.story_id) ? 'selected' : ''}>${esc(e.title)} — ${esc(e.pen_name || e.author_name || '')}</option>`).join('')}</select>
+          <input id="vcCash${rank}" placeholder="नकद राशि, जैसे ₹500" value="${esc(cur?.cash || '')}"></div>`;
+      }).join('')}
+      <button type="button" class="btn primary" id="vcSaveWinners">इनाम और विजेता सेव करें</button>`;
+    body.appendChild(box);
+    box.querySelector('#vcSaveWinners').onclick = async () => {
+      const picks = [1, 2, 3].map((rank) => ({ rank, story: box.querySelector('#vcWin' + rank).value, cash: box.querySelector('#vcCash' + rank).value.trim() })).filter((x) => x.story);
+      if (new Set(picks.map((x) => x.story)).size !== picks.length) return vcToast('एक रचना को दो स्थान नहीं दे सकते।');
+      try {
+        const cid = String(c.id);
+        const rows = [];
+        for (const x of picks) {
+          const { data: st, error } = await cs.sb.from('stories').select('author_id,title,pen_name').eq('id', x.story).single();
+          if (error) throw error;
+          rows.push({ contest_id: cid, rank: x.rank, story_id: x.story, author_id: st.author_id, title: st.title, pen_name: st.pen_name || 'लेखक', cash: x.cash });
+        }
+        const { error } = await cs.sb.rpc('vfx_save_contest_result', { p_contest_id: cid, p_info: box.querySelector('#vcPrizeInfo').value.trim(), p_winners: rows });
+        if (error) throw error;
+        vcToast('सेव हो गया ✓');
+        renderContestCenter();
+      } catch (err) {
+        console.warn(err);
+        vcToast('सेव नहीं हुआ: ' + err.message);
+      }
+    };
+  }
+
+  const baseRender = renderContestCenter;
+  renderContestCenter = function (loading) {
+    baseRender(loading);
+    addContestExtras().catch(console.warn);
+  };
+  const baseAdmin = openAdminSheet;
+  openAdminSheet = async function () {
+    await baseAdmin();
+    await addAdminExtras();
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initContestModule);
   } else {

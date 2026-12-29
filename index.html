@@ -173,6 +173,7 @@
 
 <section class="page" id="page-notifications"><div class="sectionhead"><h2>सूचनाएँ</h2><button class="btn" id="markAllRead">सभी पढ़ें</button></div><div id="notificationList"></div></section>
 
+<section class="page" id="page-library"><button class="btn" id="closeLibrary">← वापस</button><h2>📚 मेरी लाइब्रेरी</h2><div id="libraryList"></div></section>
 <section class="page" id="page-story"><button class="btn" id="closeStory">← वापस</button><div id="storyDetail"></div></section>
 <style>
 .sd-top{display:flex;gap:14px;margin-top:12px}.sd-top img{width:112px;height:160px;object-fit:cover;border-radius:12px;flex:none}
@@ -299,6 +300,10 @@ function renderContinue(){
 
 function renderStories(){
   renderContinue();
+  if(!$('libraryBtn')){
+    const lb=document.createElement('button');lb.id='libraryBtn';lb.type='button';lb.className='btn';lb.textContent='📚 मेरी लाइब्रेरी';lb.style.marginBottom='12px';lb.onclick=openLibrary;
+    $('storyGrid').before(lb);
+  }
   safe(()=>{
     const term=$('searchInput').value.toLowerCase(),genre=$('genreFilter').value;
     const rows=state.stories.filter(s=>(!genre||s.genre===genre)&&(!term||`${s.title} ${s.pen_name} ${s.synopsis}`.toLowerCase().includes(term)));
@@ -432,6 +437,49 @@ function openChapterAt(i){
   loadReaderSocial();
 }
 
+// मेरी लाइब्रेरी
+async function setupLibraryButton(story){
+  const b=$('libToggle');
+  if(!b)return;
+  let saved=false;
+  const label=()=>{b.textContent=saved?'✓ लाइब्रेरी में है (हटाएँ)':'📚 लाइब्रेरी में जोड़ें'};
+  if(state.user){
+    const {data,error}=await state.sb.from('vfx_library').select('story_id').eq('user_id',state.user.id).eq('story_id',String(story.id)).maybeSingle();
+    if(error)console.warn('library',error.message);
+    saved=!!data;
+    label();
+  }
+  b.onclick=async()=>{
+    if(!state.user){toast('लाइब्रेरी के लिए पहले लॉगिन करें।');return}
+    b.disabled=true;
+    const t=state.sb.from('vfx_library');
+    const {error}=saved?await t.delete().eq('user_id',state.user.id).eq('story_id',String(story.id)):await t.upsert({user_id:state.user.id,story_id:String(story.id)});
+    b.disabled=false;
+    if(error){console.warn(error);toast('लाइब्रेरी अपडेट नहीं हुई।');return}
+    saved=!saved;
+    label();
+    toast(saved?'लाइब्रेरी में जोड़ी गई ✓':'लाइब्रेरी से हटाई गई');
+  };
+}
+
+async function openLibrary(){
+  if(!state.user){toast('लाइब्रेरी के लिए पहले लॉगिन करें।');return}
+  showPage('library');
+  const box=$('libraryList');
+  box.innerHTML='<div class="empty">लोड हो रही है…</div>';
+  try{
+    const {data:saved,error}=await state.sb.from('vfx_library').select('story_id').eq('user_id',state.user.id).order('created_at',{ascending:false});
+    if(error)throw error;
+    let stories=[];
+    if(saved.length){
+      const res=await state.sb.from('stories').select('*').in('id',saved.map(x=>x.story_id)).eq('status','published');
+      if(res.error)throw res.error;
+      stories=saved.map(x=>res.data.find(st=>String(st.id)===x.story_id)).filter(Boolean);
+    }
+    box.innerHTML=stories.map(st=>`<button type="button" class="card sd-ch" data-lib="${esc(st.id)}"><span><b>${esc(st.title)}</b><br><small class="muted">${esc(st.pen_name||'अनाम लेखक')}</small></span><span class="muted">›</span></button>`).join('')||'<div class="empty">अभी कोई कहानी सहेजी नहीं है। किसी कहानी के पेज पर "लाइब्रेरी में जोड़ें" दबाएँ।</div>';
+  }catch(e){console.error(e);box.innerHTML='<div class="empty">लाइब्रेरी नहीं खुल सकी।</div>'}
+}
+
 async function renderStoryDetail(){
   const s=state.currentStory;
   loadChapterStats(s.id);
@@ -439,7 +487,12 @@ async function renderStoryDetail(){
   $('storyDetail').innerHTML=`<div class="sd-top"><img src="${esc(s.cover_url||fallbackCover(s.title))}" alt="" data-fallback="cover"><div><div class="eyebrow">${esc(s.genre||'रचना')}</div><h2>${esc(s.title)}</h2>
     <button type="button" class="authorlink" style="background:none;border:0;padding:0" data-open-author="${esc(s.author_id||'')}">${esc(s.pen_name||'अनाम लेखक')}</button>
     <p class="muted">👁 ${Number(s.views||0)} व्यूज़<br><span id="sdRating">⭐ …</span><br>📖 ${state.chapters.length} भाग</p></div></div>
-    <p>${esc(s.synopsis||'')}</p><h3>सभी भाग</h3>${list||'<div class="empty">अभी कोई प्रकाशित भाग नहीं है।</div>'}`;
+    <p>${esc(s.synopsis||'')}</p><button type="button" class="btn" id="libToggle">📚 लाइब्रेरी में जोड़ें</button><h3>सभी भाग</h3>${list||'<div class="empty">अभी कोई प्रकाशित भाग नहीं है।</div>'}`;
+  setupLibraryButton(s);
+  state.sb.from('vfx_contest_winners').select('rank').eq('story_id',String(s.id)).then(({data})=>{
+    if(!data?.length||state.currentStory!==s||!$('sdRating'))return;
+    $('sdRating').insertAdjacentHTML('beforebegin',`<b>🏆 प्रतियोगिता विजेता · ${['प्रथम','द्वितीय','तृतीय'][data[0].rank-1]} स्थान</b><br>`);
+  });
   try{
     const data=[];
     for(let from=0;;from+=1000){
@@ -1447,7 +1500,9 @@ function bind(){
     }catch(e){toast('टिप्पणी नहीं भेजी: '+e.message)}
   };
   $('closeReader').onclick=()=>{renderContinue();if(state.currentStory){renderStoryDetail();showPage('story')}else showPage(state.prevPage||'read')};
-  $('closeStory').onclick=()=>showPage(state.storyFrom||'read');
+  $('closeStory').onclick=()=>state.storyFrom==='library'?openLibrary():showPage(state.storyFrom||'read');
+  $('closeLibrary').onclick=()=>showPage('read');
+  $('libraryList').onclick=e=>{const b=e.target.closest('[data-lib]');if(b)openStory(b.dataset.lib)};
   $('storyDetail').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)openChapterAt(Number(b.dataset.ch))};
   $('prevChapter').onclick=()=>{if(state.chapterIndex>0){state.chapterIndex--;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};
   $('nextChapter').onclick=()=>{if(state.chapterIndex<state.chapters.length-1){state.chapterIndex++;renderReader();loadReaderSocial();if(!$('commentsPanel').classList.contains('hidden'))loadComments();}};
