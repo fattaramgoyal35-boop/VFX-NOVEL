@@ -17,14 +17,14 @@
         <span><button type="button" class="btn sm" data-a="small">A−</button> <button type="button" class="btn sm" data-a="big">A+</button></span></div>
       <div data-stage style="flex:1;min-height:0;position:relative;perspective:1600px;touch-action:none;user-select:none"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;color:#f5e8ce">
-        <button type="button" class="btn sm" data-a="prev">‹</button><span data-count></span><button type="button" class="btn sm" data-a="next">›</button></div>
-      <div data-end style="display:none;gap:8px;justify-content:center;padding-bottom:8px">
-        <button type="button" class="btn sm" data-a="close">♡ लाइक / रेटिंग / कमेंट</button><button type="button" class="btn sm primary" data-a="chapter">अगला भाग ›</button></div>`;
+        <button type="button" class="btn sm" data-a="prev">‹</button><span data-count></span><button type="button" class="btn sm" data-a="next">›</button></div>`;
     document.body.appendChild(el);
     book = { el, stage: el.querySelector('[data-stage]'), page: 0, total: 1, busy: false };
 
     let x = null;
-    book.stage.onpointerdown = (e) => { x = e.clientX; book.stage.setPointerCapture(e.pointerId); };
+    book.stage.onpointerdown = (e) => {
+      if (e.target.closest('button')) return; // आखिरी पन्ने के बटन
+      x = e.clientX; book.stage.setPointerCapture(e.pointerId); };
     book.stage.onpointerup = (e) => {
       if (x === null) return;
       const dx = e.clientX - x;
@@ -38,6 +38,14 @@
       if (a === 'close') closeBook();
       else if (a === 'prev') turn(-1);
       else if (a === 'next') turn(1);
+      else if (a === 'star') { document.querySelector(`#vfxReaderStars [data-star="${e.target.dataset.n}"]`)?.click(); later(); }
+      else if (a === 'like' || a === 'follow') { $(a === 'like' ? 'readerLike' : 'readerFollow')?.click(); later(); }
+      else if (a === 'share') $('readerShare')?.click();
+      else if (a === 'comment') {
+        closeBook();
+        if ($('commentsPanel')?.classList.contains('hidden')) $('readerComments')?.click();
+        setTimeout(() => $('commentsPanel')?.scrollIntoView({ behavior: 'smooth' }), 200);
+      }
       else if (a === 'small' || a === 'big') {
         size = Math.min(28, Math.max(15, size + (a === 'big' ? 2 : -2)));
         localStorage.setItem('vfx-book-size', size);
@@ -54,22 +62,75 @@
   function paginate() {
     const w = book.stage.clientWidth, h = book.stage.clientHeight, pad = 22;
     book.stage.innerHTML = `<div data-page style="position:absolute;inset:0;overflow:hidden;background:#f6ecd6;color:#35271a;border-radius:6px 14px 14px 6px;box-shadow:inset 14px 0 18px -14px #0007">
-      <div data-flow style="height:${h - 48}px;margin-top:24px;padding:0 ${pad}px;column-width:${w - pad * 2}px;column-gap:${pad * 2}px;column-fill:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:${size}px/1.85 Georgia,'Noto Serif Devanagari',serif"></div></div>`;
+      <div data-flow style="height:${h - 48}px;margin-top:24px;padding:0 ${pad}px;column-width:${w - pad * 2}px;column-gap:${pad * 2}px;column-fill:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:${size}px/1.85 Georgia,'Noto Serif Devanagari',serif"></div>
+      <div data-endpanel style="position:absolute;inset:0;background:#f6ecd6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;overflow:auto">
+        <b style="font-size:20px">— भाग समाप्त —</b>
+        <div>इस भाग को रेटिंग दें<br>${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-a="star" data-n="${n}" style="background:none;border:0;font-size:36px;padding:4px;color:#bbae93">★</button>`).join('')}</div>
+        <button type="button" class="btn" data-a="like"></button>
+        <button type="button" class="btn" data-a="comment">💬 कमेंट</button>
+        <button type="button" class="btn" data-a="follow"></button>
+        <button type="button" class="btn" data-a="share">↗ शेयर</button>
+        <button type="button" class="btn primary" data-a="chapter">अगला भाग ›</button></div></div>`;
     const flow = book.stage.querySelector('[data-flow]');
     flow.textContent = textOfChapter();
-    book.total = Math.max(1, Math.ceil((flow.scrollWidth - pad - 2) / w));
+    book.total = Math.max(1, Math.ceil((flow.scrollWidth - pad - 2) / w)) + 1; // +1 आखिरी पन्ना
     book.page = Math.min(book.page, book.total - 1);
     book.busy = false;
     show();
   }
 
-  const shift = (node, i) => { node.querySelector('[data-flow]').style.transform = `translateX(-${i * book.stage.clientWidth}px)`; };
+  const shift = (node, i) => {
+    node.querySelector('[data-flow]').style.transform = `translateX(-${i * book.stage.clientWidth}px)`;
+    node.querySelector('[data-endpanel]').style.display = i === book.total - 1 ? 'flex' : 'none';
+  };
+
+  // असली रीडर के बटनों की हालत आखिरी पन्ने पर दिखाएँ
+  function sync() {
+    if (!book) return;
+    book.stage.querySelectorAll('[data-endpanel]').forEach((panel) => {
+      panel.querySelector('[data-a="like"]').textContent = $('readerLike')?.textContent || '♡ Like';
+      panel.querySelector('[data-a="follow"]').textContent = $('readerFollow')?.textContent || '＋ Follow';
+      panel.querySelectorAll('[data-a="star"]').forEach((b) => {
+        const on = document.querySelector(`#vfxReaderStars [data-star="${b.dataset.n}"]`)?.classList.contains('active');
+        b.style.color = on ? '#f5a800' : '#bbae93';
+      });
+      panel.querySelector('[data-a="chapter"]').style.display = $('nextChapter')?.disabled ? 'none' : '';
+    });
+  }
+  const later = () => [200, 900, 2000].forEach((ms) => setTimeout(sync, ms));
 
   function show() {
     shift(book.stage.querySelector('[data-page]'), book.page);
-    book.el.querySelector('[data-count]').textContent = `पन्ना ${book.page + 1} / ${book.total}`;
-    book.el.querySelector('[data-end]').style.display = book.page === book.total - 1 ? 'flex' : 'none';
-    book.el.querySelector('[data-a="chapter"]').style.display = $('nextChapter')?.disabled ? 'none' : '';
+    book.el.querySelector('[data-count]').textContent = book.page === book.total - 1 ? 'भाग समाप्त' : `पन्ना ${book.page + 1} / ${book.total - 1}`;
+    sync();
+  }
+
+  // पन्ना पलटने की सरसराहट (ब्राउज़र में ही बनती है, कोई ऑडियो फ़ाइल नहीं चाहिए)
+  let audio = null;
+  function flipSound() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const len = Math.floor(audio.sampleRate * 0.4);
+      const buf = audio.createBuffer(1, len, audio.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        const swish = Math.sin(Math.PI * t) ** 2;
+        const snap = t > 0.72 ? Math.exp(-(t - 0.72) * 30) : 0;
+        data[i] = (Math.random() * 2 - 1) * (swish * 0.5 + snap * 0.7) * (0.6 + Math.random() * 0.4);
+      }
+      const src = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      src.buffer = buf;
+      filter.type = 'bandpass';
+      filter.frequency.value = 2600;
+      filter.Q.value = 0.7;
+      gain.gain.value = 0.5;
+      src.connect(filter).connect(gain).connect(audio.destination);
+      src.start();
+    } catch (_) {}
   }
 
   function turn(step) {
@@ -85,6 +146,7 @@
     const lifted = { transform: 'rotateY(-100deg)', filter: 'brightness(.7)' };
     const current = book;
     current.busy = true;
+    flipSound();
     if (step > 0) { shift(leaf, book.page); book.page = target; show(); }
     else shift(leaf, target);
     const anim = leaf.animate(step > 0 ? [flat, lifted] : [lifted, flat], { duration: 480, easing: 'ease-in-out', fill: 'forwards' });
@@ -146,193 +208,4 @@
     input.addEventListener('focus', () => setTimeout(fit, 300));
     new MutationObserver(fit).observe(chat, { attributes: true, attributeFilter: ['class'] });
   }
-})();
-
-
-/* VFX NOVEL: पन्ना पलटने की आवाज़ (अलग से नीचे जोड़ने वाला कोड) */
-(() => {
-  if (window.__vfxBookSoundLoaded) return;
-  window.__vfxBookSoundLoaded = true;
-
-  let soundOn = localStorage.getItem('vfx-book-sound') !== '0';
-  let audioCtx = null, noiseBuf = null, lastStep = 1;
-
-  function ensureAudio() {
-    if (!soundOn) return null;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (!noiseBuf) {
-        const len = Math.floor(audioCtx.sampleRate * 0.5);
-        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = noiseBuf.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < len; i++) {
-          const white = Math.random() * 2 - 1;
-          b0 = 0.99886 * b0 + white * 0.0555179;
-          b1 = 0.99332 * b1 + white * 0.0750759;
-          b2 = 0.96900 * b2 + white * 0.1538520;
-          b3 = 0.86650 * b3 + white * 0.3104856;
-          b4 = 0.55000 * b4 + white * 0.5329522;
-          b5 = -0.7616 * b5 - white * 0.0168980;
-          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
-          b6 = white * 0.115926;
-        }
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      return audioCtx;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function triggerFlipSound(ctx, step) {
-    try {
-      const now = ctx.currentTime;
-      const forward = step >= 0;
-
-      // 1) मुख्य पन्ना सरकने की आवाज़
-      const swish = ctx.createBufferSource();
-      swish.buffer = noiseBuf;
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(forward ? 1400 : 1200, now);
-      bp.frequency.exponentialRampToValueAtTime(forward ? 3200 : 2800, now + 0.14);
-      bp.frequency.exponentialRampToValueAtTime(forward ? 950 : 1300, now + 0.36);
-      bp.Q.setValueAtTime(0.9, now);
-      bp.Q.linearRampToValueAtTime(1.4, now + 0.15);
-      bp.Q.linearRampToValueAtTime(0.7, now + 0.36);
-
-      const sg = ctx.createGain();
-      sg.gain.setValueAtTime(0.0001, now);
-      sg.gain.linearRampToValueAtTime(1.65, now + 0.06);
-      sg.gain.exponentialRampToValueAtTime(0.75, now + 0.19);
-      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-
-      swish.connect(bp);
-      bp.connect(sg);
-      sg.connect(ctx.destination);
-      swish.start(now, Math.random() * 0.05, 0.4);
-
-      // 2) कागज़ उठने की हल्की खुरदुरी आवाज़
-      const crisp = ctx.createBufferSource();
-      crisp.buffer = noiseBuf;
-      const hp = ctx.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.setValueAtTime(2400, now);
-
-      const cg = ctx.createGain();
-      cg.gain.setValueAtTime(0.0001, now);
-      cg.gain.linearRampToValueAtTime(0.7, now + 0.03);
-      cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-
-      crisp.connect(hp);
-      hp.connect(cg);
-      cg.connect(ctx.destination);
-      crisp.start(now, 0.08, 0.18);
-
-      // 3) पन्ना टिकने की नरम थाप
-      const settle = ctx.createBufferSource();
-      settle.buffer = noiseBuf;
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(420, now + 0.24);
-
-      const lg = ctx.createGain();
-      lg.gain.setValueAtTime(0.0001, now + 0.22);
-      lg.gain.linearRampToValueAtTime(0.4, now + 0.27);
-      lg.gain.exponentialRampToValueAtTime(0.0001, now + 0.39);
-
-      settle.connect(lp);
-      lp.connect(lg);
-      lg.connect(ctx.destination);
-      settle.start(now + 0.22, 0.12, 0.18);
-    } catch (_) {}
-  }
-
-  function playPageFlip(step = 1) {
-    if (!soundOn) return;
-    const ctx = ensureAudio();
-    if (!ctx || !noiseBuf) return;
-    if (ctx.state === 'running') {
-      triggerFlipSound(ctx, step);
-    } else if (ctx.state === 'suspended') {
-      ctx.resume().then(() => triggerFlipSound(ctx, step)).catch(() => {});
-    }
-  }
-
-  // मोबाइल ब्राउज़र में पहले टच पर ही ऑडियो अनलॉक करें
-  ['pointerdown', 'touchstart'].forEach((ev) => {
-    document.addEventListener(ev, () => ensureAudio(), { passive: true, capture: true });
-  });
-
-  function attachBookOverlay(el) {
-    if (!el || el.nodeType !== 1 || el.dataset.vfxSoundReady) return;
-    const stage = el.querySelector('[data-stage]');
-    if (!stage || el.querySelector('[data-a="sound"]')) return;
-    el.dataset.vfxSoundReady = '1';
-
-    // ऊपर A− के बगल में 🔊 / 🔇 बटन जोड़ें
-    const smallBtn = el.querySelector('[data-a="small"]');
-    if (smallBtn && smallBtn.parentElement) {
-      const sb = document.createElement('button');
-      sb.type = 'button';
-      sb.className = 'btn sm';
-      sb.setAttribute('aria-label', 'आवाज़ चालू या बंद करें');
-      sb.textContent = soundOn ? '🔊' : '🔇';
-      sb.style.marginRight = '4px';
-      sb.onclick = (e) => {
-        e.stopPropagation();
-        soundOn = !soundOn;
-        localStorage.setItem('vfx-book-sound', soundOn ? '1' : '0');
-        sb.textContent = soundOn ? '🔊' : '🔇';
-        if (soundOn) playPageFlip(1);
-      };
-      smallBtn.parentElement.prepend(sb);
-    }
-
-    // दिशा पहचानें (आगे या पीछे पन्ना पलटना)
-    let sx = null;
-    stage.addEventListener('pointerdown', (e) => { ensureAudio(); sx = e.clientX; }, true);
-    stage.addEventListener('pointerup', (e) => {
-      if (sx === null) return;
-      const dx = e.clientX - sx;
-      sx = null;
-      if (dx < -40) lastStep = 1;
-      else if (dx > 40) lastStep = -1;
-      else lastStep = e.clientX < innerWidth / 3 ? -1 : 1;
-    }, true);
-    el.addEventListener('click', (e) => {
-      const a = e.target.closest('[data-a]')?.dataset.a;
-      if (a === 'prev') lastStep = -1;
-      else if (a === 'next') lastStep = 1;
-    }, true);
-
-    // जब भी पन्ना पलटने का एनिमेशन (leaf) जुड़े, आवाज़ चलाएँ
-    new MutationObserver((muts) => {
-      for (const m of muts) {
-        for (const n of m.addedNodes) {
-          if (n.nodeType === 1 && n.hasAttribute('data-page') && n.style.transformOrigin) {
-            playPageFlip(lastStep);
-            return;
-          }
-        }
-      }
-    }).observe(stage, { childList: true });
-  }
-
-  // बुक खुलते ही अपने आप जुड़ जाए
-  new MutationObserver((muts) => {
-    for (const m of muts) {
-      for (const n of m.addedNodes) {
-        if (n.nodeType === 1 && n.querySelector && n.querySelector('[data-stage]')) {
-          attachBookOverlay(n);
-        }
-      }
-    }
-  }).observe(document.body, { childList: true });
-
-  const existing = document.querySelector('[data-stage]')?.parentElement;
-  if (existing) attachBookOverlay(existing);
 })();
