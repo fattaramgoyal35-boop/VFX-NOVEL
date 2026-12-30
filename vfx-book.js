@@ -147,3 +147,192 @@
     new MutationObserver(fit).observe(chat, { attributes: true, attributeFilter: ['class'] });
   }
 })();
+
+
+/* VFX NOVEL: पन्ना पलटने की आवाज़ (अलग से नीचे जोड़ने वाला कोड) */
+(() => {
+  if (window.__vfxBookSoundLoaded) return;
+  window.__vfxBookSoundLoaded = true;
+
+  let soundOn = localStorage.getItem('vfx-book-sound') !== '0';
+  let audioCtx = null, noiseBuf = null, lastStep = 1;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (!noiseBuf) {
+        const len = Math.floor(audioCtx.sampleRate * 0.5);
+        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          b6 = white * 0.115926;
+        }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function triggerFlipSound(ctx, step) {
+    try {
+      const now = ctx.currentTime;
+      const forward = step >= 0;
+
+      // 1) मुख्य पन्ना सरकने की आवाज़
+      const swish = ctx.createBufferSource();
+      swish.buffer = noiseBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(forward ? 1400 : 1200, now);
+      bp.frequency.exponentialRampToValueAtTime(forward ? 3200 : 2800, now + 0.14);
+      bp.frequency.exponentialRampToValueAtTime(forward ? 950 : 1300, now + 0.36);
+      bp.Q.setValueAtTime(0.9, now);
+      bp.Q.linearRampToValueAtTime(1.4, now + 0.15);
+      bp.Q.linearRampToValueAtTime(0.7, now + 0.36);
+
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.0001, now);
+      sg.gain.linearRampToValueAtTime(1.65, now + 0.06);
+      sg.gain.exponentialRampToValueAtTime(0.75, now + 0.19);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+      swish.connect(bp);
+      bp.connect(sg);
+      sg.connect(ctx.destination);
+      swish.start(now, Math.random() * 0.05, 0.4);
+
+      // 2) कागज़ उठने की हल्की खुरदुरी आवाज़
+      const crisp = ctx.createBufferSource();
+      crisp.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(2400, now);
+
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.0001, now);
+      cg.gain.linearRampToValueAtTime(0.7, now + 0.03);
+      cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+      crisp.connect(hp);
+      hp.connect(cg);
+      cg.connect(ctx.destination);
+      crisp.start(now, 0.08, 0.18);
+
+      // 3) पन्ना टिकने की नरम थाप
+      const settle = ctx.createBufferSource();
+      settle.buffer = noiseBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(420, now + 0.24);
+
+      const lg = ctx.createGain();
+      lg.gain.setValueAtTime(0.0001, now + 0.22);
+      lg.gain.linearRampToValueAtTime(0.4, now + 0.27);
+      lg.gain.exponentialRampToValueAtTime(0.0001, now + 0.39);
+
+      settle.connect(lp);
+      lp.connect(lg);
+      lg.connect(ctx.destination);
+      settle.start(now + 0.22, 0.12, 0.18);
+    } catch (_) {}
+  }
+
+  function playPageFlip(step = 1) {
+    if (!soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx || !noiseBuf) return;
+    if (ctx.state === 'running') {
+      triggerFlipSound(ctx, step);
+    } else if (ctx.state === 'suspended') {
+      ctx.resume().then(() => triggerFlipSound(ctx, step)).catch(() => {});
+    }
+  }
+
+  // मोबाइल ब्राउज़र में पहले टच पर ही ऑडियो अनलॉक करें
+  ['pointerdown', 'touchstart'].forEach((ev) => {
+    document.addEventListener(ev, () => ensureAudio(), { passive: true, capture: true });
+  });
+
+  function attachBookOverlay(el) {
+    if (!el || el.nodeType !== 1 || el.dataset.vfxSoundReady) return;
+    const stage = el.querySelector('[data-stage]');
+    if (!stage || el.querySelector('[data-a="sound"]')) return;
+    el.dataset.vfxSoundReady = '1';
+
+    // ऊपर A− के बगल में 🔊 / 🔇 बटन जोड़ें
+    const smallBtn = el.querySelector('[data-a="small"]');
+    if (smallBtn && smallBtn.parentElement) {
+      const sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'btn sm';
+      sb.setAttribute('aria-label', 'आवाज़ चालू या बंद करें');
+      sb.textContent = soundOn ? '🔊' : '🔇';
+      sb.style.marginRight = '4px';
+      sb.onclick = (e) => {
+        e.stopPropagation();
+        soundOn = !soundOn;
+        localStorage.setItem('vfx-book-sound', soundOn ? '1' : '0');
+        sb.textContent = soundOn ? '🔊' : '🔇';
+        if (soundOn) playPageFlip(1);
+      };
+      smallBtn.parentElement.prepend(sb);
+    }
+
+    // दिशा पहचानें (आगे या पीछे पन्ना पलटना)
+    let sx = null;
+    stage.addEventListener('pointerdown', (e) => { ensureAudio(); sx = e.clientX; }, true);
+    stage.addEventListener('pointerup', (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx;
+      sx = null;
+      if (dx < -40) lastStep = 1;
+      else if (dx > 40) lastStep = -1;
+      else lastStep = e.clientX < innerWidth / 3 ? -1 : 1;
+    }, true);
+    el.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'prev') lastStep = -1;
+      else if (a === 'next') lastStep = 1;
+    }, true);
+
+    // जब भी पन्ना पलटने का एनिमेशन (leaf) जुड़े, आवाज़ चलाएँ
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType === 1 && n.hasAttribute('data-page') && n.style.transformOrigin) {
+            playPageFlip(lastStep);
+            return;
+          }
+        }
+      }
+    }).observe(stage, { childList: true });
+  }
+
+  // बुक खुलते ही अपने आप जुड़ जाए
+  new MutationObserver((muts) => {
+    for (const m of muts) {
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 1 && n.querySelector && n.querySelector('[data-stage]')) {
+          attachBookOverlay(n);
+        }
+      }
+    }
+  }).observe(document.body, { childList: true });
+
+  const existing = document.querySelector('[data-stage]')?.parentElement;
+  if (existing) attachBookOverlay(existing);
+})();
