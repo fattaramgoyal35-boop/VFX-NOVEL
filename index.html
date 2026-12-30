@@ -168,7 +168,7 @@
 
 <section class="page" id="page-earnings">
   <div class="sectionhead"><h2>लेखक मोनेटाइजेशन</h2></div>
-  <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 28 दिनों में कहानी और रील के कुल मिलाकर <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>कुल व्यूज़ (कहानी + रील, 28 दिन)</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div><div class="stat"><b id="reelViewsValue">0</b><small>इनमें रील व्यूज़</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
+  <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 30 दिनों में कहानी, रील और स्टेटस के कुल मिलाकर <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>कुल व्यूज़ (कहानी + रील + स्टेटस, 30 दिन)</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div><div class="stat"><b id="reelViewsValue">0</b><small>इनमें रील व्यूज़</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
 </section>
 
 <section class="page" id="page-notifications"><div class="sectionhead"><h2>सूचनाएँ</h2><button class="btn" id="markAllRead">सभी पढ़ें</button></div><div id="notificationList"></div></section>
@@ -1157,7 +1157,7 @@ async function loadEarnings(){
     if(me)throw me;
     const stats=m?.[0]||{},followers=stats.followers,views=stats.story_views;
     $('reelViewsValue').textContent=Number(stats.reel_views||0);
-    const v=Number(views||0)+Number(stats.reel_views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
+    const v=Number(views||0)+Number(stats.reel_views||0)+Number(stats.status_views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
     $('viewsValue').textContent=v+' / 2,000';
     $('followersValue').textContent=f+' / 100';
     $('monetizationStatus').textContent=st;
@@ -1203,46 +1203,178 @@ async function markAllRead(){
   }catch(e){toast('अपडेट नहीं हुआ।')}
 }
 
+// -------- स्टेटस (WhatsApp जैसा) --------
+const seenKey='vfx-status-seen';
+const getSeen=()=>{try{return JSON.parse(localStorage.getItem(seenKey))||[]}catch(_){return[]}};
+const statusImageUrl=path=>state.sb.storage.from('vfx-status').getPublicUrl(path).data.publicUrl;
+let statusGroups=[],statusView=null;
+
 async function loadStatuses(){
   try{
-    const {data,error}=await state.sb.from('author_statuses').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30);
+    const {data,error}=await state.sb.from('author_statuses').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(300);
     if(error)throw error;
-    $('statusStrip').innerHTML=(data||[]).map(s=>`<div class="statusbubble" data-view-status="${esc(s.id)}"><div class="statusring">${esc((s.author_name||'?')[0])}</div><small>${esc(s.author_name)}</small></div>`).join('')||'<span class="muted">अभी कोई स्टेटस नहीं।</span>';
-  }catch(e){$('statusStrip').innerHTML='<span class="muted">स्टेटस उपलब्ध नहीं।</span>'}
+    const map=new Map();
+    (data||[]).forEach(s=>{if(!map.has(s.user_id))map.set(s.user_id,[]);map.get(s.user_id).push(s)});
+    const seen=getSeen(),me=currentUser();
+    const fresh=g=>g.some(s=>!seen.includes(String(s.id)));
+    statusGroups=[...map.values()].sort((a,b)=>(b[0].user_id===me)-(a[0].user_id===me)||fresh(b)-fresh(a));
+    $('statusStrip').innerHTML=statusGroups.map(g=>{
+      const s=g[g.length-1],mine=s.user_id===me;
+      const inner=s.image_path?`<img src="${esc(statusImageUrl(s.image_path))}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc((s.author_name||'?')[0]);
+      return `<div class="statusbubble" data-view-status="${esc(s.user_id)}"><div class="statusring" style="padding:2px;border-width:3px;border-color:${!mine&&fresh(g)?'#25d366':'var(--muted)'}">${inner}</div><small>${mine?'मेरा स्टेटस':esc(s.author_name)}</small></div>`;
+    }).join('')||'<span class="muted">अभी कोई स्टेटस नहीं।</span>';
+  }catch(e){console.warn(e);$('statusStrip').innerHTML='<span class="muted">स्टेटस उपलब्ध नहीं।</span>'}
+}
+
+// बड़ी फ़ोटो को छोटा करना: लंबी भुजा 1280px तक, लगभग 200KB के अंदर
+async function compressImage(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    let side=1280,q=.82,blob;
+    for(let i=0;i<8;i++){
+      const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
+      const cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.naturalWidth*k));cv.height=Math.max(1,Math.round(img.naturalHeight*k));
+      const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+      blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+      if(!blob)throw new Error('फ़ोटो तैयार नहीं हुई');
+      if(blob.size<=200*1024)break;
+      if(q>.6)q-=.1;else side=Math.round(side*.8);
+    }
+    return blob;
+  }finally{URL.revokeObjectURL(url)}
 }
 
 function statusModal(){
   if(!state.user)return toast('स्टेटस लगाने के लिए लॉगिन करें।');
-  modal(`<h2>नया स्टेटस</h2><div class="field"><label>शायरी / विचार</label><textarea id="statusText" maxlength="300" placeholder="अपने शब्द लिखें…"></textarea></div><div class="field"><label>थीम</label><select id="statusTheme"><option value="gold">Gold</option><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="rose">Rose</option></select></div><div class="actions"><button class="btn primary" id="saveStatus">स्टेटस लगाएँ</button><button class="btn" id="cancelModal">रद्द करें</button></div>`);
+  state.statusPhoto=null;
+  modal(`<h2>नया स्टेटस</h2><div class="field"><label>📷 फ़ोटो (वैकल्पिक)</label><input type="file" id="statusFile" accept="image/*"><small class="muted" id="statusPhotoInfo"></small><img id="statusPreview" alt="" class="hidden" style="max-height:220px;object-fit:contain"></div><div class="field"><label>शायरी / विचार / कैप्शन</label><textarea id="statusText" maxlength="300" placeholder="अपने शब्द लिखें…"></textarea></div><div class="field"><label>थीम (बिना फ़ोटो वाले स्टेटस के लिए)</label><select id="statusTheme"><option value="gold">Gold</option><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="rose">Rose</option></select></div><div class="actions"><button class="btn primary" id="saveStatus">स्टेटस लगाएँ</button><button class="btn" id="cancelModal">रद्द करें</button></div>`);
+  $('statusFile').onchange=async e=>{
+    const file=e.target.files[0];
+    state.statusPhoto=null;
+    $('statusPreview').classList.add('hidden');
+    if(!file)return;
+    $('saveStatus').disabled=true;
+    $('statusPhotoInfo').textContent='फ़ोटो छोटी की जा रही है…';
+    try{
+      const blob=await compressImage(file);
+      state.statusPhoto=blob;
+      $('statusPreview').src=URL.createObjectURL(blob);
+      $('statusPreview').classList.remove('hidden');
+      $('statusPhotoInfo').textContent=`${(file.size/1048576).toFixed(1)} MB → ${Math.round(blob.size/1024)} KB`;
+    }catch(err){console.warn(err);$('statusPhotoInfo').textContent='यह फ़ोटो नहीं खुली। दूसरी चुनें।'}
+    $('saveStatus').disabled=false;
+  };
 }
 
 async function saveStatus(){
-  const text=$('statusText').value.trim();
-  if(!text)return toast('कुछ लिखें।');
+  const text=$('statusText').value.trim(),photo=state.statusPhoto,btn=$('saveStatus');
+  if(!text&&!photo)return toast('फ़ोटो चुनें या कुछ लिखें।');
+  btn.disabled=true;
+  let path=null;
   try{
-    const {error}=await state.sb.from('author_statuses').insert({user_id:state.user.id,author_name:state.profile?.pen_name||'लेखक',shayari_text:text,theme:$('statusTheme').value});
+    if(photo){
+      path=`${state.user.id}/${Date.now()}.jpg`;
+      const up=await state.sb.storage.from('vfx-status').upload(path,photo,{contentType:'image/jpeg'});
+      if(up.error)throw up.error;
+    }
+    const row={user_id:state.user.id,author_name:state.profile?.pen_name||'लेखक',shayari_text:text||'📷',theme:$('statusTheme').value};
+    if(path)row.image_path=path;
+    const {error}=await state.sb.from('author_statuses').insert(row);
     if(error)throw error;
+    state.statusPhoto=null;
     closeModal();
     loadStatuses();
     toast('स्टेटस 24 घंटे के लिए लगा दिया गया।');
-  }catch(e){toast('स्टेटस नहीं लगा: '+e.message)}
+  }catch(e){
+    if(path)state.sb.storage.from('vfx-status').remove([path]);
+    btn.disabled=false;
+    toast('स्टेटस नहीं लगा: '+e.message);
+  }
 }
 
-async function viewStatus(id){
-  try{
-    const {data,error}=await state.sb.from('author_statuses').select('*').eq('id',id).single();
-    if(error)throw error;
-    const mine=data.user_id===currentUser();
-    modal(`<div class="statuscard theme${esc(data.theme||'gold')}"><div><small>${esc(data.author_name)}</small><p>${esc(data.shayari_text)}</p><small>24 घंटे में समाप्त</small></div></div><div class="actions">${mine?`<button class="btn danger" id="deleteStatus" data-id="${esc(id)}">स्टेटस हटाएँ</button>`:`<button class="btn primary" id="replyStatus" data-id="${esc(data.user_id)}" data-name="${esc(data.author_name)}">चैट में जवाब दें</button>`}<button class="btn" id="cancelModal">बंद करें</button></div>`);
-  }catch(e){toast('स्टेटस नहीं खुला।')}
+function viewStatus(userId){
+  const g=statusGroups.findIndex(x=>x[0].user_id===userId);
+  if(g<0)return;
+  closeStatusViewer(false);
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;inset:0;z-index:45;background:#000;color:#fff;display:flex;flex-direction:column;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+  document.body.appendChild(el);
+  const seen=getSeen();
+  const first=statusGroups[g].findIndex(s=>!seen.includes(String(s.id)));
+  statusView={el,g,i:Math.max(0,first),done:0,paused:false};
+  statusView.timer=setInterval(()=>{
+    const v=statusView;
+    if(!v||v.paused||document.hidden)return;
+    v.done+=100;
+    const bar=v.el.querySelector('[data-bar]');
+    if(bar)bar.style.width=Math.min(100,v.done/60)+'%';
+    if(v.done>=6000)moveStatus(1);
+  },100);
+  showStatus();
 }
 
-async function deleteStatus(id){
+function showStatus(){
+  const v=statusView,list=statusGroups[v.g],s=list[v.i],mine=s.user_id===currentUser();
+  v.done=0;v.paused=false;
+  const mins=Math.max(0,Math.floor((Date.now()-new Date(s.created_at))/60000));
+  const text=s.shayari_text==='📷'&&s.image_path?'':s.shayari_text;
+  v.el.innerHTML=`<div style="display:flex;gap:4px;padding:8px">${list.map((_,i)=>`<i style="flex:1;height:3px;background:#fff4"><i ${i===v.i?'data-bar':''} style="display:block;height:100%;background:#fff;width:${i<v.i?100:0}%"></i></i>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 12px"><div><b>${esc(s.author_name)}</b><br><small>${mins<60?mins+' मिनट':Math.floor(mins/60)+' घंटे'} पहले</small></div><button type="button" data-st="close" style="background:none;border:0;color:#fff;font-size:28px">×</button></div>
+    <div data-st="stage" class="${s.image_path?'':'theme'+esc(s.theme||'gold')}" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;touch-action:none">
+      ${s.image_path?`<img src="${esc(statusImageUrl(s.image_path))}" alt="" draggable="false" style="max-width:100%;max-height:100%;min-height:0;object-fit:contain">`:''}
+      <p style="white-space:pre-wrap;font-size:${s.image_path?16:24}px;padding:0 20px">${esc(text)}</p></div>
+    <div style="text-align:center;padding:12px">${mine?'<button type="button" class="btn" data-st="viewers">👁 …</button> <button type="button" class="btn danger" data-st="delete">हटाएँ</button>':'<button type="button" class="btn" data-st="reply">↩ जवाब दें</button>'}<div data-viewers style="max-height:30vh;overflow:auto"></div></div>`;
+  const stage=v.el.querySelector('[data-st="stage"]');
+  let down=0;
+  stage.onpointerdown=()=>{down=Date.now();v.paused=true};
+  stage.onpointerup=e=>{v.paused=false;if(Date.now()-down<300)moveStatus(e.clientX<innerWidth/3?-1:1)};
+  stage.onpointercancel=()=>{v.paused=false};
+  v.el.querySelectorAll('button[data-st]').forEach(b=>b.onclick=async()=>{
+    const act=b.dataset.st;
+    if(act==='close')return closeStatusViewer();
+    if(act==='reply'){closeStatusViewer();return openChat(s.user_id,s.author_name)}
+    v.paused=true;
+    if(act==='delete')return deleteStatus(s);
+    const {data,error}=await state.sb.rpc('vfx_status_viewers',{p_status_id:String(s.id)});
+    v.el.querySelector('[data-viewers]').innerHTML=error?'सूची नहीं खुली':(data.map(x=>`<p>${esc(x.name)}</p>`).join('')||'<p>अभी किसी ने नहीं देखा।</p>');
+  });
+  const seen=getSeen();
+  if(!seen.includes(String(s.id))){try{localStorage.setItem(seenKey,JSON.stringify([...seen,String(s.id)].slice(-500)))}catch(_){}}
+  if(mine){
+    state.sb.rpc('vfx_status_viewers',{p_status_id:String(s.id)}).then(({data})=>{
+      const b=v.el.querySelector('[data-st="viewers"]');
+      if(b&&statusView===v&&statusGroups[v.g][v.i]===s)b.textContent=`👁 ${data?data.length:'—'} व्यूज़`;
+    });
+  }else if(state.user){
+    state.sb.rpc('vfx_record_status_view',{p_status_id:String(s.id)}).then(({error})=>{if(error)console.warn('status view',error.message)});
+  }
+}
+
+function moveStatus(step){
+  const v=statusView;
+  if(!v)return;
+  v.i+=step;
+  if(v.i<0){if(v.g>0){v.g--;v.i=statusGroups[v.g].length-1}else v.i=0}
+  else if(v.i>=statusGroups[v.g].length){v.g++;v.i=0;if(v.g>=statusGroups.length)return closeStatusViewer()}
+  showStatus();
+}
+
+function closeStatusViewer(reload=true){
+  if(!statusView)return;
+  clearInterval(statusView.timer);
+  statusView.el.remove();
+  statusView=null;
+  if(reload)loadStatuses();
+}
+
+async function deleteStatus(s){
   try{
-    const {error}=await state.sb.from('author_statuses').delete().eq('id',id).eq('user_id',state.user.id);
+    const {error}=await state.sb.from('author_statuses').delete().eq('id',s.id).eq('user_id',state.user.id);
     if(error)throw error;
-    closeModal();
-    loadStatuses();
+    if(s.image_path)await state.sb.storage.from('vfx-status').remove([s.image_path]);
+    closeStatusViewer();
   }catch(e){toast('स्टेटस नहीं हटाया।')}
 }
 
@@ -1533,8 +1665,6 @@ function bind(){
   $('modalBody').onclick=e=>{
     if(e.target.id==='cancelModal')closeModal();
     if(e.target.id==='saveStatus')saveStatus();
-    if(e.target.id==='deleteStatus')deleteStatus(e.target.dataset.id);
-    if(e.target.id==='replyStatus'){const id=e.target.dataset.id,name=e.target.dataset.name;closeModal();openChat(id,name)}
   };
 
   window.addEventListener('scroll',()=>{
@@ -3031,7 +3161,25 @@ document.addEventListener('DOMContentLoaded',init);
       }
 
       const periodLabel = dashPeriod === 'today' ? 'आज की बढ़त' : 'पिछले 30 दिन';
-      setVal('vfxDashViews', formatViews(periodViews), periodLabel);
+      // रील और स्टेटस के व्यूज़ (कहानी न हो तब भी गिने जाएँ)
+      let viewsSub = periodLabel;
+      try {
+        const xRes = await origFetch(`${SUPABASE_URL}/rest/v1/rpc/vfx_dashboard_views`, {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_since: sinceIso })
+        });
+        if (!xRes.ok) throw new Error('views ' + xRes.status);
+        const x = (await xRes.json())[0] || {};
+        const reel = Number(x.reel_views || 0);
+        const status = Number(x.status_views || 0);
+        viewsSub = `कहानी ${periodViews} · रील ${reel} · स्टेटस ${status}`;
+        periodViews += reel + status;
+      } catch (e) {
+        console.warn(e);
+        viewsSub = periodLabel + ' (सिर्फ़ कहानी)';
+      }
+      setVal('vfxDashViews', formatViews(periodViews), viewsSub);
       setVal('vfxDashFollowers', '+' + formatViews(newFollowers), periodLabel);
       setVal('vfxDashReviews', formatViews(newComments), 'नई टिप्पणियाँ');
       setVal('vfxDashEngage', formatViews(newLikes + newComments), `${newLikes} लाइक · ${newComments} समीक्षा`);
