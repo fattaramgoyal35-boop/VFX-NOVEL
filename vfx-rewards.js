@@ -214,6 +214,7 @@
       .vfx-rw-pill:hover { border-color:var(--accent, #d8b46a); transform:translateY(-1px); }
       .vfx-rw-pill.admin-pill { background:linear-gradient(135deg,#b45309,#d97706); color:#fff; border-color:#f59e0b; }
       .vfx-rw-modal-back {
+
         position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:9999;
         display:none;align-items:flex-end;justify-content:center;padding:12px;
       }
