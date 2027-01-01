@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vfxnovel.in/sitemap.xml
