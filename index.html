@@ -1135,8 +1135,8 @@ async function loadProfileStats(){
     $('statFollowing').textContent=fg.length;
     if($('worksDrawer'))$('worksDrawer').innerHTML=w.length?w.map(s=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(s.title)}</span><small class="muted">${esc(s.status)}</small></div>`).join(''):'<span class="muted">अभी कोई रचना नहीं।</span>';
     const nameOf=id=>{const a=state.authors.find(x=>String(x.user_id)===String(id));return a?(a.pen_name||a.full_name||'लेखक'):'पाठक'};
-    if($('followersDrawer'))$('followersDrawer').innerHTML=f.length?f.map(r=>`<div style="padding:5px 0">${esc(nameOf(r.follower_id))}</div>`).join(''):'<span class="muted">अभी कोई फ़ॉलोअर नहीं।</span>';
-    if($('followingDrawer'))$('followingDrawer').innerHTML=fg.length?fg.map(r=>`<div style="padding:5px 0">${esc(nameOf(r.following_id))}</div>`).join(''):'<span class="muted">आपने अभी किसी को फ़ॉलो नहीं किया।</span>';
+    if($('followersDrawer'))$('followersDrawer').innerHTML=f.length?f.map(r=>`<button type="button" class="authorlink" data-open-author="${esc(r.follower_id)}" style="display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;color:inherit;font:inherit;cursor:pointer">${esc(nameOf(r.follower_id))} ›</button>`).join(''):'<span class="muted">अभी कोई फ़ॉलोअर नहीं।</span>';
+    if($('followingDrawer'))$('followingDrawer').innerHTML=fg.length?fg.map(r=>`<button type="button" class="authorlink" data-open-author="${esc(r.following_id)}" style="display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;color:inherit;font:inherit;cursor:pointer">${esc(nameOf(r.following_id))} ›</button>`).join(''):'<span class="muted">आपने अभी किसी को फ़ॉलो नहीं किया।</span>';
   }catch(e){console.warn(e)}
 }
 
@@ -3946,5 +3946,6 @@ window.recordUniqueVfxView = async function (storyId) {
 <script src="./vfx-book.js" defer></script>
 <script src="./vfx-copyright.js" defer></script>
 <script src="./vfx-extra.js" defer></script>
+<script src="./vfx-notify.js" defer></script>
 </body>
 </html>
