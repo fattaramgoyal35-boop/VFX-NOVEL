@@ -391,6 +391,7 @@ async function openStory(id,opts={}){
     if(seq!==state.openSeq)return;
     state.currentStory=story;
     state.chapters=data||[];
+    window.dispatchEvent(new CustomEvent('vfx:story',{detail:story}));
     state.chapterIndex=0;
     state.lastTrackedChapterId=null;
     if(state.currentPage!=='story'&&state.currentPage!=='reader')state.storyFrom=state.currentPage;
@@ -3947,5 +3948,6 @@ window.recordUniqueVfxView = async function (storyId) {
 <script src="./vfx-copyright.js" defer></script>
 <script src="./vfx-extra.js" defer></script>
 <script src="./vfx-notify.js" defer></script>
+<script src="./vfx-seo.js" defer></script>
 </body>
 </html>

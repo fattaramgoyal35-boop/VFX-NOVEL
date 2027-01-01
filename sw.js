@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'vfx-novel-shell-v6-0';
+const CACHE_NAME = 'vfx-novel-shell-v6-1';
 const APP_SHELL = ['./', './index.html', './manifest.json', './privacy.html', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -15,6 +15,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // कहानी के SEO पेज सीधे नेटवर्क से, ताकि ऐप का कैश न बदले
+  if (url.pathname.startsWith('/s/') || url.pathname.endsWith('/sitemap.xml')) return;
   if (
     url.pathname.endsWith('/version.json') ||
     /\.(js|css)$/.test(url.pathname)
