@@ -2,7 +2,8 @@
 (() => {
   const meta = document.querySelector('meta[name="description"]');
   const base = { title: document.title, desc: meta?.content || '' };
-  const ready = new Set(); // जिन कहानियों का s/ID/ पेज बन चुका है
+  let map = {}; // कहानी ID → साफ़ पता (बिल्ड के समय बनता है)
+  fetch('/s/map.json', { cache: 'no-store' }).then((r) => r.ok && r.json()).then((d) => { map = d || {}; }).catch(() => {});
   let current = null;
 
   window.addEventListener('vfx:story', (e) => {
@@ -10,7 +11,6 @@
     document.title = `${s.title} — ${s.pen_name || 'लेखक'} | VFX NOVEL`;
     if (meta) meta.content = String(s.synopsis || s.title).slice(0, 160);
     history.replaceState(null, '', `${location.pathname}?story=${encodeURIComponent(s.id)}`);
-    fetch(`/s/${encodeURIComponent(s.id)}/`, { method: 'HEAD' }).then((r) => { if (r.ok) ready.add(String(s.id)); }).catch(() => {});
   });
 
   // शेयर करते समय प्रीव्यू वाला लिंक भेजें
@@ -20,7 +20,7 @@
       let url = data?.url;
       try {
         const id = new URL(url, location.href).searchParams.get('story');
-        if (id && ready.has(id)) url = `${location.origin}/s/${encodeURIComponent(id)}/`;
+        if (id && map[id]) url = `${location.origin}/s/${map[id]}/`;
       } catch (_) {}
       return share({ ...data, url });
     };

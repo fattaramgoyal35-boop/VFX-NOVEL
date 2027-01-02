@@ -398,7 +398,6 @@
   flex:1;width:100%;min-height:54vh;border:0;background:transparent;color:var(--ed-text);
   font-family:Georgia,"Noto Serif Devanagari",serif;line-height:1.95;outline:none;resize:none;
 }
-
 .vc-ed-foot{
   flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   padding:9px 12px calc(9px + env(safe-area-inset-bottom));
@@ -519,7 +518,7 @@
             </div>
           </div>
           <div class="vc-ed-field">
-            <label>संक्षिप्त परिचय / सिनॉप्सिस</label>
+            <label># टैग</label>
             <textarea id="vcEdSynopsis" rows="3" maxlength="1500" placeholder="अपनी रचना के बारे में 2–3 पंक्तियाँ लिखें…"></textarea>
           </div>
           <div style="margin-top:8px">
@@ -799,7 +798,6 @@
           </div>
           <h2>नई प्रतियोगिता जल्द आ रही है</h2>
           <p>इस समय कोई लेखन प्रतियोगिता सक्रिय नहीं है। प्रतियोगिता शुरू होते ही कहानी, नोवल और काव्य तीनों श्रेणियों में लेखन यहाँ खुल जाएगा। ऊपर दिए गए आइकन से सामान्य पॉलिसी देख सकते हैं।</p>
-
         </div>
       `;
     } else {
@@ -1200,7 +1198,6 @@
           <div class="vc-rule-card">
             <b>${t.icon} ${esc(t.label)} नियम</b>
             <div class="field" style="margin:6px 0"><label>AI नियम</label><input id="vcAdmAi_${t.key}" value="${esc(r.ai_rule || '')}" placeholder="AI उपयोग का नियम लिखें"></div>
-
             <div class="row">
               <div class="field" style="flex:1;margin:4px 0"><label>न्यूनतम शब्द</label><input id="vcAdmMin_${t.key}" type="number" min="0" value="${r.min_words ?? ''}"></div>
               <div class="field" style="flex:1;margin:4px 0"><label>अधिकतम शब्द</label><input id="vcAdmMax_${t.key}" type="number" min="0" value="${r.max_words ?? ''}"></div>
@@ -1601,8 +1598,7 @@
     }
     if (file.size > 5 * 1024 * 1024) {
       throw new Error('कवर इमेज 5 MB से छोटी रखें।');
-
-         }
+    }
     const path = `${cs.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     let bucket = 'book-covers';
     const up1 = await cs.sb.storage.from(bucket).upload(path, file, { upsert: true, contentType: file.type });
@@ -2002,8 +1998,7 @@
       ${winners.map((x, i) => `<div class="card" style="margin-top:8px">
         <b>${RANKS[x.rank - 1]} · ${esc(x.pen_name)}</b> <span>🏆 विजेता बैज</span><br>${esc(x.title)}${x.cash ? `<br>💰 ${esc(x.cash)}` : ''}
         <div class="row wrap" style="margin-top:8px">
-
-           <button type="button" class="btn sm" data-win-read="${i}">पढ़ें</button>
+          <button type="button" class="btn sm" data-win-read="${i}">पढ़ें</button>
           <button type="button" class="btn sm" data-win-share="${i}">📤 शेयर</button>
           ${cs.isAdmin || cs.user?.id === x.author_id ? `<button type="button" class="btn sm primary" data-win-cert="${i}">📜 प्रमाण पत्र</button>` : ''}
         </div></div>`).join('')}
