@@ -25,7 +25,7 @@
 <main>
 <section class="page active" id="page-read">
   <div class="hero"><div class="eyebrow">A WORLD OF STORIES</div><h1>हर कहानी की अपनी दुनिया।</h1><p class="muted">नई रचनाएँ खोजें, पढ़ें और अपने पसंदीदा लेखकों से जुड़ें।</p></div>
-  <div class="searchrow"><input class="search" id="searchInput" placeholder="कहानी या लेखक खोजें…"><select class="search" id="genreFilter"><option value="">सभी विधाएँ</option><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>अन्य</option></select></div>
+  <div class="searchrow"><input class="search" id="searchInput" placeholder="कहानी या लेखक खोजें…"><select class="search" id="genreFilter"><option value="">सभी विधाएँ</option><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>राजस्थानी</option><option>अन्य</option></select></div>
   <div class="sectionhead"><h2>लोकप्रिय रचनाएँ</h2><span class="pill" id="storyCount">0 रचनाएँ</span></div>
   <div class="grid compact-books" id="storyGrid"><div class="empty">रचनाएँ लोड हो रही हैं…</div></div>
   <div class="sectionhead"><h2>लेखक</h2><span class="muted">समुदाय</span></div><div id="authorGrid" class="grid"></div>
@@ -56,11 +56,11 @@
       <div class="field"><label>रचना का शीर्षक *</label><input id="storyTitle" required maxlength="120" placeholder="अपनी कहानी का नाम लिखें"></div>
       <div class="field"><label>लेखक नाम</label><input id="penName" maxlength="60" placeholder="लेखक नाम"></div>
       <div class="row wrap">
-        <div class="field" style="flex:1;min-width:130px"><label>विधा (Genre)</label><select id="genre1"><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>अन्य</option></select></div>
+        <div class="field" style="flex:1;min-width:130px"><label>विधा (Genre)</label><select id="genre1"><option>उपन्यास</option><option>प्रेम</option><option>रहस्य</option><option>रोमांच</option><option>हास्य</option><option>कविता</option><option>फैंटेसी</option><option>राजस्थानी</option><option>अन्य</option></select></div>
         <div class="field" style="flex:1;min-width:130px"><label>भाषा</label><select id="storyLanguage"><option>हिंदी</option><option>English</option><option>अन्य</option></select></div>
       </div>
       <div class="field"><label>कवर फ़ोटो</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="hidden" style="width:112px;aspect-ratio:3/4;object-fit:cover;border-radius:12px" alt="कवर प्रीव्यू"><input id="coverUrl" type="url" placeholder="या कवर URL डालें"></div>
-      <div class="field"><label>सिनॉप्सिस</label><textarea id="synopsis" maxlength="1800" placeholder="अपनी रचना के बारे में लिखें…"></textarea></div>
+      <div class="field"><label># टैग</label><textarea id="synopsis" maxlength="1800" placeholder="#प्रेम #गाँव — साथ में कहानी का छोटा परिचय भी लिख सकते हैं"></textarea></div>
       <div class="actions">
         <button class="btn" type="button" id="saveDraftBtn">ड्राफ्ट सेव करें</button>
         <button class="btn primary" type="button" id="nextToChaptersBtn">आगे बढ़ें: भाग लिखें →</button>
@@ -168,7 +168,7 @@
 
 <section class="page" id="page-earnings">
   <div class="sectionhead"><h2>लेखक मोनेटाइजेशन</h2></div>
-  <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 30 दिनों में कहानी, रील और स्टेटस के कुल मिलाकर <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>कुल व्यूज़ (कहानी + रील + स्टेटस, 30 दिन)</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div><div class="stat"><b id="reelViewsValue">0</b><small>इनमें रील व्यूज़</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
+  <div class="card"><p class="muted">मोनेटाइजेशन के लिए पिछले 30 दिनों में कहानी और रील के कुल मिलाकर <b>2,000 व्यूज़</b> और <b>100 फ़ॉलोअर्स</b> पूरे होने ज़रूरी हैं।</p><div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="viewsValue">0 / 2,000</b><small>कुल व्यूज़ (कहानी + रील, 30 दिन)</small></div><div class="stat"><b id="followersValue">0 / 100</b><small>फ़ॉलोअर्स</small></div></div><div class="row between wrap" style="margin-top:16px"><span class="pill" id="monetizationStatus">not_applied</span><button class="btn primary" id="applyMonetizationBtn" disabled>मोनेटाइजेशन के लिए आवेदन</button></div><p class="muted" id="monetizationHint" style="font-size:12px;margin:10px 0 0"></p></div>
 </section>
 
 <section class="page" id="page-notifications"><div class="sectionhead"><h2>सूचनाएँ</h2><button class="btn" id="markAllRead">सभी पढ़ें</button></div><div id="notificationList"></div></section>
@@ -1157,8 +1157,7 @@ async function loadEarnings(){
     const {data:m,error:me}=await state.sb.rpc('get_monetization_stats');
     if(me)throw me;
     const stats=m?.[0]||{},followers=stats.followers,views=stats.story_views;
-    $('reelViewsValue').textContent=Number(stats.reel_views||0);
-    const v=Number(views||0)+Number(stats.reel_views||0)+Number(stats.status_views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
+    const v=Number(views||0)+Number(stats.reel_views||0),f=Number(followers||0),st=state.profile?.monetization_status||'not_applied';
     $('viewsValue').textContent=v+' / 2,000';
     $('followersValue').textContent=f+' / 100';
     $('monetizationStatus').textContent=st;
@@ -3949,7 +3948,9 @@ window.recordUniqueVfxView = async function (storyId) {
 <script src="./vfx-extra.js" defer></script>
 <script src="./vfx-notify.js" defer></script>
 <script src="./vfx-seo.js" defer></script>
-  <script src="./vfx-back.js" defer></script>
-  <script src="./vfx-read.js" defer></script>
+<script src="./vfx-back.js" defer></script>
+<script src="./vfx-read.js" defer></script>
+<script src="./vfx-rules.js" defer></script>
+<script src="./vfx-earnings.js" defer></script>
 </body>
 </html>
