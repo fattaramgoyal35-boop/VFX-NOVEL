@@ -27,6 +27,20 @@
     return Math.max(0, Math.min(100, Math.round(((innerHeight - box.top - 80) / box.height) * 100)));
   }
 
+  // बुक व्यू में ऊपर भरती हुई लाइन
+  function bookBar() {
+    const stage = document.querySelector('[data-stage]');
+    if (!stage) return;
+    let host = stage.parentElement.querySelector(':scope > .vfx-book-line');
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'vfx-book-line';
+      host.style.paddingBottom = '6px';
+      stage.parentElement.insertBefore(host, stage);
+    }
+    bar(host, current());
+  }
+
   function track() {
     const reading = $('page-reader')?.classList.contains('active');
     const id = reading ? $('readerMeta')?.dataset.chapter : null;
@@ -78,6 +92,7 @@
   new MutationObserver(() => { clearTimeout(pending); pending = setTimeout(paint, 250); })
     .observe(document.body, { subtree: true, childList: true });
   setInterval(track, 1000);
+  setInterval(bookBar, 300);
   store();
   paint();
 })();
